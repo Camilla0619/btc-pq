@@ -321,6 +321,7 @@ button { font-family: inherit; cursor: pointer; }
 .hud-alert {
   color: var(--btc-orange);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .hud-sep { color: var(--text-muted); }

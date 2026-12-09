@@ -24,19 +24,28 @@ function translateRadarLayer(layer, lang) {
   return RADAR_LAYER_EN_MAP[layer] || layer;
 }
 
+function translateRadarTitle(title, lang) {
+  if (lang !== 'en' || !title) return title;
+  return title
+    .replace(/^仓库提交：/, 'Repo commit: ')
+    .replace(/^BIP 提交：/, 'BIP commit: ');
+}
+
 function translateRadarSummary(summary, lang) {
   if (lang !== 'en' || !summary) return summary;
-  // Convert auto-generated Chinese GitHub Actions summary notes cleanly to English
+  if (summary.includes('公开仓库的最新代码/文档提交')) {
+    return 'Latest code or documentation commit from the public repository (auto-collected, unverified).';
+  }
+  if (summary.includes('bitcoin/bips 官方仓库提交记录')) {
+    return 'Official bitcoin/bips repository commit matching post-quantum keywords (auto-collected, unverified).';
+  }
+  if (summary.includes('Delving Bitcoin 技术论坛')) {
+    return 'Recent post-quantum technical discussion thread on Delving Bitcoin (auto-collected, unverified).';
+  }
   if (summary.includes('最新提交：')) {
     return summary
       .replace(/^最新提交：/, 'Latest commit: ')
       .replace(/（[^）]*由 GitHub API 自动抓取）$/, ' (auto-fetched via GitHub API)');
-  }
-  if (summary.includes('Bitcoin Optech')) {
-    return 'Latest Bitcoin Optech newsletter or post mentioning post-quantum / BIP-360 / P2MR (auto-indexed via RSS).';
-  }
-  if (summary.includes('Delving Bitcoin')) {
-    return 'Active technical discussion thread on Delving Bitcoin covering post-quantum Bitcoin design (auto-indexed via RSS).';
   }
   return summary;
 }
@@ -226,7 +235,7 @@ async function initHomeData() {
         </div>
         <span class="mono radar-layer">${translateRadarLayer(item.layer, lang)}</span>
         <div class="radar-body">
-          <strong>${item.title}</strong>
+          <strong>${translateRadarTitle(item.title, lang)}</strong>
           <p>${translateRadarSummary(item.summary, lang)}</p>
         </div>
         <div class="radar-dates mono">

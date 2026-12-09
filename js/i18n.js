@@ -113,7 +113,7 @@ export const UI_COPY = {
     headerCheckPrefix: 'Checked',
 
     // Hero
-    hudText: 'BITCOIN POST-QUANTUM REALITY · INDEPENDENT GUIDE',
+    hudText: 'BITCOIN POST-QUANTUM · INDEPENDENT GUIDE',
     heroHeadline: 'See <span class="accent-btc">Bitcoin</span> Clearly,<br />Before Quantum.',
     heroSub: 'Cut through panic headlines without ignoring real technical boundaries. Interactive explainers, a 6-dimension evidence matrix, and primary links for every claim.',
     heroCtaPrimary: 'Enter Interactive Labs →',
