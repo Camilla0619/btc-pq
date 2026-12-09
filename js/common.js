@@ -1,6 +1,138 @@
-import { CITATIONS, GLOSSARY_TERMS } from './data/static.js';
+import {
+  ANATOMY_LAYERS,
+  TICKER_ITEMS,
+  CITATIONS,
+  GLOSSARY_TERMS,
+  XRAY_STATES,
+  SIGNATURE_ALGOS,
+  SELF_CHECK_QUESTIONS,
+  SOURCE_PIPELINE,
+} from './data/static.js';
+import {
+  ANATOMY_LAYERS_EN,
+  TICKER_ITEMS_EN,
+  CITATIONS_EN,
+  GLOSSARY_TERMS_EN,
+  XRAY_STATES_EN,
+  SIGNATURE_ALGOS_EN,
+  SELF_CHECK_QUESTIONS_EN,
+  SOURCE_PIPELINE_EN,
+} from './data/static.en.js';
+import { UI_COPY, detectLang, switchLang, withLang } from './i18n.js';
+
+export const LANG = detectLang();
+export { withLang, switchLang };
+
+export function getLang() {
+  return LANG;
+}
+
+export function getCopy() {
+  return UI_COPY[LANG] || UI_COPY.zh;
+}
+
+export function getStaticData() {
+  if (LANG === 'en') {
+    return {
+      ANATOMY_LAYERS: ANATOMY_LAYERS_EN,
+      TICKER_ITEMS: TICKER_ITEMS_EN,
+      CITATIONS: CITATIONS_EN,
+      GLOSSARY_TERMS: GLOSSARY_TERMS_EN,
+      XRAY_STATES: XRAY_STATES_EN,
+      SIGNATURE_ALGOS: SIGNATURE_ALGOS_EN,
+      SELF_CHECK_QUESTIONS: SELF_CHECK_QUESTIONS_EN,
+      SOURCE_PIPELINE: SOURCE_PIPELINE_EN,
+    };
+  }
+  return {
+    ANATOMY_LAYERS,
+    TICKER_ITEMS,
+    CITATIONS,
+    GLOSSARY_TERMS,
+    XRAY_STATES,
+    SIGNATURE_ALGOS,
+    SELF_CHECK_QUESTIONS,
+    SOURCE_PIPELINE,
+  };
+}
+
+export function dataPath(filename) {
+  return LANG === 'en' ? `./data/en/${filename}` : `./data/${filename}`;
+}
+
+export function applyCommonI18n() {
+  const copy = getCopy();
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+
+  const page = document.body.dataset.page;
+  if (page && copy.pageTitles[page]) {
+    document.title = copy.pageTitles[page];
+  }
+
+  // Translate plain-text data-i18n nodes
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key && copy[key] !== undefined) {
+      el.textContent = copy[key];
+    }
+  });
+
+  // Translate HTML data-i18n-html nodes
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (key && copy[key] !== undefined) {
+      el.innerHTML = copy[key];
+    }
+  });
+
+  // Translate lab rail tabs (span + strong tuple)
+  document.querySelectorAll('[data-i18n-lab]').forEach((el) => {
+    const key = el.dataset.i18nLab;
+    const pair = copy[key];
+    if (Array.isArray(pair) && pair.length === 2) {
+      const span = el.querySelector('span');
+      const strong = el.querySelector('strong');
+      if (span) span.textContent = pair[0];
+      if (strong) strong.textContent = pair[1];
+    }
+  });
+
+  // Inject crisp 中 / EN language switch into .header-actions
+  const headerActions = document.querySelector('.header-actions');
+  if (headerActions && !headerActions.querySelector('.lang-switch')) {
+    const switcher = document.createElement('div');
+    switcher.className = 'lang-switch mono';
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', LANG === 'en' ? 'Language switch' : '切换中英文');
+    switcher.innerHTML = `
+      <button type="button" class="lang-btn ${LANG === 'zh' ? 'active' : ''}" data-set-lang="zh" aria-pressed="${LANG === 'zh'}">中</button>
+      <span class="lang-sep" aria-hidden="true">/</span>
+      <button type="button" class="lang-btn ${LANG === 'en' ? 'active' : ''}" data-set-lang="en" aria-pressed="${LANG === 'en'}">EN</button>
+    `;
+    switcher.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-set-lang]');
+      if (!btn) return;
+      const target = btn.dataset.setLang;
+      if (target && target !== LANG) {
+        switchLang(target);
+      }
+    });
+    headerActions.insertBefore(switcher, headerActions.firstChild);
+  }
+
+  // Keep internal navigation links in EN when browsing English mode
+  if (LANG === 'en') {
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (href && href.startsWith('./') && href.includes('.html')) {
+        a.setAttribute('href', withLang(href, 'en'));
+      }
+    });
+  }
+}
 
 export function initActiveNav() {
+  applyCommonI18n();
   const current = document.body.dataset.page;
   document.querySelectorAll('.main-nav a[data-nav]').forEach((a) => {
     if (a.dataset.nav === current) {
@@ -19,23 +151,26 @@ export async function loadJson(path) {
 export function citeBadge(key) {
   const idxMap = { optech: '1', pqsb: '2', bips: '3', scams: '4', regtest: '5' };
   const text = idxMap[key] || '?';
-  return `<button type="button" class="cite-btn" data-cite="${key}" aria-label="查看出处 ${text}">[${text}]</button>`;
+  const aria = LANG === 'en' ? `View source ${text}` : `查看出处 ${text}`;
+  return `<button type="button" class="cite-btn" data-cite="${key}" aria-label="${aria}">[${text}]</button>`;
 }
 
 export function initCitationPopover() {
   const popover = document.getElementById('cite-popover');
   if (!popover) return;
+  const copy = getCopy();
+  const citations = getStaticData().CITATIONS;
   let activeBtn = null;
 
   function show(btn) {
-    const cite = CITATIONS[btn.dataset.cite];
+    const cite = citations[btn.dataset.cite];
     if (!cite) return;
     activeBtn = btn;
     popover.innerHTML = `
       <strong>${cite.title}</strong>
       <div>${cite.note}</div>
-      <div class="mono" style="margin-top:8px;font-size:0.78rem;color:var(--text-muted);">核查日期：${cite.checked}</div>
-      <a href="${cite.url}" target="_blank" rel="noopener noreferrer">打开原始出处 ↗</a>
+      <div class="mono" style="margin-top:8px;font-size:0.78rem;color:var(--text-muted);">${copy.citeChecked}${cite.checked}</div>
+      <a href="${cite.url}" target="_blank" rel="noopener noreferrer">${copy.citeOpen}</a>
     `;
     popover.hidden = false;
 
@@ -76,11 +211,12 @@ export function initCitationPopover() {
 }
 
 export function renderEvidencePill(status) {
+  const copy = getCopy();
   const map = {
-    yes: { cls: 'ev-yes', text: '● 有' },
-    no: { cls: 'ev-no', text: '○ 无' },
-    pending: { cls: 'ev-pending', text: '? 待核' },
-    na: { cls: 'ev-na', text: '— 不适用' },
+    yes: { cls: 'ev-yes', text: copy.evYes },
+    no: { cls: 'ev-no', text: copy.evNo },
+    pending: { cls: 'ev-pending', text: copy.evPending },
+    na: { cls: 'ev-na', text: copy.evNa },
   };
   const cfg = map[status] || map.pending;
   return `<span class="ev-pill ${cfg.cls}">${cfg.text}</span>`;
@@ -91,6 +227,8 @@ export function renderEvidencePill(status) {
 ----------------------------------------------------------- */
 export function initGlossaryDrawer() {
   if (document.getElementById('glossary-drawer')) return;
+  const copy = getCopy();
+  const terms = getStaticData().GLOSSARY_TERMS;
 
   const backdrop = document.createElement('div');
   backdrop.className = 'glossary-backdrop';
@@ -100,19 +238,19 @@ export function initGlossaryDrawer() {
   const drawer = document.createElement('aside');
   drawer.className = 'glossary-drawer';
   drawer.id = 'glossary-drawer';
-  drawer.setAttribute('aria-label', '比特币后量子术语词典');
+  drawer.setAttribute('aria-label', copy.glossaryTitle);
   drawer.hidden = true;
 
   drawer.innerHTML = `
     <div class="glossary-head">
       <div>
-        <span class="mono glossary-kicker">GLOSSARY · 随时查阅</span>
-        <h2>术语小词典</h2>
+        <span class="mono glossary-kicker">${copy.glossaryKicker}</span>
+        <h2>${copy.glossaryTitle}</h2>
       </div>
-      <button type="button" class="glossary-close" id="glossary-close" aria-label="关闭词典">✕</button>
+      <button type="button" class="glossary-close" id="glossary-close" aria-label="${LANG === 'en' ? 'Close glossary' : '关闭词典'}">✕</button>
     </div>
     <div class="glossary-search-wrap">
-      <input type="search" id="glossary-search" class="glossary-search" placeholder="搜索术语，如 UTXO、Taproot、Mempool、Shor..." aria-label="搜索术语" />
+      <input type="search" id="glossary-search" class="glossary-search" placeholder="${copy.glossaryPlaceholder}" aria-label="${copy.glossaryPlaceholder}" />
     </div>
     <div class="glossary-list" id="glossary-list"></div>
   `;
@@ -126,13 +264,13 @@ export function initGlossaryDrawer() {
   function renderTerms(query = '') {
     const q = query.trim().toLowerCase();
     const filtered = !q
-      ? GLOSSARY_TERMS
-      : GLOSSARY_TERMS.filter((t) =>
+      ? terms
+      : terms.filter((t) =>
           `${t.term} ${t.en} ${t.category} ${t.desc}`.toLowerCase().includes(q)
         );
 
     if (!filtered.length) {
-      listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.94rem;">未找到匹配“${query}”的术语。</p>`;
+      listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.94rem;">${copy.glossaryEmpty}</p>`;
       return;
     }
 
@@ -191,14 +329,14 @@ export function initGlossaryDrawer() {
    One-Click Copy for Tip / Donation Addresses
 ----------------------------------------------------------- */
 export function initCopyButtons() {
+  const copy = getCopy();
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-copy-text]');
     if (!btn) return;
     const text = btn.dataset.copyText;
     if (!text) return;
 
-    const original = btn.dataset.originalLabel || btn.textContent;
-    btn.dataset.originalLabel = original;
+    const original = copy.copyBtn;
 
     try {
       if (navigator.clipboard?.writeText) {
@@ -213,14 +351,14 @@ export function initCopyButtons() {
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      btn.textContent = '✓ 已复制';
+      btn.textContent = copy.copiedBtn;
       btn.classList.add('copied');
       setTimeout(() => {
         btn.textContent = original;
         btn.classList.remove('copied');
       }, 2200);
     } catch {
-      btn.textContent = '请手动选中复制';
+      btn.textContent = copy.copyFail;
       setTimeout(() => {
         btn.textContent = original;
       }, 2200);

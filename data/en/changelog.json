@@ -1,0 +1,49 @@
+{
+  "checkedDate": "2026-12-09",
+  "edition": "Issue #2 · Weekly Verification (Dec 2–9, 2026)",
+  "summary": "Primary-source developments across all three defense layers this week: U.S. agencies & AI labs issued classical cryptography statements, Bitcoin developers published a joint priority statement and a P2MR+SHRINCS high-level design, BIP-360 merged test vectors, and Espresso published PQSB mainnet experiments.",
+  "columns": [
+    {
+      "kind": "added",
+      "kicker": "+ NEW PRIMARY EVIDENCE",
+      "title": "High-level upgrade design, test vectors & mainnet trials",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-03 UTC · Verified 2026-12-09</span>Nine Bitcoin developers published a personal joint statement on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3166</a> (covered in <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/04/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #434</a>), prioritizing post-quantum signatures with draft proposals targeted by end of Jan 2027, while stating they are aware of no specific attack."
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-07 UTC (rev. 12-08) · Verified 2026-12-09</span>Ten developers posted a high-level upgrade design on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338</a>: a P2MR-like output with SHRINCS PQC leaves and P-521 options (revised Dec 8 to allow secp256k1 hybrids), explicitly taking no stance on freezing legacy coins."
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-03 to 12-07 UTC · Verified 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2232\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-360 PR #2232</a> merged spend-path test vectors; <a class=\"inline-prose-link\" href=\"https://github.com/SHRINCS/shrincs-bip/pull/101\" target=\"_blank\" rel=\"noopener noreferrer\">SHRINCS PR #101</a> added BIP packaging scripts; Espresso posted PQSB mainnet spend trials on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a>."
+        }
+      ]
+    },
+    {
+      "kind": "changed",
+      "kicker": "Δ JUDGMENT CALIBRATION",
+      "title": "Separating the classical weakness alert from lattice papers",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-05 Primary Check · Verified 2026-12-09</span><strong>Prior → Updated:</strong> Earlier summaries conflated AI cryptography news with lattice papers. Primary texts from the Dec 2 <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/\" target=\"_blank\" rel=\"noopener noreferrer\">NSA press release</a> and Dec 5 <a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-recent-advances-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">OpenAI × Anthropic joint statement</a> confirm the disclosed classical weakness is <strong>unrelated to Anthropic's Nov 30 lattice papers</strong>, and neither names secp256k1."
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-07 Proposal Update · Verified 2026-12-09</span>SHRINCS moved from pending-repo status to verified public specification & security-analysis repos, and is now the baseline PQC leaf in the Dec 7 developer design."
+        }
+      ]
+    },
+    {
+      "kind": "unchanged",
+      "kicker": "— STILL UNRESOLVED",
+      "title": "Hard constraints & open consensus gaps",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">Mainnet Status · Verified 2026-12-09</span>No post-quantum output type or official migration tool is active on Bitcoin mainnet; OpenAI/Anthropic and the NSA have not disclosed affected algorithms, key lengths, or attack costs."
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">Governance Split · Verified 2026-12-09</span>The Dec 7 developer group took no position on freezing/burning legacy coins, and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> remains Draft with no community consensus on dormant UTXOs."
+        }
+      ]
+    }
+  ]
+}

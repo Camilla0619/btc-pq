@@ -119,6 +119,10 @@ button { font-family: inherit; cursor: pointer; }
   margin-right: 5px;
 }
 
+.nav-txt {
+  font-style: normal;
+}
+
 .main-nav a:hover,
 .main-nav a.is-current { color: var(--text-primary); }
 .main-nav a.is-current span { color: var(--btc-orange); }
@@ -136,7 +140,43 @@ button { font-family: inherit; cursor: pointer; }
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-mid);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 2px 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: color 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: var(--text-primary);
+}
+
+.lang-btn.active {
+  color: var(--btc-orange);
+  font-weight: 700;
+}
+
+.lang-sep {
+  color: var(--rule-mid);
+  font-size: 0.72rem;
 }
 
 .glossary-trigger {
@@ -1737,6 +1777,39 @@ button { font-family: inherit; cursor: pointer; }
     padding-top: 36px;
     border-top: 1px solid var(--rule-faint);
   }
+}
+
+/* English Typography Refinements */
+html[lang="en"] .hero-headline {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(2.45rem, 4.15vw, 3.65rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+html[lang="en"] .hero-editorial {
+  max-width: 475px;
+}
+
+html[lang="en"] .hero-sub {
+  max-width: 46ch;
+  line-height: 1.68;
+}
+
+html[lang="en"] .subpage-title,
+html[lang="en"] .sec-title,
+html[lang="en"] .sec-title-sm {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+html[lang="en"] .placard-title {
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
+html[lang="en"] .anatomy-idx-btn {
+  font-size: 0.78rem;
 }
 
 @media (max-width: 820px) {

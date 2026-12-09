@@ -8,7 +8,7 @@
   <meta name="description" content="给比特币关注者的后量子交互通识与进展观察：看懂三道防线、核对方案真实进度、拆解社交媒体噪音。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
@@ -18,22 +18,22 @@
   <!-- Shared Navigation -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./index.html" class="brand" aria-label="BTC × PQ 首页">
+      <a href="./index.html" class="brand" aria-label="BTC × PQ Home">
         <img src="./assets/logo.svg" alt="" class="brand-logo" aria-hidden="true" />
         <span class="brand-name mono">BTC × PQ</span>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-tagline">比特币后量子图鉴</span>
+        <span class="brand-tagline" data-i18n="brandTagline">比特币后量子图鉴</span>
       </a>
 
-      <nav class="main-nav" aria-label="主导航">
-        <a href="./index.html" data-nav="home"><span>00</span> 总览</a>
-        <a href="./labs.html" data-nav="labs"><span>01</span> 原理实验</a>
-        <a href="./matrix.html" data-nav="matrix"><span>02</span> 方案进展</a>
-        <a href="./pulse.html" data-nav="pulse"><span>03</span> 热点与自查</a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="./index.html" data-nav="home"><span>00</span> <em class="nav-txt" data-i18n="navHome">总览</em></a>
+        <a href="./labs.html" data-nav="labs"><span>01</span> <em class="nav-txt" data-i18n="navLabs">原理实验</em></a>
+        <a href="./matrix.html" data-nav="matrix"><span>02</span> <em class="nav-txt" data-i18n="navMatrix">方案进展</em></a>
+        <a href="./pulse.html" data-nav="pulse"><span>03</span> <em class="nav-txt" data-i18n="navPulse">热点与自查</em></a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="glossary-trigger mono" data-open-glossary="">术语词典</button>
+        <button type="button" class="glossary-trigger mono" data-open-glossary="" data-i18n="glossaryBtn">术语词典</button>
         <a href="#delta" class="header-stamp mono" id="header-checked-stamp">
           <span class="live-dot"></span>
           <span>核查 2026-12-09</span>
@@ -44,12 +44,12 @@
 
   <main id="top">
     <!-- FULL-BLEED CINEMATIC HERO WITH SUSPENDED CONCENTRIC RINGS -->
-    <section class="hero-stage" aria-label="比特币三道防线主视觉">
+    <section class="hero-stage" aria-label="Bitcoin Post-Quantum Defense Layers">
       <div class="anatomy-canvas-wrap">
         <div class="anatomy-art-box" id="anatomy-art-box">
           <img
             src="./assets/hero-btc-rings.jpg"
-            alt="深色光影空间中悬浮的比特币暖橙同心光环"
+            alt="Concentric glowing amber rings around a translucent Bitcoin emblem"
             class="anatomy-img"
           />
           <div class="anatomy-vignette" aria-hidden="true"></div>
@@ -59,7 +59,7 @@
             viewBox="0 0 1600 900"
             preserveAspectRatio="xMidYMid meet"
             role="img"
-            aria-label="比特币三道防线交互解剖牵引线"
+            aria-label="Interactive Bitcoin defense layer callout lines"
           ></svg>
         </div>
       </div>
@@ -70,33 +70,33 @@
           <div class="hud-badge mono">
             <span class="hud-alert">SIGNAL CHECK</span>
             <span class="hud-sep">/</span>
-            <span class="hud-text">比特币后量子实况 · 独立科普观察</span>
+            <span class="hud-text" data-i18n="hudText">比特币后量子实况 · 独立科普观察</span>
           </div>
 
-          <h1 class="hero-headline">
+          <h1 class="hero-headline" data-i18n-html="heroHeadline">
             在量子之前，<br />
             看清<span class="accent-btc">比特币</span>。
           </h1>
 
-          <p class="hero-sub">
+          <p class="hero-sub" data-i18n="heroSub">
             远离恐慌标题，也不回避真实技术边界。用交互实验看懂三道防线，用一手出处核查进展，帮每一位比特币持有者建立清醒判断。
           </p>
 
           <div class="hero-cta-row">
-            <a href="./labs.html" class="cta-primary">进入原理实验室 →</a>
-            <a href="./matrix.html" class="cta-ghost">核对方案进展</a>
+            <a href="./labs.html" class="cta-primary" data-i18n="heroCtaPrimary">进入原理实验室 →</a>
+            <a href="./matrix.html" class="cta-ghost" data-i18n="heroCtaSecondary">核对方案进展</a>
           </div>
 
           <div class="anatomy-placard" id="anatomy-placard" aria-live="polite"></div>
-          <div class="anatomy-index-bar" id="anatomy-index-bar" role="tablist" aria-label="切换三道防线"></div>
+          <div class="anatomy-index-bar" id="anatomy-index-bar" role="tablist" aria-label="Switch defense layers"></div>
         </div>
       </div>
 
       <!-- Broadcast-Style Reality-Check Ticker (Pauses on hover) -->
-      <div class="ticker-bar" aria-label="现实校准滚动条">
+      <div class="ticker-bar" aria-label="Reality Check Ticker">
         <div class="ticker-badge mono">
           <span class="ticker-dot"></span>
-          <span>现实校准 · 速览</span>
+          <span data-i18n="tickerBadge">现实校准 · 速览</span>
         </div>
         <div class="ticker-viewport">
           <div class="ticker-track" id="ticker-track"></div>
@@ -110,10 +110,10 @@
         <div class="delta-head-row">
           <div>
             <div class="sec-meta mono">
-              <span class="sec-num">BASELINE CHECK</span>
-              <span>技术现状基线与核查记录</span>
+              <span class="sec-num">WEEKLY CHECK</span>
+              <span data-i18n="deltaMeta">技术现状与周度核查</span>
             </div>
-            <h2 class="sec-title-sm" id="delta-title">当前比特币后量子现状基线</h2>
+            <h2 class="sec-title-sm" id="delta-title" data-i18n="deltaTitle">当前比特币后量子核查摘要</h2>
           </div>
           <span class="mono delta-stamp" id="delta-stamp"></span>
         </div>
@@ -130,9 +130,9 @@
           <div>
             <div class="sec-meta mono">
               <span class="sec-num">SOURCE RADAR</span>
-              <span>一手来源雷达 · 自动监测（未经人工解读）</span>
+              <span data-i18n="radarMeta">一手来源雷达 · 自动监测（未经人工解读）</span>
             </div>
-            <h2 class="sec-title-sm">持续追踪的开源仓库与技术论坛</h2>
+            <h2 class="sec-title-sm" data-i18n="radarTitle">持续追踪的开源仓库与技术论坛</h2>
           </div>
           <span class="mono delta-stamp" id="radar-updated"></span>
         </div>
@@ -148,9 +148,9 @@
         <header class="sec-head" style="margin-bottom:44px;">
           <div class="sec-meta mono">
             <span class="sec-num">EXPLORE</span>
-            <span>三个核心板块</span>
+            <span data-i18n="exploreMeta">三个核心板块</span>
           </div>
-          <h2 class="sec-title">按你的问题直接进去看</h2>
+          <h2 class="sec-title" data-i18n="exploreTitle">按你的问题直接进去看</h2>
         </header>
 
         <div class="rooms-grid" id="rooms-grid"></div>
@@ -166,18 +166,18 @@
             <img src="./assets/logo.svg" alt="BTC × PQ Logo" />
             <div class="footer-brand-title">
               <strong>BTC × PQ</strong>
-              <span>在量子之前，看清比特币 · 比特币后量子交互图鉴</span>
+              <span data-i18n="footerSub">在量子之前，看清比特币 · 比特币后量子交互图鉴</span>
             </div>
           </div>
           <p class="footer-author">
-            整理与维护：<a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a>
+            <span data-i18n="footerAuthorPrefix">整理与维护：</span><a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a>
           </p>
           <div class="footer-nav-row mono">
-            <a href="./index.html">总览</a>
-            <a href="./labs.html">原理实验</a>
-            <a href="./matrix.html">方案进展</a>
-            <a href="./pulse.html">热点与自查</a>
-            <button type="button" class="footer-link-btn mono" data-open-glossary="">术语词典</button>
+            <a href="./index.html" data-i18n="navHome">总览</a>
+            <a href="./labs.html" data-i18n="navLabs">原理实验</a>
+            <a href="./matrix.html" data-i18n="navMatrix">方案进展</a>
+            <a href="./pulse.html" data-i18n="navPulse">热点与自查</a>
+            <button type="button" class="footer-link-btn mono" data-open-glossary="" data-i18n="glossaryBtn">术语词典</button>
           </div>
         </div>
 
@@ -186,15 +186,15 @@
             <span class="coffee-title">☕ Buy me a coffee</span>
             <span class="mono coffee-chain">ETH / EVM</span>
           </div>
-          <p class="coffee-note">如果这份整理帮你在噪音里看清了一点真相，欢迎请我喝杯咖啡，支持长期核查与更新：</p>
+          <p class="coffee-note" data-i18n="coffeeNote">如果这份整理帮你在噪音里看清了一点真相，欢迎请我喝杯咖啡，支持长期核查与更新：</p>
           <div class="coffee-addr-row">
             <code class="coffee-addr mono">0xB8372df9D06345eb96E27d0ec87341B10F23a6c7</code>
-            <button type="button" class="copy-btn mono" data-copy-text="0xB8372df9D06345eb96E27d0ec87341B10F23a6c7">复制地址</button>
+            <button type="button" class="copy-btn mono" data-copy-text="0xB8372df9D06345eb96E27d0ec87341B10F23a6c7" data-i18n="copyBtn">复制地址</button>
           </div>
         </div>
       </div>
 
-      <div class="footer-disclaimer">
+      <div class="footer-disclaimer" data-i18n-html="disclaimerHtml">
         <strong>免责声明（Disclaimer）：</strong>本站内容仅供技术科普与公开一手资料整理，不构成任何投资、法律、财务或资产安全托管建议。站内提及的实验性工具（如 PQSB）及协议草案（如 BIP-360 / BIP-361）均存在技术与共识不确定性，切勿仅凭本站内容转移大额资产；做出任何操作前请务必自行核查原始文档并评估风险。
       </div>
     </div>

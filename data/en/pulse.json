@@ -1,0 +1,111 @@
+{
+  "items": [
+    {
+      "id": "devs-drop-secp256k1-design",
+      "date": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationLabel": "Primary Source Verified",
+      "layerTag": "Layer 02 · Signature & Private Key",
+      "noiseTag": "Misreading a high-level new-output design as 'devs dropping Satoshi's curve / freezing old coins'",
+      "quote": "“BITCOIN COMMUNITY PUSHES BACK AGAINST DROPPING SATOSHI’S ORIGINAL ELLIPTIC CURVE”",
+      "context": "On Dec 7, 2026 UTC, Antoine Poinsot posted a high-level design on behalf of 10 developers (including Wuille, Corallo, Nick, Ruffing, Murch, Ford) on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338</a>: a P2MR-like new output built on SHRINCS with P-521 options. Revised Dec 8 to allow secp256k1 hybrids on both leaf types (see also <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3288</a>).",
+      "validHeading": "✓ Supported by Primary Sources",
+      "validPart": "The initial draft omitted a standalone secp256k1 path in the new output type, arguing that if classical cryptanalysis weakens secp256k1, a newly added standalone path might soon need disabling; it favored P-521 for ECC workflows (like xpub) alongside SHRINCS (548 B min stateful / 5,777 B max stateless). Community debate over keeping secp256k1 is real.",
+      "overHeading": "× Overstated or Misleading",
+      "overstatedPart": "(1) This is an early design post—not even a BIP yet, let alone activated; adoption is ultimately decided by users. (2) After the Dec 8 revision, both PQC and ECC leaves support secp256k1 hybrid options, making 'excluding secp256k1' outdated. (3) It applies only to a future opt-in output type and explicitly takes 'no stance' on freezing or burning existing coins.",
+      "takeaway": "Existing Bitcoin outputs and addresses are completely unaffected. No action is needed today; if a new output type is ever reviewed and activated, migration would be voluntary.",
+      "pendingChecks": [
+        "Formal BIP drafts and reference code for SHRINCS and the new output type have not yet been submitted to bitcoin/bips (targeted by late Jan 2027).",
+        "Exact Tripwire rules await formal specification; primary links for several critics (e.g., James O'Beirne) pending direct archiving."
+      ],
+      "jumpUrl": "./matrix.html#bip360",
+      "jumpLabel": "Inspect BIP-360 & SHRINCS Matrix →",
+      "sources": [
+        { "label": "Delving #3338: Design for a Bitcoin cryptography upgrade", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338", "verified": true },
+        { "label": "Delving #3288: Separate leaf types (Pieter Wuille)", "url": "https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288", "verified": true },
+        { "label": "SHRINCS Spec Repo", "url": "https://github.com/SHRINCS/shrincs-bip", "verified": true },
+        { "label": "Laolu bitcoindev Post: Larger Curve Hybrids", "url": "https://groups.google.com/g/bitcoindev/c/jDDOx4V9ABo", "verified": true }
+      ]
+    },
+    {
+      "id": "ai-ecc-weakness-rumor",
+      "date": "2026-12-05",
+      "verificationStatus": "partial",
+      "verificationLabel": "Partially Verified · Official statements name no algorithm; 'elliptic curves' stems from paywalled reporting & expert inference",
+      "layerTag": "Layer 02 · Signature & Private Key",
+      "noiseTag": "Conflating 'AI discovered undisclosed classical math weakness' with 'quantum/AI broke Bitcoin secp256k1'",
+      "quote": "“OpenAI and Anthropic just released a joint statement on the encryption flaws behind this week's quantum panic.”",
+      "context": "On Dec 2, an <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/\" target=\"_blank\" rel=\"noopener noreferrer\">NSA press release</a> urged accelerated PQC transition; on Dec 3 <a class=\"inline-prose-link\" href=\"https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\" target=\"_blank\" rel=\"noopener noreferrer\">NIST</a> reaffirmed confidence in PQC standards; on Dec 5 <a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-recent-advances-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">OpenAI</a> and <a class=\"inline-prose-link\" href=\"https://www.anthropic.com/news/joint-statement-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">Anthropic</a> confirmed their disclosure—stating it affects neither NIST PQC standards nor immediate public safety, and is unrelated to Nov 30 lattice papers. Nine Bitcoin devs already stated on Dec 3 (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3166</a>) they know of no specific attack.",
+      "validHeading": "✓ Supported by Primary Sources",
+      "validPart": "Official NSA, NIST, OpenAI, and Anthropic texts all confirm an AI-assisted classical cryptanalysis finding disclosed to the U.S. government, prompting faster PQC timelines (with both AI labs targeting H1 2027 internally) and elevating post-quantum signatures to top priority for Bitcoin developers.",
+      "overHeading": "× Overstated or Misleading",
+      "overstatedPart": "(1) No official statement names any affected algorithm or mentions secp256k1; 'Bitcoin is broken' has zero primary backing. (2) This concerns classical cryptanalysis, not quantum computer hardware—calling it 'quantum panic' conflates two separate issues. (3) Anthropic's Nov 30 <a class=\"inline-prose-link\" href=\"https://github.com/anthropics/formal-math/tree/main/lattices\" target=\"_blank\" rel=\"noopener noreferrer\">lattice papers</a> are a separate matter rated 'galactic' (far beyond practical resources) by <a class=\"inline-prose-link\" href=\"https://cirg.org/statements/1/\" target=\"_blank\" rel=\"noopener noreferrer\">CIRG</a>, and both labs confirmed the two are unrelated.",
+      "takeaway": "No primary evidence indicates Bitcoin private keys are compromised or funds are at immediate risk. Avoid panic actions and 'quantum migration' pitches; good address hygiene remains the best low-cost habit.",
+      "pendingChecks": [
+        "Full text of the NSA advisory PDF and NYT Dec 7 report (HTTP 403 / paywall prevented direct verification).",
+        "Exact affected algorithms, key lengths, and attack costs remain undisclosed by all official sources.",
+        "Circulating X claims about secp112k1 solved via Pollard rho lack a primary paper link and do not directly scale to 256-bit security."
+      ],
+      "jumpUrl": "./labs.html?lab=crypto",
+      "jumpLabel": "Explore Shor vs Grover in LAB C →",
+      "sources": [
+        { "label": "OpenAI Joint Statement (2026-12-05)", "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/", "verified": true },
+        { "label": "Anthropic Mirror Statement", "url": "https://www.anthropic.com/news/joint-statement-cryptography", "verified": true },
+        { "label": "NSA Press Release (2026-12-02)", "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/", "verified": true },
+        { "label": "NIST Statement (2026-12-03)", "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "verified": true },
+        { "label": "CIRG Assessment of Lattice Papers", "url": "https://cirg.org/statements/1/", "verified": true },
+        { "label": "Delving #3166: 9-Dev Joint Statement", "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166", "verified": true },
+        { "label": "NYT Dec 7 Report (Paywalled / Unread)", "url": "https://www.nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html", "verified": false }
+      ]
+    },
+    {
+      "id": "pqsb-fomo",
+      "date": "2026-12-05",
+      "verificationStatus": "verified",
+      "verificationLabel": "Primary Source Verified",
+      "layerTag": "Layer 01 · Address & Hash Shield",
+      "noiseTag": "Mistaking an experimental stop-gap trial for an audited everyday wallet",
+      "quote": "“PQSB already spent on Bitcoin mainnet—can we move big BTC into it or ape into quantum-safe inscriptions now?”",
+      "context": "On Dec 5, 2026 UTC, Espresso Systems (Bünz, Fisch et al.) introduced PQSB on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a> with mainnet demo spends in blocks 978,456–978,653, quickly sparking a wave of derivative PFP and inscription launches.",
+      "validHeading": "✓ Supported by Primary Sources",
+      "validPart": "PQSB is a genuine, clever Bitcoin Script construction: it builds a one-time hash-based vault without a soft fork, demonstrated standard P2WSH relay via public pools, and includes Lean formalization.",
+      "overHeading": "× Overstated or Misleading",
+      "overstatedPart": "The authors explicitly describe it as a 'stop gap', and <a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> warns it is experimental, unaudited, and must not hold funds you cannot afford to lose. Standard SegWit spends offer ~80–96 bit in-flight security, vaults are single-use only, and derivative hype drops rarely share the same rigor.",
+      "takeaway": "Follow PQSB as compelling cryptographic research—not as a production wallet for personal savings.",
+      "pendingChecks": [
+        "Most derivative inscription / protocol drops claiming PQSB vault locking lack independent open-source code or on-chain verification."
+      ],
+      "jumpUrl": "./matrix.html#pqsb",
+      "jumpLabel": "View PQSB 6-Dimension Matrix →",
+      "sources": [
+        { "label": "Delving #3228: PQSB Post", "url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "verified": true },
+        { "label": "PQSB Security Warning (security.md)", "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "verified": true }
+      ]
+    },
+    {
+      "id": "cloudflare-2027",
+      "date": "2026-12-08",
+      "verificationStatus": "partial",
+      "verificationLabel": "Partially Verified · Mechanics verified / specific 2027 announcement URL pending",
+      "layerTag": "Layer 01 · Address & Hash Shield",
+      "noiseTag": "Conflating encrypted web traffic (TLS) with Bitcoin digital signatures",
+      "quote": "“Cloudflare and Big Tech pulled PQC deadlines up to 2027—does Bitcoin only have a year left?”",
+      "context": "Accelerated <a class=\"inline-prose-link\" href=\"https://blog.cloudflare.com/tag/post-quantum/\" target=\"_blank\" rel=\"noopener noreferrer\">post-quantum TLS deployment</a> (plus OpenAI/Anthropic's H1 2027 internal PQC target) was widely reframed online as a 1-year doom clock for Bitcoin.",
+      "validHeading": "✓ Verified Cryptographic Mechanics",
+      "validPart": "Internet infrastructure has urgent operational reasons to deploy PQC today, and because Bitcoin consensus upgrades and global wallet migration take years, starting formal proposals now is prudent.",
+      "overHeading": "× Where the Analogy Breaks",
+      "overstatedPart": "Web TLS protects confidential ciphertexts vulnerable to 'Harvest Now, Decrypt Later'—traffic recorded today could leak secrets a decade from now. Bitcoin's ledger is already public with no secret ciphertext to decrypt; its threat surface is exposed public keys and spending windows, not retrospective decryption.",
+      "takeaway": "Do not map web-encryption deadlines directly onto Bitcoin panic. Using a fresh receiving address each time—especially never reusing spent addresses—remains the practical baseline.",
+      "pendingChecks": [
+        "Pending: direct URL to Cloudflare's specific 2027 deadline announcement page."
+      ],
+      "jumpUrl": "./labs.html?lab=threat",
+      "jumpLabel": "Compare TLS vs Bitcoin in LAB B →",
+      "sources": [
+        { "label": "Bitcoin Optech Quantum Resistance Topic", "url": "https://bitcoinops.org/en/topics/quantum-resistance/", "verified": true },
+        { "label": "OpenAI × Anthropic Statement (H1 2027 Target)", "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/", "verified": true },
+        { "label": "Cloudflare PQC Blog Index (Specific Post Pending)", "url": "https://blog.cloudflare.com/tag/post-quantum/", "verified": false }
+      ]
+    }
+  ]
+}

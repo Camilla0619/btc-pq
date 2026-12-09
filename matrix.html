@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
@@ -16,22 +16,22 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./index.html" class="brand" aria-label="BTC × PQ 首页">
+      <a href="./index.html" class="brand" aria-label="BTC × PQ Home">
         <img src="./assets/logo.svg" alt="" class="brand-logo" aria-hidden="true" />
         <span class="brand-name mono">BTC × PQ</span>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-tagline">比特币后量子图鉴</span>
+        <span class="brand-tagline" data-i18n="brandTagline">比特币后量子图鉴</span>
       </a>
 
-      <nav class="main-nav" aria-label="主导航">
-        <a href="./index.html" data-nav="home"><span>00</span> 总览</a>
-        <a href="./labs.html" data-nav="labs"><span>01</span> 原理实验</a>
-        <a href="./matrix.html" data-nav="matrix"><span>02</span> 方案进展</a>
-        <a href="./pulse.html" data-nav="pulse"><span>03</span> 热点与自查</a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="./index.html" data-nav="home"><span>00</span> <em class="nav-txt" data-i18n="navHome">总览</em></a>
+        <a href="./labs.html" data-nav="labs"><span>01</span> <em class="nav-txt" data-i18n="navLabs">原理实验</em></a>
+        <a href="./matrix.html" data-nav="matrix"><span>02</span> <em class="nav-txt" data-i18n="navMatrix">方案进展</em></a>
+        <a href="./pulse.html" data-nav="pulse"><span>03</span> <em class="nav-txt" data-i18n="navPulse">热点与自查</em></a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="glossary-trigger mono" data-open-glossary="">术语词典</button>
+        <button type="button" class="glossary-trigger mono" data-open-glossary="" data-i18n="glossaryBtn">术语词典</button>
       </div>
     </div>
   </header>
@@ -41,25 +41,25 @@
       <div class="container">
         <div class="sec-meta mono">
           <span class="sec-num">02</span>
-          <span>PROPOSAL MATRIX · 方案进展核对</span>
+          <span data-i18n="matrixMeta">PROPOSAL MATRIX · 方案进展核对</span>
         </div>
-        <h1 class="subpage-title">每个抗量子方案改的是哪一层？实际走到哪一步？</h1>
-        <p class="sec-lead">
+        <h1 class="subpage-title" data-i18n="matrixTitle">每个抗量子方案改的是哪一层？实际走到哪一步？</h1>
+        <p class="sec-lead" data-i18n-html="matrixLead">
           这里把当前比特币社区讨论最多的 7 条抗量子路线放在同一张表里对照：上方按 <strong>01 地址与遮蔽 → 02 签名与私钥 → 03 共识与旧币</strong> 标出每层防线的现有能力与缺口；下方逐项核对论文、实现、测试、主网记录、Bitcoin 集成审查与主网生产使用状态。
         </p>
 
         <!-- Horizontal Cross-Section Blueprint (Strict 01 -> 02 -> 03) -->
         <div class="blueprint-section">
-          <div class="blueprint-label mono">三道防线现状断面 · 当前防线 ──→ 候选改造 ── ✕ 尚未接上的缺口</div>
+          <div class="blueprint-label mono" data-i18n="matrixBpLabel">三道防线现状断面 · 当前防线 ──→ 候选改造 ── ✕ 尚未接上的缺口</div>
           <div class="cross-section-list" id="anatomy-blueprint"></div>
         </div>
 
         <!-- Status Rule Definitions -->
-        <div class="status-rules-bar" id="status-rules-bar" aria-label="状态说明"></div>
+        <div class="status-rules-bar" id="status-rules-bar" aria-label="Status Legend"></div>
 
         <!-- Layer Filter + Legend -->
         <div class="ledger-controls" style="margin-top:34px;">
-          <div class="filter-rail" id="layer-filters" role="tablist" aria-label="按防线层级筛选"></div>
+          <div class="filter-rail" id="layer-filters" role="tablist" aria-label="Filter by defense layer"></div>
           <div class="matrix-legend mono">
             <span class="ev-pill ev-yes">● 有</span>
             <span class="ev-pill ev-no">○ 无</span>
@@ -72,8 +72,8 @@
         <div class="proposal-ledger" id="proposal-matrix"></div>
 
         <div class="next-page-bar">
-          <span class="mono">想看刷屏新闻背后的事实核查？</span>
-          <a href="./pulse.html" class="cta-ghost">去 03 热点降噪与 4 题存币习惯自查 →</a>
+          <span class="mono" data-i18n="matrixNextPrompt">想看刷屏新闻背后的事实核查？</span>
+          <a href="./pulse.html" class="cta-ghost" data-i18n="matrixNextLink">去 03 热点降噪与 4 题存币习惯自查 →</a>
         </div>
       </div>
     </section>
@@ -87,18 +87,18 @@
             <img src="./assets/logo.svg" alt="BTC × PQ Logo" />
             <div class="footer-brand-title">
               <strong>BTC × PQ</strong>
-              <span>在量子之前，看清比特币 · 比特币后量子交互图鉴</span>
+              <span data-i18n="footerSub">在量子之前，看清比特币 · 比特币后量子交互图鉴</span>
             </div>
           </div>
           <p class="footer-author">
-            整理与维护：<a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a>
+            <span data-i18n="footerAuthorPrefix">整理与维护：</span><a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a>
           </p>
           <div class="footer-nav-row mono">
-            <a href="./index.html">总览</a>
-            <a href="./labs.html">原理实验</a>
-            <a href="./matrix.html">方案进展</a>
-            <a href="./pulse.html">热点与自查</a>
-            <button type="button" class="footer-link-btn mono" data-open-glossary="">术语词典</button>
+            <a href="./index.html" data-i18n="navHome">总览</a>
+            <a href="./labs.html" data-i18n="navLabs">原理实验</a>
+            <a href="./matrix.html" data-i18n="navMatrix">方案进展</a>
+            <a href="./pulse.html" data-i18n="navPulse">热点与自查</a>
+            <button type="button" class="footer-link-btn mono" data-open-glossary="" data-i18n="glossaryBtn">术语词典</button>
           </div>
         </div>
 
@@ -107,15 +107,15 @@
             <span class="coffee-title">☕ Buy me a coffee</span>
             <span class="mono coffee-chain">ETH / EVM</span>
           </div>
-          <p class="coffee-note">如果这份整理帮你在噪音里看清了一点真相，欢迎请我喝杯咖啡，支持长期核查与更新：</p>
+          <p class="coffee-note" data-i18n="coffeeNote">如果这份整理帮你在噪音里看清了一点真相，欢迎请我喝杯咖啡，支持长期核查与更新：</p>
           <div class="coffee-addr-row">
             <code class="coffee-addr mono">0xB8372df9D06345eb96E27d0ec87341B10F23a6c7</code>
-            <button type="button" class="copy-btn mono" data-copy-text="0xB8372df9D06345eb96E27d0ec87341B10F23a6c7">复制地址</button>
+            <button type="button" class="copy-btn mono" data-copy-text="0xB8372df9D06345eb96E27d0ec87341B10F23a6c7" data-i18n="copyBtn">复制地址</button>
           </div>
         </div>
       </div>
 
-      <div class="footer-disclaimer">
+      <div class="footer-disclaimer" data-i18n-html="disclaimerHtml">
         <strong>免责声明（Disclaimer）：</strong>本站内容仅供技术科普与公开一手资料整理，不构成任何投资、法律、财务或资产安全托管建议。站内提及的实验性工具（如 PQSB）及协议草案（如 BIP-360 / BIP-361）均存在技术与共识不确定性，切勿仅凭本站内容转移大额资产；做出任何操作前请务必自行核查原始文档并评估风险。
       </div>
     </div>

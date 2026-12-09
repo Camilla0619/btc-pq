@@ -1,0 +1,251 @@
+{
+  "statusRules": [
+    { "status": "yes", "label": "● Yes", "rule": "Backed by a direct, verifiable primary public record" },
+    { "status": "no", "label": "○ No", "rule": "Not yet achieved, explicitly absent, or no primary evidence found" },
+    { "status": "pending", "label": "? Pending", "rule": "Secondary report or lead exists; primary source verification pending" },
+    { "status": "na", "label": "— N/A", "rule": "Dimension does not apply to this type of proposal (e.g., governance policy)" }
+  ],
+  "dimensions": [
+    { "key": "paper", "label": "Paper / Spec" },
+    { "key": "code", "label": "Public Code" },
+    { "key": "tests", "label": "Repro Tests" },
+    { "key": "mainnet", "label": "Mainnet Trial" },
+    { "key": "audit", "label": "Bitcoin Audit" },
+    { "key": "adoption", "label": "Mainnet Prod" }
+  ],
+  "anatomyTracks": [
+    {
+      "layerId": "shield",
+      "layerNum": "01",
+      "layerName": "Address & Hash Shield (Public Key Exposure)",
+      "tone": "btc",
+      "currentDefense": "Unspent P2WPKH outputs (typical 42-char bc1q addresses) hide public keys behind a 20-byte hash; Taproot (bc1p) embeds a tweaked key directly, and address reuse breaks shielding.",
+      "candidates": "BIP-360 (P2MR script-only output), Dec 7 P2MR-like dual-leaf design, and no-fork hash vaults (PQSB / Fireblocks PQB / QSB).",
+      "unbridgedGap": "Protocol-level outputs require soft-fork consensus; no-fork vaults remain unaudited stop-gaps, and hash shielding alone cannot protect the short mempool spend window."
+    },
+    {
+      "layerId": "core",
+      "layerNum": "02",
+      "layerName": "Signature & Private Key (Core Cryptography)",
+      "tone": "blue",
+      "currentDefense": "Current secp256k1 signatures (ECDSA / Schnorr) are ultra-compact (96 B) with mature multisig, hardware wallet, and threshold support.",
+      "candidates": "SHRINCS (selected as PQC baseline in the Dec 7 design, with P-521 / secp256k1 hybrid leaves), ML-DSA-65 draft (PR #2398), Falcon-512, and SLH-DSA-128s.",
+      "unbridgedGap": "Post-quantum signatures inflate transaction weight 2x–19x; SHRINCS has no formal BIP PR in bitcoin/bips yet, and hardware side-channel & institutional MPC compatibility lag far behind Schnorr."
+    },
+    {
+      "layerId": "consensus",
+      "layerNum": "03",
+      "layerName": "Consensus & Legacy Coins (Upgrade & Governance)",
+      "tone": "ivory",
+      "currentDefense": "Decentralized soft-fork consensus built around backward compatibility and a deep social norm against confiscating historical UTXOs.",
+      "candidates": "BIP-361 (legacy sunset schedule), Hourglass (rate limiting), PQ Recovery, and Quantum Landmines; the Dec 7 developer design takes no stance on freezing old coins.",
+      "unbridgedGap": "On-chain data cannot distinguish permanently lost dormant coins from silent long-term holders, making any forced-freeze rule deeply contested."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "pqsb",
+      "layerId": "shield",
+      "layerTag": "Layer 01 · Address & Hash Shield",
+      "layerTone": "btc",
+      "changeType": "No-Fork · One-Time Hash Vault (Stop-Gap)",
+      "title": "PQSB (Espresso Systems) & PQB (Fireblocks)",
+      "checkedDate": "2026-12-09",
+      "summary": "Published Dec 5, 2026 UTC on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a>: a no-fork, one-time hash-based vault using existing Bitcoin Script, described by its authors as a stop-gap; <a class=\"inline-prose-link\" href=\"https://github.com/fireblocks-labs/pqb\" target=\"_blank\" rel=\"noopener noreferrer\">Fireblocks PQB</a> (Dec 1) explores a similar approach.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "Delving #3228 paper & Lean formalization" },
+        "code": { "status": "yes", "note": "Public implementations (PQSB & Fireblocks PQB)" },
+        "tests": { "status": "yes", "note": "Reproducible tests and specs published" },
+        "mainnet": { "status": "yes", "note": "PQSB-segwit spends mined in blocks 978,456–978,653" },
+        "audit": { "status": "no", "note": "Explicitly unaudited; authors call it a stop-gap" },
+        "adoption": { "status": "no", "note": "Not proven for production custody; do not store funds you cannot lose" }
+      },
+      "warning": "PQSB-segwit relays as standard P2WSH with ~80–96 bit in-flight forgery security; PQSB-legacy reaches 124–140 bit but requires non-standard bare scripts submitted directly to miners (e.g., MARA). Unaudited, single-spend only, and losing backup files permanently locks funds.",
+      "solves": "Demonstrates that individual holders can construct hash-committed, transaction-bound vaults under today's Bitcoin Script without waiting for a soft fork.",
+      "doesNotSolve": "Not a Bitcoin consensus upgrade; authors explicitly label it a stop-gap, far from an audited everyday wallet.",
+      "pendingChecks": [
+        "Derivative inscription / PFP launches claiming PQSB-based locking largely lack independent code or on-chain verification.",
+        "Fireblocks PQB blog post returned HTTP 403; currently verified via its public GitHub repo only."
+      ],
+      "sources": [
+        { "label": "Delving #3228: Practical Quantum-Safe Bitcoin", "url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228" },
+        { "label": "EspressoSystems/PQSB Repo", "url": "https://github.com/EspressoSystems/PQSB" },
+        { "label": "PQSB Security Warning (security.md)", "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md" },
+        { "label": "Related: Fireblocks PQB Repo", "url": "https://github.com/fireblocks-labs/pqb" }
+      ]
+    },
+    {
+      "id": "bip360",
+      "layerId": "shield",
+      "layerTag": "Layer 01 · Address & Hash Shield",
+      "layerTone": "btc",
+      "changeType": "Soft Fork · New Witness Output Type (Draft)",
+      "title": "BIP-360 (P2MR) & Dec 7 P2MR-Like Design",
+      "checkedDate": "2026-12-09",
+      "summary": "Removes Taproot's exposed key-path spend, committing the 32-byte output directly to a script-tree Merkle root to eliminate static key exposure. Merged test vectors Dec 3–4; <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338</a> (Dec 7) adopts a P2MR-like dual-leaf output design.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "BIP-360 Draft + Dec 7 Delving #3338 design" },
+        "code": { "status": "yes", "note": "PRs #2232, #2376, #2380 merged into bitcoin/bips" },
+        "tests": { "status": "yes", "note": "Spend-path and PQC Lightning test vectors merged" },
+        "mainnet": { "status": "no", "note": "Not activated via soft fork" },
+        "audit": { "status": "no", "note": "Under active draft review (#2388/#2395/#2403 open)" },
+        "adoption": { "status": "no", "note": "Not available on Bitcoin mainnet" }
+      },
+      "warning": "Having a BIP number and test vectors does not mean Bitcoin has upgraded. BIP-360 remains Draft, and formal proposals from the Dec 7 design group are targeted for late Jan 2027.",
+      "solves": "Eliminates static public-key exposure on unspent Taproot outputs while providing a clean script-tree foundation for post-quantum signature leaves.",
+      "doesNotSolve": "Script-path spends cost more than Taproot key-path spends, and P2MR alone does not close the short-exposure mempool window without a PQC signature scheme.",
+      "pendingChecks": [
+        "Exact Tripwire shutdown mechanics and formal BIP specification from the Dec 7 design group remain pending until draft publication."
+      ],
+      "sources": [
+        { "label": "BIP-360 PR #2232 (Merged Test Vectors)", "url": "https://github.com/bitcoin/bips/pull/2232" },
+        { "label": "Delving #3338: Bitcoin Cryptography Upgrade Design", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338" },
+        { "label": "Delving #3288: Separate ECC & PQC Leaf Types", "url": "https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288" },
+        { "label": "Bitcoin Optech Quantum Topic", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "qsb",
+      "layerId": "shield",
+      "layerTag": "Layer 01 · Address & Hash Shield",
+      "layerTone": "btc",
+      "changeType": "No-Fork · Hash-Search Emergency Research",
+      "title": "QSB (StarkWare No-Fork Emergency Scheme)",
+      "checkedDate": "2026-12-09",
+      "summary": "Explores hash-search emergency spends without changing Bitcoin consensus; latest verified milestone is StarkWare's Sep 16, 2026 <a class=\"inline-prose-link\" href=\"https://starkware.co/blog/quantum-safe-bitcoin-optimization-challenge/\" target=\"_blank\" rel=\"noopener noreferrer\">QSB Optimization Challenge</a>, used this week as a comparison baseline by PQSB and PQB.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "StarkWare blog outlines construction and optimization challenge" },
+        "code": { "status": "pending", "note": "Optimization submissions & open-source repos pending indexing" },
+        "tests": { "status": "pending", "note": "Updated compute-cost benchmarks pending review" },
+        "mainnet": { "status": "pending", "note": "Secondary brief reports Aug 2026 mainnet trial; exact txid pending" },
+        "audit": { "status": "no", "note": "Research fallback experiment, unaudited" },
+        "adoption": { "status": "no", "note": "Not proven for everyday custody" }
+      },
+      "warning": "No new changes this week; compute overhead keeps QSB in the emergency fallback category rather than a replacement for protocol upgrades.",
+      "solves": "Tests whether an emergency no-fork spending path is feasible if consensus upgrades are severely delayed.",
+      "doesNotSolve": "Cannot support network-wide migration throughput or accessible everyday wallet UX.",
+      "pendingChecks": [
+        "Pending: exact mainnet txid of the reported Aug 2026 trial and final challenge benchmark results."
+      ],
+      "sources": [
+        { "label": "StarkWare Blog: QSB Optimization Challenge (2026-09-16)", "url": "https://starkware.co/blog/quantum-safe-bitcoin-optimization-challenge/" },
+        { "label": "Bitcoin Optech Quantum Topic", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "shrincs",
+      "layerId": "core",
+      "layerTag": "Layer 02 · Signature & Private Key",
+      "layerTone": "blue",
+      "changeType": "Soft Fork · Primary Hash-Based Signature Candidate",
+      "title": "SHRINCS (Stateful + Stateless Fallback Hash Signatures)",
+      "checkedDate": "2026-12-09",
+      "summary": "Pure SHA-256 hash signature design combining compact stateful spends (min 548 B) with a stateless recovery path (max 5,777 B). Chosen on Dec 7 as the PQC foundation in Delving #3338; spec repo merged <a class=\"inline-prose-link\" href=\"https://github.com/SHRINCS/shrincs-bip/pull/101\" target=\"_blank\" rel=\"noopener noreferrer\">PR #101</a> to prepare a formal BIP package.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "Spec & initial security analysis covered in Optech #434 (Dec 8 update)" },
+        "code": { "status": "yes", "note": "SHRINCS/shrincs-bip and Security-Analysis repos active" },
+        "tests": { "status": "pending", "note": "Hardware wallet test repos pending direct verification" },
+        "mainnet": { "status": "no", "note": "No formal BIP PR in bitcoin/bips yet; not on mainnet" },
+        "audit": { "status": "no", "note": "Security analysis published, but Bitcoin consensus integration unaudited" },
+        "adoption": { "status": "no", "note": "Not active on Bitcoin mainnet" }
+      },
+      "warning": "No PR has been submitted to bitcoin/bips yet; stateful signing strictly forbids state rollback, making the stateless fallback path mandatory for safe backup recovery.",
+      "solves": "Keeps security strictly on SHA-256 without lattice assumptions while slashing everyday signature size by >10x compared to pure stateless hash schemes.",
+      "doesNotSolve": "Distributed threshold signing (MPC) remains far less mature than Schnorr; final witness weight accounting rules are still open.",
+      "pendingChecks": [
+        "Watching for formal BIP submission to bitcoin/bips and public hardware-wallet test logs."
+      ],
+      "sources": [
+        { "label": "SHRINCS/shrincs-bip PR #101 (BIP Packaging)", "url": "https://github.com/SHRINCS/shrincs-bip/pull/101" },
+        { "label": "SHRINCS Security-Analysis Repo", "url": "https://github.com/SHRINCS/Security-Analysis" },
+        { "label": "Bitcoin Optech Newsletter #434", "url": "https://bitcoinops.org/en/newsletters/2026/12/04/" },
+        { "label": "Delving #3338: SHRINCS Selected as PQC Baseline", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338" }
+      ]
+    },
+    {
+      "id": "nist_pqc",
+      "layerId": "core",
+      "layerTag": "Layer 02 · Signature & Private Key",
+      "layerTone": "blue",
+      "changeType": "Soft Fork · NIST Standardized PQC Signatures",
+      "title": "ML-DSA / Falcon-512 / SLH-DSA-128s",
+      "checkedDate": "2026-12-09",
+      "summary": "General-purpose PQC standards backed by <a class=\"inline-prose-link\" href=\"https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\" target=\"_blank\" rel=\"noopener noreferrer\">NIST (reaffirmed Dec 3)</a>. A personal ML-DSA-65 draft (<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2398\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2398</a>) appeared Dec 6 while ML-DSA-44 (#2381) was closed; the Dec 7 developer design opted against ML-DSA.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "FIPS 204 (ML-DSA) & FIPS 205 (SLH-DSA) finalized; PR #2398 personal draft" },
+        "code": { "status": "yes", "note": "Widely available cryptographic reference implementations" },
+        "tests": { "status": "pending", "note": "Bitcoin Core Regtest weight benchmark repo pending direct link" },
+        "mainnet": { "status": "no", "note": "Not deployed on Bitcoin mainnet" },
+        "audit": { "status": "no", "note": "Underlying schemes reviewed by NIST, but Bitcoin Script integration unaudited" },
+        "adoption": { "status": "no", "note": "Not adopted on Bitcoin mainnet" }
+      },
+      "warning": "NIST algorithm standardization ≠ audited Bitcoin Script integration. In Delving #3338, developers explicitly passed on ML-DSA partly to avoid lattice assumptions; SLH-DSA inflates block weight ~19x, and Falcon faces floating-point side-channel risks.",
+      "solves": "Provides multi-year peer-reviewed general post-quantum signature standards.",
+      "doesNotSolve": "Severe 4M WU block-space overhead, hardware-wallet constraints, lattice assumption debates, and MPC maturity gaps.",
+      "pendingChecks": [
+        "Watching for NIST's upcoming accelerated deprecation timeline (no dates announced yet)."
+      ],
+      "sources": [
+        { "label": "NIST Statement (2026-12-03)", "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" },
+        { "label": "ML-DSA-65 Personal Draft PR #2398", "url": "https://github.com/bitcoin/bips/pull/2398" },
+        { "label": "bitcoindev Mailing List Thread", "url": "https://groups.google.com/g/bitcoindev/c/grlb67pHBzc" }
+      ]
+    },
+    {
+      "id": "bip361",
+      "layerId": "consensus",
+      "layerTag": "Layer 03 · Consensus & Legacy Coins",
+      "layerTone": "ivory",
+      "changeType": "Soft Fork · Mandatory Legacy Sunset (Contested)",
+      "title": "BIP-361 · Quantum-Vulnerable Output Sunset",
+      "checkedDate": "2026-12-09",
+      "summary": "Proposes a phased deprecation schedule for vulnerable ECDSA/Schnorr outputs to prevent early dormant coins from becoming a quantum bounty. Unchanged substantively since Apr 2026 (editorial <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2402</a> open Dec 7); the Dec 7 developer design took no stance on freezing old coins.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "Registered as Draft in bitcoin/bips" },
+        "code": { "status": "no", "note": "Policy & consensus draft with no mainnet-ready implementation" },
+        "tests": { "status": "na", "note": "Core bottleneck is social consensus and property rights, not unit tests" },
+        "mainnet": { "status": "no", "note": "Far from activation consensus" },
+        "audit": { "status": "na", "note": "Contested governance proposal, not in consensus code audit" },
+        "adoption": { "status": "no", "note": "No community consensus; not adopted" }
+      },
+      "warning": "Directly touches Bitcoin's core norm against freezing or confiscating historical UTXOs—separate from the Dec 7 opt-in new output type design.",
+      "solves": "Aims to prevent millions of abandoned legacy coins from being stolen and dumped if cryptographically relevant quantum computers arrive.",
+      "doesNotSolve": "Cannot distinguish truly lost keys from silent long-term cold holders, creating a risk of freezing legitimate property.",
+      "pendingChecks": [
+        "Tracking editorial PR #2402 and ongoing community debates around legacy output handling."
+      ],
+      "sources": [
+        { "label": "BIP-361 Editorial PR #2402 (2026-12-07)", "url": "https://github.com/bitcoin/bips/pull/2402" },
+        { "label": "bitcoin/bips Repository", "url": "https://github.com/bitcoin/bips" }
+      ]
+    },
+    {
+      "id": "dormant_alt",
+      "layerId": "consensus",
+      "layerTag": "Layer 03 · Consensus & Legacy Coins",
+      "layerTone": "ivory",
+      "changeType": "Early Discussion · Non-Confiscatory Alternatives",
+      "title": "Hourglass Rate-Limiting / PQ Recovery / Quantum Landmines",
+      "checkedDate": "2026-12-09",
+      "summary": "Community brainstorming for middle-ground paths that avoid outright coin confiscation: per-block rate limits on legacy P2PK spends, zero-knowledge seed ownership proofs, 5-year opt-out windows, or bonded challenge periods.",
+      "evidence": {
+        "paper": { "status": "yes", "note": "Published as Delving Bitcoin posts and thought experiments" },
+        "code": { "status": "no", "note": "No consensus implementation" },
+        "tests": { "status": "na", "note": "Conceptual mechanism and game-theory exploration stage" },
+        "mainnet": { "status": "no", "note": "Not deployed" },
+        "audit": { "status": "no", "note": "No formal consensus specification" },
+        "adoption": { "status": "no", "note": "Not adopted" }
+      },
+      "warning": "All remain early thought experiments—illustrating how seriously the community is searching for ways to mitigate market shock without crossing confiscation red lines.",
+      "solves": "Explores mitigating quantum theft shocks while preserving property rights.",
+      "doesNotSolve": "Rate limits do not cryptographically block theft and risk miner MEV; ZKP recovery circuits face high complexity and legacy wallet gaps.",
+      "pendingChecks": [
+        "Continuing to index emerging Delving threads on opt-out windows and inheritance paths."
+      ],
+      "sources": [
+        { "label": "Delving Bitcoin Quantum Threads", "url": "https://delvingbitcoin.org/search?q=quantum" },
+        { "label": "Bitcoin Optech Quantum Topic", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    }
+  ]
+}
