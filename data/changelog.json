@@ -1,0 +1,46 @@
+{
+  "checkedDate": "2026-12-09",
+  "edition": "第 1 期 · 技术现状基线",
+  "summary": "以下为当前核查确认的比特币后量子现状基线（区分“事件/状态所属时间”与“本站核查日期”）；后续若出现实质新进展，将单独以“本期新增”记录。",
+  "columns": [
+    {
+      "kind": "added",
+      "kicker": "现状基线 · 已核实一手记录",
+      "title": "无分叉实验与协议草案现状",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">状态：2026-12 公开 · 核查 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB\" target=\"_blank\" rel=\"noopener noreferrer\">EspressoSystems/PQSB</a> 已公开基于现行比特币脚本的哈希金库代码与主网实验记录，并在 <a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> 明确标注未审计、实验性。"
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">状态：截至 2026-12 仍为 Draft · 核查 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips\" target=\"_blank\" rel=\"noopener noreferrer\">bitcoin/bips</a> 中的 BIP-360（P2MR）与 BIP-361 仍处草案阶段，尚未进入主网激活流程。"
+        }
+      ]
+    },
+    {
+      "kind": "changed",
+      "kicker": "判断校准 · 适用边界",
+      "title": "区分互联网加密与比特币签名",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">机制校准 · 核查 2026-12-09</span>互联网加密（如 <a class=\"inline-prose-link\" href=\"https://blog.cloudflare.com/tag/post-quantum/\" target=\"_blank\" rel=\"noopener noreferrer\">Cloudflare 后量子部署</a>）防范的是“今天截获密文、未来解密”；比特币公开账本没有密文，威胁集中于已暴露公钥与花费窗口。"
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">后续修订规则</span>此后若因新论文、独立审计或协议共识变化而修正站内结论，将在此列出“旧判断 → 新判断 → 依据”。"
+        }
+      ]
+    },
+    {
+      "kind": "unchanged",
+      "kicker": "仍待解决 · 长期瓶颈",
+      "title": "决定主网何时升级的硬约束",
+      "items": [
+        {
+          "text": "<span class=\"mono item-date-tag\">主网现状 · 核查 2026-12-09</span>比特币主网尚无任何已激活的抗量子地址或官方迁移通道；签名体积膨胀与硬件钱包、机构多签兼容仍是工程硬约束（见 <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/topics/quantum-resistance/\" target=\"_blank\" rel=\"noopener noreferrer\">Bitcoin Optech</a>）。"
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">治理分歧 · 核查 2026-12-09</span>早期休眠币与遗失私钥地址究竟该“设日落期”“限速”还是“永不冻结”，社区目前远未形成共识。"
+        }
+      ]
+    }
+  ]
+}

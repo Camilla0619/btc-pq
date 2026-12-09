@@ -1,0 +1,42 @@
+/* Design Tokens — Cinematic Smoky Slate-Teal & Luminous Bitcoin-Amber */
+:root {
+  /* Seamless Moody Architectural Slate Canvas (matched to hero-btc-rings.jpg) */
+  --bg-canvas: #080B0F;
+  --bg-surface: #0D1218;
+  --bg-subtle: rgba(255, 255, 255, 0.03);
+  --bg-hover: rgba(255, 255, 255, 0.055);
+
+  /* Ultra-fine Hairlines */
+  --rule-faint: rgba(255, 255, 255, 0.09);
+  --rule-mid: rgba(255, 255, 255, 0.16);
+  --rule-bright: rgba(255, 255, 255, 0.30);
+
+  /* Higher-Contrast Legible Typography Palette */
+  --text-primary: #F5F4F0;
+  --text-secondary: #BCC4D3;
+  --text-muted: #8E99AD;
+
+  /* Cinematic Amber / Ice-Blue / Coral Signal Palette */
+  --btc-orange: #F7931A;
+  --btc-glow: rgba(247, 147, 26, 0.22);
+  --btc-soft: rgba(247, 147, 26, 0.15);
+  --btc-line: rgba(247, 147, 26, 0.52);
+
+  --wave-blue: #7CC4E8;
+  --wave-soft: rgba(124, 196, 232, 0.14);
+  --wave-line: rgba(124, 196, 232, 0.48);
+
+  --alert-coral: #F68686;
+  --alert-soft: rgba(246, 134, 134, 0.14);
+  --alert-line: rgba(246, 134, 134, 0.48);
+
+  --ok-mint: #52D9AD;
+
+  /* Fonts */
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --container-max: 1220px;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}

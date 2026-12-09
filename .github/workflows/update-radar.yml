@@ -1,0 +1,39 @@
+name: Update BTC PQ First-Hand Radar
+
+on:
+  schedule:
+    # 每天北京时间 08:00 (00:00 UTC) 自动拉取一手源
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch first-hand BTC PQ signals
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/fetch_radar.py
+
+      - name: Commit and push updated radar.json if changed
+        run: |
+          git config user.name "btc-pq-radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/radar.json)" ]; then
+            git add data/radar.json
+            git commit -m "chore(radar): auto-sync first-hand BTC PQ signals"
+            git push
+          else
+            echo "No changes in data/radar.json"
+          fi

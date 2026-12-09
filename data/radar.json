@@ -1,0 +1,48 @@
+{
+  "fetchedAt": "2026-12-09 18:05 CST",
+  "mode": "以下为本站持续监测的 4 个一手技术源入口；每日自动任务捕获到具体新提交、新帖或新周报时，将直接列出对应链接（未经人工解读）。",
+  "sourcesMonitored": [
+    "bitcoin/bips",
+    "EspressoSystems/PQSB",
+    "Bitcoin Optech",
+    "Delving Bitcoin"
+  ],
+  "items": [
+    {
+      "source": "EspressoSystems/PQSB",
+      "layer": "01 · 地址与遮蔽",
+      "publishedAt": "固定监测源（待捕获新提交）",
+      "fetchedAt": "2026-12-09",
+      "title": "PQSB 公开实现与安全说明（security.md）",
+      "summary": "基于现行 Bitcoin Script 构造一次性哈希承诺金库的公开仓库，内含论文、测试代码与未经审计的安全警示。",
+      "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md"
+    },
+    {
+      "source": "bitcoin/bips",
+      "layer": "01 · 地址与遮蔽",
+      "publishedAt": "固定监测源（待捕获新提交）",
+      "fetchedAt": "2026-12-09",
+      "title": "BIP-360（P2MR）与 BIP-361 提案草案监测",
+      "summary": "监测 bitcoin/bips 官方仓库中与后量子输出类型、旧输出迁移时间表相关的最新提交。",
+      "url": "https://github.com/bitcoin/bips"
+    },
+    {
+      "source": "Bitcoin Optech",
+      "layer": "02 · 签名与私钥",
+      "publishedAt": "长期维护专题",
+      "fetchedAt": "2026-12-09",
+      "title": "Quantum Resistance 技术专题与周报 RSS 监测",
+      "summary": "汇集 bitcoindev 邮件列表与核心开发者关于后量子签名体积、区块权重与迁移路线的公开技术索引。",
+      "url": "https://bitcoinops.org/en/topics/quantum-resistance/"
+    },
+    {
+      "source": "Delving Bitcoin",
+      "layer": "03 · 共识与旧币",
+      "publishedAt": "长期讨论索引",
+      "fetchedAt": "2026-12-09",
+      "title": "Delving Bitcoin 后量子与休眠币治理讨论监测",
+      "summary": "追踪比特币协议开发者论坛中关于新输出架构、见证折扣计费与休眠币处置方案的新讨论帖。",
+      "url": "https://delvingbitcoin.org/search?q=quantum"
+    }
+  ]
+}

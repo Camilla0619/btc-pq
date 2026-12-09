@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 热点降噪与存币自查 — BTC × PQ 比特币后量子图鉴</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="pulse">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand" aria-label="BTC × PQ 首页">
+        <img src="./assets/logo.svg" alt="" class="brand-logo" aria-hidden="true" />
+        <span class="brand-name mono">BTC × PQ</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-tagline">比特币后量子图鉴</span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <a href="./index.html" data-nav="home"><span>00</span> 总览</a>
+        <a href="./labs.html" data-nav="labs"><span>01</span> 原理实验</a>
+        <a href="./matrix.html" data-nav="matrix"><span>02</span> 方案进展</a>
+        <a href="./pulse.html" data-nav="pulse"><span>03</span> 热点与自查</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="glossary-trigger mono" data-open-glossary="">术语词典</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage-main">
+    <!-- SIGNAL VS NOISE -->
+    <section class="editorial-section subpage-hero">
+      <div class="container">
+        <div class="sec-meta mono">
+          <span class="sec-num">03</span>
+          <span>SIGNAL VS. NOISE · 热点降噪</span>
+        </div>
+        <h1 class="subpage-title">拆解刷屏说法：哪部分成立，哪部分被放大</h1>
+        <p class="sec-lead">
+          当科技高管预警、前沿论文或“抗量子概念热潮”在社交媒体刷屏时，这里帮你把情绪剥开，直接对照一手出处看清边界。尚未补齐具体原文链接的事件会明确标为「部分核查」。
+        </p>
+
+        <div class="pulse-editorial-list" id="pulse-list" style="margin-top:36px;"></div>
+      </div>
+    </section>
+
+    <!-- SELF-CHECK + SOURCES -->
+    <section class="editorial-section section-last" id="foundation">
+      <div class="container">
+        <header class="sec-head">
+          <div class="sec-meta mono">
+            <span class="sec-num">04</span>
+            <span>SELF-CHECK & SOURCES · 存币习惯自查与信源说明</span>
+          </div>
+          <h2 class="sec-title">普通持币人现在该做什么，以及站内信息从哪来</h2>
+        </header>
+
+        <div class="foundation-split">
+          <div class="foundation-col">
+            <div class="col-kicker mono">
+              <span>存币习惯自查</span>
+              <span class="safe-text">· 纯本地运行 · 不连钱包 · 不碰助记词</span>
+            </div>
+            <h3 class="col-title">4 个问题对照你当前的存币习惯</h3>
+            <div class="quiz-stream" id="quiz-list"></div>
+            <div class="quiz-verdict" id="quiz-result" aria-live="polite"></div>
+          </div>
+
+          <div class="foundation-col col-right">
+            <div class="col-kicker mono">
+              <span>核查原则</span>
+              <span>· 线索靠讨论 · 结论看原文</span>
+            </div>
+            <h3 class="col-title">站内信息来源与核查方式</h3>
+            <div class="source-list" id="source-table"></div>
+
+            <div class="colophon">
+              <span class="mono colophon-label">关于本站与作者</span>
+              <p>
+                本站由 <a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a> 独立整理维护，初衷是在恐慌与炒作交织的讨论中，留下一份中立、可读、能直接点回一手原文的中文参考。
+              </p>
+              <p>
+                不预测末日，不推荐任何项目；尚未查证到原始链接的说法会明确标注「待核」。欢迎开发者、矿工和资深玩家随时指正补充。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <div>
+          <div class="footer-brand-row">
+            <img src="./assets/logo.svg" alt="BTC × PQ Logo" />
+            <div class="footer-brand-title">
+              <strong>BTC × PQ</strong>
+              <span>在量子之前，看清比特币 · 比特币后量子交互图鉴</span>
+            </div>
+          </div>
+          <p class="footer-author">
+            整理与维护：<a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a>
+          </p>
+          <div class="footer-nav-row mono">
+            <a href="./index.html">总览</a>
+            <a href="./labs.html">原理实验</a>
+            <a href="./matrix.html">方案进展</a>
+            <a href="./pulse.html">热点与自查</a>
+            <button type="button" class="footer-link-btn mono" data-open-glossary="">术语词典</button>
+          </div>
+        </div>
+
+        <div class="coffee-block">
+          <div class="coffee-head">
+            <span class="coffee-title">☕ Buy me a coffee</span>
+            <span class="mono coffee-chain">ETH / EVM</span>
+          </div>
+          <p class="coffee-note">如果这份整理帮你在噪音里看清了一点真相，欢迎请我喝杯咖啡，支持长期核查与更新：</p>
+          <div class="coffee-addr-row">
+            <code class="coffee-addr mono">0xB8372df9D06345eb96E27d0ec87341B10F23a6c7</code>
+            <button type="button" class="copy-btn mono" data-copy-text="0xB8372df9D06345eb96E27d0ec87341B10F23a6c7">复制地址</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-disclaimer">
+        <strong>免责声明（Disclaimer）：</strong>本站内容仅供技术科普与公开一手资料整理，不构成任何投资、法律、财务或资产安全托管建议。站内提及的实验性工具（如 PQSB）及协议草案（如 BIP-360 / BIP-361）均存在技术与共识不确定性，切勿仅凭本站内容转移大额资产；做出任何操作前请务必自行核查原始文档并评估风险。
+      </div>
+    </div>
+  </footer>
+
+  <div class="cite-popover" id="cite-popover" role="tooltip" hidden></div>
+
+  <script type="module" src="./js/page-pulse.js"></script>
+</body>
+</html>

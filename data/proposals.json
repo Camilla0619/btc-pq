@@ -1,0 +1,240 @@
+{
+  "statusRules": [
+    { "status": "yes", "label": "● 有", "rule": "已有直接可点开的一手公开记录" },
+    { "status": "no", "label": "○ 无", "rule": "尚未达成、官方明示未做，或未找到一手证据" },
+    { "status": "pending", "label": "? 待核", "rule": "已有二手报道或线索，具体一手链接待复核" },
+    { "status": "na", "label": "— 不适用", "rule": "该项不适用于此类路线（如治理政策提案）" }
+  ],
+  "dimensions": [
+    { "key": "paper", "label": "论文 / 规格" },
+    { "key": "code", "label": "公开实现" },
+    { "key": "tests", "label": "可复现测试" },
+    { "key": "mainnet", "label": "主网记录" },
+    { "key": "audit", "label": "Bitcoin 集成审查" },
+    { "key": "adoption", "label": "主网生产使用" }
+  ],
+  "anatomyTracks": [
+    {
+      "layerId": "shield",
+      "layerNum": "01",
+      "layerName": "地址与遮蔽（链上是否先露公钥）",
+      "tone": "btc",
+      "currentDefense": "未花过的 P2WPKH（bc1q）会把公钥藏在哈希后面；但 Taproot（bc1p）直接把公钥写在输出里，地址重用也会让遮蔽失效。",
+      "candidates": "BIP-360（P2MR 纯脚本输出）、PQSB / QSB（不改规则的一次性哈希金库）。",
+      "unbridgedGap": "协议层新地址需要全网软分叉激活；无分叉金库未经审计，且单靠隐藏公钥无法解决转账进内存池时的几分钟暴露窗口。"
+    },
+    {
+      "layerId": "core",
+      "layerNum": "02",
+      "layerName": "签名与私钥（核心密码替换）",
+      "tone": "blue",
+      "currentDefense": "现行 secp256k1 椭圆曲线签名（ECDSA / Schnorr）体积极小（96 字节），支持成熟多签与硬件钱包生态。",
+      "candidates": "SHRINCS（纯哈希有状态 + 无状态后备）、ML-DSA-44 / Falcon-512 / SLH-DSA-128s。",
+      "unbridgedGap": "抗量子签名体积暴涨 6–80 倍会大幅挤占区块空间；在硬件冷钱包防侧信道与机构多方签名（MPC）成熟度上仍远不如 Schnorr。"
+    },
+    {
+      "layerId": "consensus",
+      "layerNum": "03",
+      "layerName": "共识与旧币（全网怎么换、旧币怎么办）",
+      "tone": "ivory",
+      "currentDefense": "比特币没有中心决策者，升级靠全网节点软分叉共识，并长期守住“不冻结、不没收历史资产”的底线。",
+      "candidates": "BIP-361（旧地址强制日落时间表）、Hourglass（沙漏限速）、PQ Recovery（无准备恢复）、Quantum Landmines。",
+      "unbridgedGap": "链上无法区分“私钥永久丢失的休眠币”和“多年不动的合法持有者”，涉及财产权红线，社区远未达成一致。"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "pqsb",
+      "layerId": "shield",
+      "layerTag": "作用于 01 · 地址与遮蔽",
+      "layerTone": "btc",
+      "changeType": "无需改共识 · 一次性哈希金库实验",
+      "title": "PQSB（Espresso Systems）",
+      "checkedDate": "2026-12-09",
+      "summary": "不改比特币规则，利用现有 P2WSH 脚本的哈希承诺 + 交易绑定本地“研磨”谜题，构造未花费时不露公钥的一次性金库。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "公开仓库含论文与安全论证文档" },
+        "code": { "status": "yes", "note": "GitHub 已开源实现代码" },
+        "tests": { "status": "yes", "note": "提供可复现测试与运行说明" },
+        "mainnet": { "status": "yes", "note": "已有官方主网实验花费记录" },
+        "audit": { "status": "no", "note": "官方 security.md 明示未经独立审计" },
+        "adoption": { "status": "no", "note": "日常/生产使用未证实，官告勿存大额资金" }
+      },
+      "warning": "官方 <a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> 明确标注：实验性、未经审计；金库只能安全花费一次，丢失本地 LOCK.json 备份将永久锁死资产。",
+      "solves": "在官方软分叉激活前，验证个人仅靠现行 Bitcoin Script 把 BTC 锁进哈希承诺金库、并将花费绑定到单笔交易的可行性。",
+      "doesNotSolve": "不是比特币共识升级；常规 SegWit 转发档存在安全参数上限，更高档往往需走非标准交易；目前远非普通人可用的日常钱包。",
+      "pendingChecks": [
+        "围绕 PQSB 衍生出的各类市场铭文/PFP 项目宣称的链上锁定与索引规则，多数缺乏独立代码核查。"
+      ],
+      "sources": [
+        { "label": "EspressoSystems/PQSB 仓库", "url": "https://github.com/EspressoSystems/PQSB" },
+        { "label": "PQSB 官方安全说明 (security.md)", "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md" }
+      ]
+    },
+    {
+      "id": "bip360",
+      "layerId": "shield",
+      "layerTag": "作用于 01 · 地址与遮蔽",
+      "layerTone": "btc",
+      "changeType": "需软分叉 · 新隔离见证输出类型",
+      "title": "BIP-360 · P2MR（Pay-to-Merkle-Root）",
+      "checkedDate": "2026-12-09",
+      "summary": "移除 Taproot 直接写在输出里的公钥路径，将 32 字节输出直接设为脚本树默克尔根，阻断未花费输出的静态公钥暴露。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "已在 bitcoin/bips 登记为 Draft 草案" },
+        "code": { "status": "pending", "note": "社区已有 Regtest 原型线索，具体分支待补链" },
+        "tests": { "status": "pending", "note": "Regtest 实测与权重基准待独立复核" },
+        "mainnet": { "status": "no", "note": "尚未经过软分叉共识激活" },
+        "audit": { "status": "no", "note": "仍处早期协议设计与社区审查期" },
+        "adoption": { "status": "no", "note": "比特币主网尚不可用" }
+      },
+      "warning": "有 BIP 编号不等于比特币已升级——目前 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-360</a> 仍为 Draft 草案，需经历漫长审查与全网共识激活。",
+      "solves": "根除 Taproot 地址未花费即在链上暴露公钥的静态风险，同时沿用 Tapscript 结构为后续插入后量子签名预留接口。",
+      "doesNotSolve": "纯脚本花费手续费高于 Taproot 密钥路径，且无法单独防御交易进入内存池后的短期暴露窗口。",
+      "pendingChecks": [
+        "后续提案草案将单独推进 P2MR，还是采纳兼顾低费率过渡的双轨方案（P2TRv2 + P2MR），仍有待最终文本确认。"
+      ],
+      "sources": [
+        { "label": "bitcoin/bips 官方仓库", "url": "https://github.com/bitcoin/bips" },
+        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "qsb",
+      "layerId": "shield",
+      "layerTag": "作用于 01 · 地址与遮蔽",
+      "layerTone": "btc",
+      "changeType": "无需改共识 · GPU 哈希应急研究",
+      "title": "QSB（StarkWare 无分叉应急思路）",
+      "checkedDate": "2026-12-09",
+      "summary": "在不改动共识规则的前提下，结合哈希搜索构造应急抗量子支出交易，作为软分叉激活前的极端备案探索。",
+      "evidence": {
+        "paper": { "status": "pending", "note": "相关公开技术博文与参数细节待补链" },
+        "code": { "status": "pending", "note": "开源复现仓库与优化挑战结果待核对" },
+        "tests": { "status": "pending", "note": "算力成本与独立复现数据待核" },
+        "mainnet": { "status": "pending", "note": "二手报告称主网完成验证交易，具体 txid 待核" },
+        "audit": { "status": "no", "note": "属研究级应急实验，未见独立安全审计" },
+        "adoption": { "status": "no", "note": "日常/生产使用未证实，非普通人钱包" }
+      },
+      "warning": "关于其主网验证交易与算力优化的细节目前来自二手研究简报，相关条目已标为「待核」，待回查官方仓库与原始 txid。",
+      "solves": "探索共识升级极端延误情况下的无分叉应急支出方案。",
+      "doesNotSolve": "高算力成本与复杂操作流程决定了它只能作为研究备案，无法替代协议层正式升级。",
+      "pendingChecks": [
+        "待补：官方技术文章链接、开源代码仓库以及主网验证交易 txid。"
+      ],
+      "sources": [
+        { "label": "Bitcoin Optech 讨论索引", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "shrincs",
+      "layerId": "core",
+      "layerTag": "作用于 02 · 签名与私钥",
+      "layerTone": "blue",
+      "changeType": "需软分叉 · 纯哈希候选签名算法",
+      "title": "SHRINCS（有状态 + 无状态后备哈希签名）",
+      "checkedDate": "2026-12-09",
+      "summary": "仅依赖 SHA-256 哈希假设的组合签名设计：日常走紧凑的有状态路径（约 596 字节），恢复备份或异常时走无状态后备路径（约 5.8 KB）。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "已有公开草案与安全分析讨论" },
+        "code": { "status": "pending", "note": "参考实现及硬件钱包实测仓库待逐一挂链" },
+        "tests": { "status": "pending", "note": "侧链与硬件钱包实测报告待直接核查" },
+        "mainnet": { "status": "no", "note": "比特币主网尚未引入后量子签名操作码" },
+        "audit": { "status": "no", "note": "比特币共识与脚本集成尚未完成独立审查" },
+        "adoption": { "status": "no", "note": "比特币主网尚未采用" }
+      },
+      "warning": "有状态签名一旦发生状态回滚会危及私钥安全，因此配套无状态后备路径对多地备份和托管机构非常关键。",
+      "solves": "在不引入格密码新数学假设的前提下，把纯哈希后量子签名的常规体积压到传统纯无状态哈希方案的十分之一以内。",
+      "doesNotSolve": "多方门限签名（MPC）成熟度远不及 Schnorr；比特币见证权重如何给它打折计费也尚未定案。",
+      "pendingChecks": [
+        "待补：形式化安全分析全文链接，以及各硬件钱包厂商公开实测仓库。"
+      ],
+      "sources": [
+        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "nist_pqc",
+      "layerId": "core",
+      "layerTag": "作用于 02 · 签名与私钥",
+      "layerTone": "blue",
+      "changeType": "需软分叉 · NIST 标准化后量子签名候选",
+      "title": "ML-DSA-44 / Falcon-512 / SLH-DSA-128s",
+      "checkedDate": "2026-12-09",
+      "summary": "由 <a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">NIST</a> 标准化或推进中的后量子签名族，在安全假设、体积与硬件实现难度间各有明显取舍。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "FIPS 204 (ML-DSA)、FIPS 205 (SLH-DSA) 已定案" },
+        "code": { "status": "yes", "note": "密码学界已有大量公开参考实现" },
+        "tests": { "status": "pending", "note": "Bitcoin Core Regtest 权重实测仓库待补链" },
+        "mainnet": { "status": "no", "note": "比特币主网尚未采用任何上述签名" },
+        "audit": { "status": "no", "note": "底层算法历经 NIST 评审，但 Bitcoin 集成尚未审查" },
+        "adoption": { "status": "no", "note": "比特币主网尚未在生产中采用" }
+      },
+      "warning": "算法本身通过 <a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">NIST</a> 标准 ≠ 比特币脚本集成已通过安全审查；SLH-DSA 体积近 19 倍，Falcon 浮点采样易受侧信道攻击。",
+      "solves": "提供经过多年全球密码学公开竞赛筛选的标准化后量子签名算法。",
+      "doesNotSolve": "对 4M WU 区块容量的巨大冲击、硬件钱包算力内存限制，以及机构多方门限签名（MPC）短板。",
+      "pendingChecks": [
+        "待补：开发者基于 Bitcoin Core Regtest 进行权重测算的原始仓库链接。"
+      ],
+      "sources": [
+        { "label": "NIST 后量子标准门户", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography" },
+        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    },
+    {
+      "id": "bip361",
+      "layerId": "consensus",
+      "layerTag": "作用于 03 · 共识与旧币",
+      "layerTone": "ivory",
+      "changeType": "需软分叉 · 强制迁移时间表（高度争议）",
+      "title": "BIP-361 · 脆弱旧输出强制日落路线",
+      "checkedDate": "2026-12-09",
+      "summary": "提议为量子脆弱的旧 ECDSA/Schnorr 地址设定分阶段停用时间表，防止早期无主休眠币沦为量子攻击者的赏金池。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "已在 bitcoin/bips 登记为 Draft 草案" },
+        "code": { "status": "no", "note": "以规则与政策草案为主，无主网级实现" },
+        "tests": { "status": "na", "note": "核心分歧在于社会共识与财产权边界" },
+        "mainnet": { "status": "no", "note": "远未进入主网激活讨论" },
+        "audit": { "status": "na", "note": "属社区治理争议，未进入共识代码审查" },
+        "adoption": { "status": "no", "note": "社区无共识、主网未采用" }
+      },
+      "warning": "直接触及比特币“绝不没收历史资产”的社会契约，目前在社区内存在极强对立意见。",
+      "solves": "若未来发生量子盗币，避免数百万枚早期休眠币被窃取并瞬间砸向市场。",
+      "doesNotSolve": "链上无法区分“私钥永久遗失的币”与“长期冷存不关注新闻的真实持币者”，存在冻结他人合法财产的风险。",
+      "pendingChecks": [
+        "待核：<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> 最新修订条款及具体的激活高度参数。"
+      ],
+      "sources": [
+        { "label": "bitcoin/bips 官方仓库", "url": "https://github.com/bitcoin/bips" }
+      ]
+    },
+    {
+      "id": "dormant_alt",
+      "layerId": "consensus",
+      "layerTag": "作用于 03 · 共识与旧币",
+      "layerTone": "ivory",
+      "changeType": "构想讨论 · 不没收休眠币的折中思路",
+      "title": "沙漏限速（Hourglass）/ 无准备恢复 / 量子地雷",
+      "checkedDate": "2026-12-09",
+      "summary": "社区提出的多种折中思路：按区块限制旧 P2PK 花费速率、用零知识证明找回未提前迁移的钱包，或引入 30 天保证金博弈挑战期。",
+      "evidence": {
+        "paper": { "status": "yes", "note": "以 Delving Bitcoin 讨论帖与思想实验发布" },
+        "code": { "status": "no", "note": "暂无完整共识代码实现" },
+        "tests": { "status": "na", "note": "处于机制推演与博弈论构想阶段" },
+        "mainnet": { "status": "no", "note": "未部署" },
+        "audit": { "status": "no", "note": "尚未形成完整共识规格" },
+        "adoption": { "status": "no", "note": "主网未采用" }
+      },
+      "warning": "均处于早期构想或思想实验阶段，反映了社区正在努力寻找“既防市场休克、又不冻结资产”的第三条路。",
+      "solves": "在尽量守住财产权底线的前提下，缓冲或威慑针对早期休眠币的量子盗窃。",
+      "doesNotSolve": "沙漏限速无法在密码学上阻断盗币且可能引发矿工 MEV 竞价；零知识恢复电路复杂且难以覆盖所有早期钱包格式。",
+      "pendingChecks": [
+        "待补：<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/search?q=quantum\" target=\"_blank\" rel=\"noopener noreferrer\">Delving Bitcoin</a> 上对应原帖的永久归档链接。"
+      ],
+      "sources": [
+        { "label": "Delving Bitcoin 量子讨论检索", "url": "https://delvingbitcoin.org/search?q=quantum" },
+        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+      ]
+    }
+  ]
+}
