@@ -1,74 +1,110 @@
 {
   "items": [
     {
+      "id": "devs-drop-secp256k1-design",
+      "date": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationLabel": "已核实一手原文",
+      "layerTag": "关联 02 · 签名与私钥",
+      "noiseTag": "把“新输出类型高层设计”误读为“开发者已决定抛弃中本聪曲线 / 冻结旧币”",
+      "quote": "“BITCOIN COMMUNITY PUSHES BACK AGAINST DROPPING SATOSHI’S ORIGINAL ELLIPTIC CURVE”",
+      "context": "2026-12-07 UTC，Antoine Poinsot 代表包括 Wuille、Corallo、Nick、Ruffing、Murch、Ford 在内的 10 位开发者在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338</a> 发布高层设计：采用类 P2MR 新输出类型，以 SHRINCS（哈希签名）为基石并加入 P-521 选项。12-08 修订后，PQC 叶与 ECC 叶均已加入 secp256k1 混合选项（另见 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3288</a>）。",
+      "validHeading": "✓ 一手资料支持的部分",
+      "validPart": "初版原帖确实未在新输出类型中单独设置纯 secp256k1 路径，理由是若 secp256k1 被经典密码分析削弱，新路径可能刚引入就要关闭；转而用 P-521 保留 ECC 工作流（如 xpub），以 SHRINCS 作为长期基石（有状态最小 548 字节，无状态最大 5,777 字节）。社区对是否保留 secp256k1 确有公开争论。",
+      "overHeading": "× 被放大 / 容易误读的部分",
+      "overstatedPart": "（1）这只是高层设计帖，连正式 BIP 都还没提交，更不存在主网激活，最终是否采用由用户决定。（2）12-08 修订后，两种脚本叶都已支持叠加 secp256k1 做混合签名，“把 secp256k1 排除在新输出之外”的说法已经过时。（3）该设计仅针对未来新输出类型，不改变现有地址规则；原帖明确写明作为团体对冻结或销毁旧币“不表态”。",
+      "takeaway": "现有比特币和地址完全不受这份设计影响，不需要现在做任何操作；未来若新输出类型经过长期评审激活，持币者可自愿迁移。",
+      "pendingChecks": [
+        "SHRINCS 与新输出类型的正式 BIP 草案及代码尚未提交至 bitcoin/bips（目标 2027 年 1 月底前）。",
+        "Tripwire 熔断的具体共识规则待正式草案公布；部分反对者（如 James O’Beirne）的一手原帖待补链。"
+      ],
+      "jumpUrl": "./matrix.html#bip360",
+      "jumpLabel": "查看 BIP-360 与 SHRINCS 证据矩阵 →",
+      "sources": [
+        { "label": "Delving #3338：Design for a Bitcoin cryptography upgrade", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338", "verified": true },
+        { "label": "Delving #3288：Separate leaf types（Pieter Wuille）", "url": "https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288", "verified": true },
+        { "label": "SHRINCS 规范仓库", "url": "https://github.com/SHRINCS/shrincs-bip", "verified": true },
+        { "label": "Laolu 邮件列表帖：更大曲线混合方案", "url": "https://groups.google.com/g/bitcoindev/c/jDDOx4V9ABo", "verified": true }
+      ]
+    },
+    {
+      "id": "ai-ecc-weakness-rumor",
+      "date": "2026-12-05",
+      "verificationStatus": "partial",
+      "verificationLabel": "部分核查 · 官方原文均未点名算法，“椭圆曲线”来自媒体转述与专家推断",
+      "layerTag": "关联 02 · 签名与私钥",
+      "noiseTag": "把“AI 在部分经典密码数学中发现未公开弱点”误读为“量子/AI 已破解比特币 secp256k1”",
+      "quote": "“OpenAI and Anthropic just released a joint statement on the encryption flaws behind this week's quantum panic.”",
+      "context": "12-02 <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/\" target=\"_blank\" rel=\"noopener noreferrer\">NSA 新闻稿</a> 要求国家安全系统加速迁移 PQC；12-03 <a class=\"inline-prose-link\" href=\"https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\" target=\"_blank\" rel=\"noopener noreferrer\">NIST 声明</a> 重申对后量子标准有信心；12-05 <a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-recent-advances-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">OpenAI</a> 与 <a class=\"inline-prose-link\" href=\"https://www.anthropic.com/news/joint-statement-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">Anthropic 联合声明</a> 确认发现来自两家，但不影响 NIST 后量子标准、不是对公众的即时威胁，也与 11-30 格论文无关。12-07 纽约时报报道提及椭圆曲线，在 X 上引发恐慌；而 9 位比特币开发者 12-03 已在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3166</a> 明示“不知道任何具体攻击”。",
+      "validHeading": "✓ 一手资料支持的部分",
+      "validPart": "NSA、NIST 与 OpenAI / Anthropic 官方原文均确认：存在由 AI 发现并已向美国政府披露的经典密码底层数学弱点，官方据此要求加速 PQC 过渡，两家 AI 公司亦加快自身迁移；比特币核心开发者已将后量子签名列为最高优先级。",
+      "overHeading": "× 被放大 / 容易误读的部分",
+      "overstatedPart": "（1）所有官方原文都没有点名受影响算法，更没提到 secp256k1；“比特币已被破解”无任何一手依据。（2）这是经典密码分析层面的进展，与量子计算机硬件突破是两回事，“quantum panic”把两者混为一谈。（3）Anthropic 11-30 的 <a class=\"inline-prose-link\" href=\"https://github.com/anthropics/formal-math/tree/main/lattices\" target=\"_blank\" rel=\"noopener noreferrer\">格论文</a> 是另一回事，针对的是格密码理论，<a class=\"inline-prose-link\" href=\"https://cirg.org/statements/1/\" target=\"_blank\" rel=\"noopener noreferrer\">CIRG 评估</a> 为“galactic（远超现实资源）”，且两家公司声明两者无关。",
+      "takeaway": "目前没有任何一手证据显示比特币私钥可被推算或发生盗币，无需恐慌操作；远离一切“紧急迁移”推销，坚持每次收款换新地址仍是当下最务实的习惯。",
+      "pendingChecks": [
+        "NSA 公告 PDF 原文与纽约时报 12-07 报道全文（均因 403 / 付费墙未直接读到正文）。",
+        "受影响的具体算法名称、密钥长度与攻击成本，官方目前均未公开。",
+        "X 上流传的 secp112k1 被 Pollard rho 解出未找到一手论文，且与 256 位曲线安全性无直接可比性。"
+      ],
+      "jumpUrl": "./labs.html?lab=crypto",
+      "jumpLabel": "去 LAB C 看 Shor 与 Grover 防线 →",
+      "sources": [
+        { "label": "OpenAI 联合声明（2026-12-05）", "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/", "verified": true },
+        { "label": "Anthropic 同文页面", "url": "https://www.anthropic.com/news/joint-statement-cryptography", "verified": true },
+        { "label": "NSA 新闻稿（2026-12-02）", "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/", "verified": true },
+        { "label": "NIST 声明（2026-12-03）", "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "verified": true },
+        { "label": "CIRG 对格论文评估", "url": "https://cirg.org/statements/1/", "verified": true },
+        { "label": "Delving #3166：开发者联合声明", "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166", "verified": true },
+        { "label": "纽约时报 12-07 报道（付费墙未读全文）", "url": "https://www.nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html", "verified": false }
+      ]
+    },
+    {
       "id": "pqsb-fomo",
-      "date": "2026-12-09",
+      "date": "2026-12-05",
       "verificationStatus": "verified",
       "verificationLabel": "已核实一手原文",
       "layerTag": "关联 01 · 地址与遮蔽",
-      "noiseTag": "把主网实验误读成成熟钱包",
+      "noiseTag": "把“权宜之计主网实验”误读成“普通人可用的成熟钱包”",
       "quote": "“PQSB 已经在比特币主网成功花费，现在就能把大额 BTC 存进去抗量子，或者跟着冲抗量子铭文？”",
-      "context": "<a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB\" target=\"_blank\" rel=\"noopener noreferrer\">Espresso Systems 公布 PQSB</a> 的代码与主网演示后，社交媒体很快冒出多批“抗量子 PFP / 铭文”发行热潮。",
+      "context": "2026-12-05 UTC，Espresso Systems（Bünz、Fisch 等）在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a> 发布 PQSB，附区块 978,456–978,653 的主网演示交易，随后社交媒体涌现大量跟风铭文与 PFP 项目。",
       "validHeading": "✓ 一手资料支持的部分",
-      "validPart": "PQSB 是一次真实且有巧思的比特币脚本实验：不改共识规则就能把币锁进哈希承诺金库，并把取款绑定在单笔交易上，公开仓库已有代码与主网演示记录。",
+      "validPart": "PQSB 是一次真实且有巧思的比特币脚本实验：不改共识规则即可构造一次性哈希签名金库，PQSB-segwit 已通过标准 P2WSH 中继由公共矿池打包，并附 Lean 形式化证明。",
       "overHeading": "× 被放大 / 容易误读的部分",
-      "overstatedPart": "官方 <a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> 明确警告软件属实验性、未经审计，绝不能存输不起的钱；金库只能安全花费一次，丢了 LOCK.json 就永久取不出来。底层技术严谨，更不等于市场上跟风发行的铭文安全靠谱。",
-      "takeaway": "把 PQSB 当成值得跟踪的前沿技术实验，而不是普通人现在转移积蓄的生产级钱包。",
+      "overstatedPart": "作者自己称它只是“权宜之计（stop gap）”，<a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> 明确警告软件未经审计、绝不能存输不起的钱；标准 SegWit 档在途伪造安全仅约 80–96 bit，更高档需走非标准交易，且金库仅能安全花费一次。底层研究更不等于市场上跟风发行的铭文安全靠谱。",
+      "takeaway": "把 PQSB 当成值得跟踪的前沿脚本实验，而不是普通人现在转移积蓄的生产级钱包。",
       "pendingChecks": [
         "市场上多个衍生铭文/协议项目宣称的锁定机制，目前均缺乏独立开源代码与链上复核。"
       ],
       "jumpUrl": "./matrix.html#pqsb",
       "jumpLabel": "查看 PQSB 的 6 项证据矩阵 →",
       "sources": [
-        { "label": "PQSB 官方仓库", "url": "https://github.com/EspressoSystems/PQSB", "verified": true },
+        { "label": "Delving #3228：PQSB 原帖", "url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "verified": true },
         { "label": "PQSB 安全警告原文 (security.md)", "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "verified": true }
       ]
     },
     {
       "id": "cloudflare-2027",
-      "date": "2026-12-09",
+      "date": "2026-12-08",
       "verificationStatus": "partial",
-      "verificationLabel": "部分核查 · 机制已核 / 具体公告原文待补",
+      "verificationLabel": "部分核查 · 机制已核 / 具体公告单页待补",
       "layerTag": "关联 01 · 地址与遮蔽",
       "noiseTag": "混淆“加密通信”与“数字签名”的威胁模型",
-      "quote": "“Cloudflare 都把后量子过渡提前到 2027 了，说明比特币也只剩一年多安全窗口？”",
-      "context": "互联网基础设施加快 <a class=\"inline-prose-link\" href=\"https://blog.cloudflare.com/tag/post-quantum/\" target=\"_blank\" rel=\"noopener noreferrer\">后量子 TLS 部署</a> 与机构安全提醒叠加，被二次传播成“比特币倒计时只剩一年”。",
+      "quote": "“Cloudflare 和大厂都把后量子过渡提前到 2027 了，说明比特币也只剩一年多安全窗口？”",
+      "context": "互联网基础设施加快 <a class=\"inline-prose-link\" href=\"https://blog.cloudflare.com/tag/post-quantum/\" target=\"_blank\" rel=\"noopener noreferrer\">后量子 TLS 部署</a>（OpenAI / Anthropic 亦在 12-05 声明中将自身迁移提前至 2027 上半年），被二次传播成“比特币倒计时只剩一年”。",
       "validHeading": "✓ 已核实的密码学机制前提",
-      "validPart": "全球互联网基础设施加快 PQC 部署有其真实原因；比特币共识升级与全网迁移耗时数年，提前启动草案和硬件钱包准备同样合理。",
+      "validPart": "全球互联网基础设施加快 PQC 部署有其真实原因；比特币共识升级与全网迁移耗时数年，开发者现在启动 2027 年 1 月草案同样合理。",
       "overHeading": "× 概念被偷换的部分",
-      "overstatedPart": "Cloudflare 保护的是加密网络流量，最怕“先截获、后解密（Harvest Now, Decrypt Later）”——今天录下的密文十年后被解开就已泄密。比特币链上账本本来公开、没有密文可解密，防的是暴露公钥被伪造签名，两者的紧迫机理并不等价。",
-      "takeaway": "别用互联网加密通信的时间表去恐慌比特币；普通持币人当下最有效的动作仍是坚持“一笔一址”。",
+      "overstatedPart": "互联网 TLS 保护的是加密网络流量，最怕“先截获、后解密（Harvest Now, Decrypt Later）”——今天录下的密文十年后被解开就已泄密。比特币链上账本本来公开、没有密文可解密，防的是暴露公钥被伪造签名，两者的紧迫机理并不等价。",
+      "takeaway": "别用互联网加密通信的时间表去恐慌比特币；普通持币人当下最有效的动作仍是每次收款使用新地址，尤其不要再次收款到已花费地址。",
       "pendingChecks": [
-        "具体事件待补：Cloudflare 2027 目标的精确官方公告单页 URL，以及联邦机构 2026-12 联合提醒原文链接。"
+        "具体事件待补：Cloudflare 宣布 2027 目标的精确官方公告单页 URL。"
       ],
       "jumpUrl": "./labs.html?lab=threat",
       "jumpLabel": "去 LAB B 亲手对比两种威胁模型 →",
       "sources": [
         { "label": "Bitcoin Optech 量子威胁专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/", "verified": true },
-        { "label": "Cloudflare PQC 官方博客索引（待补单页公告）", "url": "https://blog.cloudflare.com/tag/post-quantum/", "verified": false }
-      ]
-    },
-    {
-      "id": "ai-crypto-papers",
-      "date": "2026-12-09",
-      "verificationStatus": "partial",
-      "verificationLabel": "部分核查 · 机制已核 / 论文与评估原帖待补",
-      "layerTag": "关联 02 · 签名与私钥",
-      "noiseTag": "混淆“格密码理论研究”与“破解 secp256k1”",
-      "quote": "“前沿 AI 已经发表密码学突破论文，传统密码和比特币私钥现在就不安全了？”",
-      "context": "前沿 AI 实验室发布密码学理论研究后，社交媒体出现“AI 已经破解比特币”的跨界恐慌。",
-      "validHeading": "✓ 已核实的密码学机制前提",
-      "validPart": "AI 辅助数学推导确实可能提升密码分析研究效率，促使业界更早推进后量子迁移工程。",
-      "overHeading": "× 容易误读的边界",
-      "overstatedPart": "格密码（Lattice）理论进展并不直接作用于比特币所用的椭圆曲线 secp256k1，理论复杂度估算下修也远不等于现实可执行的私钥破解；公开文献中尚未出现针对 secp256k1 或 SHA-256 的实用破解。",
-      "takeaway": "看到“AI 破解密码学”标题先问三件事：研究的是格密码还是椭圆曲线？是理论下界还是实用攻击？有没有可复现代码？",
-      "pendingChecks": [
-        "具体事件待补：涉事格密码论文的 arXiv 原文链接，以及独立密码学评估小组（CIRG）的公开出处链接。"
-      ],
-      "jumpUrl": "./labs.html?lab=crypto",
-      "jumpLabel": "去 LAB C 看 Shor 与 Grover 防线 →",
-      "sources": [
-        { "label": "Bitcoin Optech 量子抗性专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/", "verified": true }
+        { "label": "OpenAI × Anthropic 声明（含 2027 上半年迁移目标）", "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/", "verified": true },
+        { "label": "Cloudflare PQC 博客索引（待补单页公告）", "url": "https://blog.cloudflare.com/tag/post-quantum/", "verified": false }
       ]
     }
   ]

@@ -1,44 +1,47 @@
 {
   "checkedDate": "2026-12-09",
-  "edition": "第 1 期 · 技术现状基线",
-  "summary": "以下为当前核查确认的比特币后量子现状基线（区分“事件/状态所属时间”与“本站核查日期”）；后续若出现实质新进展，将单独以“本期新增”记录。",
+  "edition": "第 2 期 · 2026-12-02 至 12-09 周度核查",
+  "summary": "本周（12-02 至 12-09）三道防线均有密集一手动态：美机构与 AI 实验室发布经典密码弱点声明，比特币核心开发者发布联合声明及 P2MR+SHRINCS 高层设计，BIP-360 合并多组测试向量，Espresso 发布 PQSB 主网实验。",
   "columns": [
     {
       "kind": "added",
-      "kicker": "现状基线 · 已核实一手记录",
-      "title": "无分叉实验与协议草案现状",
+      "kicker": "+ 本期新增一手证据",
+      "title": "协议高层设计、测试向量与主网实验落地",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">状态：2026-12 公开 · 核查 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB\" target=\"_blank\" rel=\"noopener noreferrer\">EspressoSystems/PQSB</a> 已公开基于现行比特币脚本的哈希金库代码与主网实验记录，并在 <a class=\"inline-prose-link\" href=\"https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md\" target=\"_blank\" rel=\"noopener noreferrer\">security.md</a> 明确标注未审计、实验性。"
+          "text": "<span class=\"mono item-date-tag\">2026-12-03 UTC · 核查 2026-12-09</span>9 位开发者在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3166</a> 发布个人联合声明（收录于 <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/04/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #434</a>）：将后量子签名列为最高优先级，计划 2027 年 1 月底前起草提案，并声明“不知道任何具体攻击”。"
         },
         {
-          "text": "<span class=\"mono item-date-tag\">状态：截至 2026-12 仍为 Draft · 核查 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips\" target=\"_blank\" rel=\"noopener noreferrer\">bitcoin/bips</a> 中的 BIP-360（P2MR）与 BIP-361 仍处草案阶段，尚未进入主网激活流程。"
+          "text": "<span class=\"mono item-date-tag\">2026-12-07 UTC（12-08 修订） · 核查 2026-12-09</span>10 位开发者发布 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338 高层设计</a>：类 P2MR 输出 + SHRINCS 哈希签名叶 + P-521 选项（12-08 修订加入 secp256k1 混合），对冻结旧币明确“不表态”。"
+        },
+        {
+          "text": "<span class=\"mono item-date-tag\">2026-12-03 至 12-07 UTC · 核查 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2232\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-360 PR #2232</a> 合并测试向量；<a class=\"inline-prose-link\" href=\"https://github.com/SHRINCS/shrincs-bip/pull/101\" target=\"_blank\" rel=\"noopener noreferrer\">SHRINCS PR #101</a> 准备 BIP 提交包；Espresso 在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a> 公开 PQSB 主网实验交易。"
         }
       ]
     },
     {
       "kind": "changed",
-      "kicker": "判断校准 · 适用边界",
-      "title": "区分互联网加密与比特币签名",
+      "kicker": "Δ 本站判断修订",
+      "title": "拆清“经典密码弱点声明”与“格论文”两件事",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">机制校准 · 核查 2026-12-09</span>互联网加密（如 <a class=\"inline-prose-link\" href=\"https://blog.cloudflare.com/tag/post-quantum/\" target=\"_blank\" rel=\"noopener noreferrer\">Cloudflare 后量子部署</a>）防范的是“今天截获密文、未来解密”；比特币公开账本没有密文，威胁集中于已暴露公钥与花费窗口。"
+          "text": "<span class=\"mono item-date-tag\">2026-12-05 一手校准 · 核查 2026-12-09</span><strong>旧判断 → 新判断：</strong>此前仅将 AI 相关新闻归为格密码论文误读；经查 12-02 <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/\" target=\"_blank\" rel=\"noopener noreferrer\">NSA 新闻稿</a> 与 12-05 <a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-recent-advances-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">OpenAI × Anthropic 联合声明</a>，两家明确表示其披露的经典密码数学弱点<strong>与 11-30 格论文无关</strong>，且均未点名 secp256k1。"
         },
         {
-          "text": "<span class=\"mono item-date-tag\">后续修订规则</span>此后若因新论文、独立审计或协议共识变化而修正站内结论，将在此列出“旧判断 → 新判断 → 依据”。"
+          "text": "<span class=\"mono item-date-tag\">2026-12-07 方案校准 · 核查 2026-12-09</span>SHRINCS 从“待补仓库”升级为已有公开规范仓库与安全分析，并被 10 位开发者高层设计选为新输出类型的 PQC 基石。"
         }
       ]
     },
     {
       "kind": "unchanged",
-      "kicker": "仍待解决 · 长期瓶颈",
-      "title": "决定主网何时升级的硬约束",
+      "kicker": "— 仍未解决",
+      "title": "尚未改变的底线与待补一手盲区",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">主网现状 · 核查 2026-12-09</span>比特币主网尚无任何已激活的抗量子地址或官方迁移通道；签名体积膨胀与硬件钱包、机构多签兼容仍是工程硬约束（见 <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/topics/quantum-resistance/\" target=\"_blank\" rel=\"noopener noreferrer\">Bitcoin Optech</a>）。"
+          "text": "<span class=\"mono item-date-tag\">主网现状 · 核查 2026-12-09</span>比特币主网尚无任何已激活的抗量子输出类型或官方迁移工具；OpenAI/Anthropic 与 NSA 均未公开受影响算法、密钥长度或攻击成本。"
         },
         {
-          "text": "<span class=\"mono item-date-tag\">治理分歧 · 核查 2026-12-09</span>早期休眠币与遗失私钥地址究竟该“设日落期”“限速”还是“永不冻结”，社区目前远未形成共识。"
+          "text": "<span class=\"mono item-date-tag\">治理分歧 · 核查 2026-12-09</span>12-07 开发者高层设计对冻结/销毁旧币“不表态”，<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> 仍为 Draft，存量休眠币处置尚无共识。"
         }
       ]
     }

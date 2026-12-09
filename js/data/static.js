@@ -52,7 +52,7 @@ export const TICKER_ITEMS = [
   {
     tag: '现实校准',
     text: '公开密码学文献中，目前尚无针对比特币 secp256k1 或 SHA-256 的实用量子破解',
-    url: './pulse.html#ai-crypto-papers',
+    url: './pulse.html#ai-ecc-weakness-rumor',
   },
   {
     tag: '常见误区',

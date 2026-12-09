@@ -1,27 +1,48 @@
-# Grok 网页版会员 · 每周核查提示词模板
+# Grok 桌面版 / 网页版会员 · 每周核查指令（JSON 升级版）
 
-> 原则：**Grok 找线索与争议，原始材料定结论。** 绝不直接把 Grok 的总结原样贴进网站；凡是找不到原始 URL 的说法，统一标为「待核」。
+> 原则：**Grok 找线索与争议，一手原文定结论。** 找不到一手原始链接的内容一律放进 `pendingChecks`，标为「待核」或「部分核查」。
 
-每周花 2 分钟，把下面这段提示词复制进你的 Grok 网页版（开启 X / Web 搜索）：
+把下面这段提示词复制进你的桌面版 Grok（可设为每周日定时 Task，或固定对话）：
 
 ```text
-请帮我检索过去 7 天内，关于「Bitcoin Post-Quantum（比特币后量子安全）」最受关注的进展、争议与流行说法，聚焦以下 4 类对象：
-1. 协议层提案与开发者讨论（BIP-360 / P2MR、BIP-361、SHRINCS、Pieter Wuille / Delving Bitcoin / bitcoindev）
-2. 无分叉应急实验（PQSB / QSB 等）及其衍生项目争议
-3. 大厂高管、政府机构或前沿 AI/量子论文引发的恐慌说法或反驳
-4. 托管机构、硬件钱包对后量子迁移的新表态
+你是「BTC × PQ 比特币后量子图鉴」的每周核查助手。请检索过去 7 天内 X（Twitter）和公开网络上关于 Bitcoin Post-Quantum（比特币后量子安全）最重要的实质进展与刷屏争议，严格聚焦三道防线：
+- 01 · 地址与遮蔽（P2WPKH / Taproot / BIP-360 P2MR / PQSB / QSB）
+- 02 · 签名与私钥（SHRINCS / ML-DSA / Falcon / SLH-DSA / 区块权重 / MPC）
+- 03 · 共识与旧币（BIP-361 / 沙漏限速 / 休眠币治理 / 开发者联合声明）
 
-请严格按以下格式输出，不要编造链接：
-A. 【实质技术进展】（只列有新论文、新代码、新测试、新 BIP 修订或独立审计的事项；每条必须给原始 GitHub / Delving / BIP / 论文链接）
-B. 【本周刷屏说法与反方观点】（列出 1–2 个在 X 上传播最广的说法，分别写出“哪部分有依据”“哪部分被放大/偷换概念”，并列出最关键的反方开发者或密码学家原帖链接）
-C. 【仍需人工核实的待核项】（明确标出你没找到一手原文、仅见二手转述的数字或日期）
+铁律（严禁违反）：
+1. 绝不编造任何 URL、日期或数据；凡是找不到一手原始链接（GitHub / BIPs / Delving Bitcoin / arXiv / Bitcoin Optech / 官方公告原文）的二手转述，必须放进 pendingChecks。
+2. 明确区分「事件首次发布日期」和「今天日期」。
+3. 中立克制，不制造恐慌，不推荐任何项目或代币。
+
+请严格按以下三部分输出：
+一、【本周实质新证据（若无实质进展直接写“本周无实质变化”）】
+- 事件日期 | 所属防线（01/02/03）| 一句话事实 | 一手原始 URL
+
+二、【本周刷屏热点降噪草稿（1–2 条，直接按网站 JSON 字段输出）】
+{
+  "id": "简短英文标识",
+  "date": "YYYY-MM-DD",
+  "verificationStatus": "verified 或 partial（只要缺具体一手原文就写 partial）",
+  "verificationLabel": "已核实一手原文 或 部分核查 · 原因",
+  "layerTag": "关联 01 · 地址与遮蔽 / 02 · 签名与私钥 / 03 · 共识与旧币",
+  "noiseTag": "一句话点出常见误读",
+  "quote": "“流传最广的原话或标题”",
+  "context": "事件背景（可直接附一手链接）",
+  "validHeading": "✓ 一手资料支持的部分 / ✓ 已核实的密码学机制前提",
+  "validPart": "成立的部分",
+  "overHeading": "× 被放大 / 容易误读的部分",
+  "overstatedPart": "被夸大或偷换概念的部分",
+  "takeaway": "对普通 BTC 持有者的实际含义",
+  "pendingChecks": ["仍缺一手原文或待核实项"],
+  "sources": [{ "label": "来源名", "url": "精确一手链接", "verified": true }]
+}
+
+三、【本周是否有方案状态变动】
+列出 PQSB / BIP-360 / QSB / SHRINCS / NIST PQC / BIP-361 中，是否有新论文、新代码、测试、主网记录、Bitcoin 集成审查或生产使用变化（附链接）。
 ```
 
-## 拿回结果后怎么更新网站（30 秒）
+## 拿回结果后怎么更新网站
 
-1. 点开每条链接，确认原始页面确实说了这句话。
-2. 更新对应 JSON 文件（不动任何网页代码）：
-   - 首页“本次校对变化” → `data/changelog.json`
-   - 方案 6 项证据矩阵 → `data/proposals.json`
-   - 热点降噪新卡片 → `data/pulse.json`
-3. `git push` 推送到 GitHub，Pages 自动更新上线。
+1. 核对关键原文链接，把结果发给 Antigravity，或直接编辑 `data/changelog.json`、`data/pulse.json`、`data/proposals.json`。
+2. `git pull --rebase`（先拉回 GitHub Actions 自动更新的 `data/radar.json`）→ `git commit` → `git push`，40 秒后 `https://camilla0619.github.io/btc-pq/` 自动更新。
