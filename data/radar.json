@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-11 22:22 CST",
+  "fetchedAt": "2026-12-12 22:14 CST",
   "mode": "以下条目为机器自动收录的一手原始线索，未经人工核查与解读；只有经编辑复核后才会写入上方「本次校对」。",
   "sourcesMonitored": [
     "bitcoin/bips",
@@ -12,7 +12,7 @@
       "source": "bitcoin/bips",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-12-09",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "BIP 提交：Merge pull request #2388 from JeremyRubin/revert-bip360-depth-zero-auto-success",
       "summary": "命中后量子关键词的 bitcoin/bips 官方仓库提交记录（自动收录，未经人工解读）。",
       "url": "https://github.com/bitcoin/bips/commit/c1adae92e056679a24d0849d46a9909e5f3cbf93"
@@ -21,7 +21,7 @@
       "source": "EspressoSystems/PQSB",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-12-08",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "仓库提交：Merge pull request #36 from EspressoSystems/merge-veilgets",
       "summary": "来自 EspressoSystems/PQSB 公开仓库的最新代码/文档提交（自动收录，未经人工解读）。",
       "url": "https://github.com/EspressoSystems/PQSB/commit/3580b122962cca4089b92ae11cbd0ab1791682c5"
@@ -30,7 +30,7 @@
       "source": "EspressoSystems/PQSB",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-12-08",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "仓库提交：Merge branch 'main' into merge-veilgets",
       "summary": "来自 EspressoSystems/PQSB 公开仓库的最新代码/文档提交（自动收录，未经人工解读）。",
       "url": "https://github.com/EspressoSystems/PQSB/commit/ef3c012679b8475299d3c42efe361877189a10cc"
@@ -39,7 +39,7 @@
       "source": "bitcoin/bips",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-12-05",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "BIP 提交：bip360: clarify tree roots and depth-zero rationale",
       "summary": "命中后量子关键词的 bitcoin/bips 官方仓库提交记录（自动收录，未经人工解读）。",
       "url": "https://github.com/bitcoin/bips/commit/59520473c15be207f36155a0c83f0351de260436"
@@ -48,7 +48,7 @@
       "source": "Bitcoin Optech",
       "layer": "02 · 签名与私钥",
       "publishedAt": "2026-12-04",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "Bitcoin Optech Newsletter #434",
       "summary": "This week’s newsletter relays a joint statement from nine developers prioritizing post-quantum signatures for Bitcoin, describes a…",
       "url": "https://bitcoinops.org/en/newsletters/2026/12/04/"
@@ -57,7 +57,7 @@
       "source": "Delving Bitcoin",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-10-30",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "Thoughts on a network policy for quantum-vulnerable UTXOs (long-exposure quantum attacks)",
       "summary": "来自 Delving Bitcoin 技术论坛的最新后量子相关讨论帖（自动收录，未经人工解读）。",
       "url": "https://delvingbitcoin.org/t/thoughts-on-a-network-policy-for-quantum-vulnerable-utxos-long-exposure-quantum-attacks/2111"
@@ -66,7 +66,7 @@
       "source": "Delving Bitcoin",
       "layer": "01 · 地址与遮蔽",
       "publishedAt": "2026-02-20",
-      "fetchedAt": "2026-12-11",
+      "fetchedAt": "2026-12-12",
       "title": "A Discussion on Quantum-Resistant Upgrade Paths for Bitcoin",
       "summary": "来自 Delving Bitcoin 技术论坛的最新后量子相关讨论帖（自动收录，未经人工解读）。",
       "url": "https://delvingbitcoin.org/t/a-discussion-on-quantum-resistant-upgrade-paths-for-bitcoin/2275"
