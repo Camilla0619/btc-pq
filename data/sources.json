@@ -1,0 +1,137 @@
+{
+  "updatedAt": "2026-12-15",
+  "directories": [
+    {
+      "id": "bips",
+      "name": "bitcoin/bips 官方提案库",
+      "role": "核对 BIP-16/141/173/340/341/350/360/361 等原始规范、PR 合并记录与提案正式状态。",
+      "url": "https://github.com/bitcoin/bips",
+      "automated": true
+    },
+    {
+      "id": "core",
+      "name": "Bitcoin Core 仓库",
+      "role": "跟踪客户端实现、共识规则测试与未来软分叉相关代码演进。",
+      "url": "https://github.com/bitcoin/bitcoin",
+      "automated": true
+    },
+    {
+      "id": "pqsb",
+      "name": "EspressoSystems/PQSB 仓库",
+      "role": "核对无分叉哈希金库实验的代码实现、安全假设说明与限制条件。",
+      "url": "https://github.com/EspressoSystems/PQSB",
+      "automated": true
+    },
+    {
+      "id": "optech",
+      "name": "Bitcoin Optech 量子专题与周报",
+      "role": "跟踪比特币核心开发者在后量子签名、输出架构与共识升级上的工程汇总。",
+      "url": "https://bitcoinops.org/en/topics/quantum-resistance/",
+      "automated": true
+    },
+    {
+      "id": "delving",
+      "name": "Delving Bitcoin 技术论坛",
+      "role": "查看开发者联合声明、升级高层设计帖、安全分析与社区技术辩论原文。",
+      "url": "https://delvingbitcoin.org/search?q=quantum",
+      "automated": true
+    },
+    {
+      "id": "mailinglist",
+      "name": "bitcoindev 开发者邮件列表",
+      "role": "追踪 BIP 草案公示、曲线混合方案与公开同行评审邮件。",
+      "url": "https://groups.google.com/g/bitcoindev",
+      "automated": false
+    }
+  ],
+  "pipeline": [
+    {
+      "source": "社交媒体与公开讨论",
+      "url": null,
+      "role": "仅用来发现热点说法、市场宣传和普通人的常见疑问，绝不把转述或情绪直接当成事实结论。"
+    },
+    {
+      "source": "BIP 规范 · 论文 · 开源仓库",
+      "url": "https://github.com/bitcoin/bips",
+      "role": "回到原始文本核对方案实际做了什么、依赖哪些数学假设、提案处于 Draft 还是已激活状态。"
+    },
+    {
+      "source": "测试 · 主网记录 · 独立审查",
+      "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md",
+      "role": "严格区分“项目提供测试代码”“主网演示”“底层算法评审”与“Bitcoin 集成独立审查”；无法核实一律标为待核或未找到公开证据。"
+    },
+    {
+      "source": "Bitcoin Optech · Delving · bitcoindev",
+      "url": "https://bitcoinops.org/en/topics/quantum-resistance/",
+      "role": "持续追踪比特币核心工程讨论，并以明确日期记录“发布日期”与“本站人工核查日期”。"
+    }
+  ],
+  "citations": {
+    "optech": {
+      "title": "Bitcoin Optech: Quantum Resistance Topic",
+      "note": "比特币核心开发者在后量子风险模型、输出类型与签名选型上的公开技术专题索引。",
+      "url": "https://bitcoinops.org/en/topics/quantum-resistance/",
+      "checked": "2026-12-15"
+    },
+    "pqsb": {
+      "title": "EspressoSystems / PQSB 安全说明 (security.md)",
+      "note": "官方明确标明 Practical Quantum Safe Bitcoin 仍属实验性、未经独立安全审计，切勿存入输不起的资产。",
+      "url": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md",
+      "checked": "2026-12-15"
+    },
+    "bips": {
+      "title": "Bitcoin Improvement Proposals (bitcoin/bips)",
+      "note": "核对 BIP-16/141/173/340/341/350/360/361 原文与状态，不把 Draft 草案等同于主网激活。",
+      "url": "https://github.com/bitcoin/bips",
+      "checked": "2026-12-15"
+    },
+    "scams": {
+      "title": "Bitcoin.org 防骗与安全指南",
+      "note": "转账前核对完整收款地址；任何索取助记词或引导“抗量子紧急迁移”的第三方都应视为高危风险。",
+      "url": "https://bitcoin.org/en/scams",
+      "checked": "2026-12-15"
+    },
+    "nist": {
+      "title": "NIST PQC 标准与 2026-12-03 官方声明",
+      "note": "FIPS 204 (ML-DSA) 与 FIPS 205 (SLH-DSA) 公钥/签名字节规格出处；注意 NIST 通用算法评审不等同于 Bitcoin 脚本集成审查。",
+      "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
+      "checked": "2026-12-15"
+    },
+    "delving3166": {
+      "title": "Delving #3166：9 位开发者后量子签名优先级联合声明",
+      "note": "2026-12-03 发布，写明“不知道任何具体攻击，也没有非公开信息”，计划 2027 年 1 月底前起草提案。",
+      "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166",
+      "checked": "2026-12-15"
+    },
+    "delving3338": {
+      "title": "Delving #3338：Design for a Bitcoin cryptography upgrade",
+      "note": "2026-12-07 发布（12-08 修订），10 位开发者提出的类 P2MR + SHRINCS 高层设计，对冻结旧币明确不表态。",
+      "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338",
+      "checked": "2026-12-15"
+    },
+    "bip16": {
+      "title": "BIP-16: Pay to Script Hash (P2SH)",
+      "note": "定义主网 3 开头 P2SH 脚本哈希输出与花费时披露 redeemScript 的共识规则。",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki",
+      "checked": "2026-12-15"
+    },
+    "bip141": {
+      "title": "BIP-141: Segregated Witness (Consensus layer)",
+      "note": "定义隔离见证 P2WPKH / P2WSH 与 4,000,000 权重单位（4M WU）区块容量规则。",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki",
+      "checked": "2026-12-15"
+    },
+    "bip340": {
+      "title": "BIP-340: Schnorr Signatures for secp256k1",
+      "note": "定义 64 字节 Schnorr 签名本体与 32 字节 x-only 公钥编码规范。",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki",
+      "checked": "2026-12-15"
+    },
+    "bip341": {
+      "title": "BIP-341: Taproot (SegWit version 1)",
+      "note": "定义 P2TR（bc1p）32 字节微调输出公钥结构与密钥路径/脚本路径花费规则。",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki",
+      "checked": "2026-12-15"
+    }
+  }
+}

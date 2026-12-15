@@ -1,0 +1,421 @@
+{
+  "updatedAt": "2026-12-12",
+  "verifiedAt": "2026-12-12",
+  "bips": [
+    { "id": "bip16", "label": "BIP-16 (P2SH)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki" },
+    { "id": "bip141", "label": "BIP-141 (SegWit)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" },
+    { "id": "bip173", "label": "BIP-173 (Bech32)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki" },
+    { "id": "bip340", "label": "BIP-340 (Schnorr)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" },
+    { "id": "bip341", "label": "BIP-341 (Taproot)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" },
+    { "id": "bip350", "label": "BIP-350 (Bech32m)", "url": "https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki" }
+  ],
+  "states": [
+    { "id": "receive_first", "label": "收到第一笔 BTC", "short": "首次收款" },
+    { "id": "receive_again", "label": "同一地址再次收款", "short": "重复收款" },
+    { "id": "spending", "label": "发起花费并广播", "short": "广播中 (Mempool)" },
+    { "id": "spent_remaining", "label": "确认后仍有剩余输出", "short": "花后留有余币" }
+  ],
+  "types": [
+    {
+      "id": "p2wpkh",
+      "prefix": "bc1q 开头（42 位）",
+      "techName": "P2WPKH · 原生隔离见证单签",
+      "sample": "bc1q9x7k...示例截断...m4t28u（42 字符）",
+      "bipLabel": "BIP-141 / BIP-173",
+      "bipUrl": "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki",
+      "oneLiner": "目前最主流的现代单签收款格式。只要尚未花费且未从链外泄露公钥，链上只存 20 字节公钥哈希。",
+      "caution": "注意：主网上 bc1q 开头并不全是 P2WPKH。42 位字符为单签 P2WPKH，62 位字符则是脚本地址 P2WSH。",
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "mint",
+          "statusText": "公钥未在该输出中直接公开",
+          "walletText": "本地保留私钥 sk 与派生公钥 pk",
+          "chainBoxTitle": "20B 公钥哈希 (HASH160)",
+          "chainBoxSub": "OP_0 <20-byte pubkeyHash>",
+          "observerText": "只能看到 20 字节哈希摘要，看不到原始椭圆曲线公钥",
+          "takeaway": "这是现代钱包默认且最容易维护的良好状态：在未花费前，公钥被哈希摘要遮蔽。",
+          "techDetail": "锁定脚本 scriptPubKey 仅写入 witness version 0 与 HASH160(pubkey)。前提是对应 xpub 或原始公钥未在链外主动泄露。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "尚未公开公钥，但不推荐复用地址",
+          "walletText": "同一把密钥对应多笔独立 UTXO（A + B）",
+          "chainBoxTitle": "相同 20B 公钥哈希（多笔 UTXO）",
+          "chainBoxSub": "UTXO A + UTXO B 共用同一哈希",
+          "observerText": "若此前从未花过币，公钥仍未上链；但一旦花掉任意一笔，两笔共用的公钥都会暴露",
+          "takeaway": "未花之前公钥暂时还在哈希后面，但把多笔资金绑在同一个地址上，会让未来的第一次支出牵连其余资金。",
+          "techDetail": "同一地址收到两笔未花费输出时，若其中一笔在未来被花费，见证区披露的公钥同样对应另一笔尚未花费的输出。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "交易广播进 Mempool · 公钥在见证区披露",
+          "walletText": "本地用私钥签署交易并组装见证数据",
+          "chainBoxTitle": "Mempool 广播：33B 公钥 + ECDSA 签名",
+          "chainBoxSub": "Witness 首次公开原始公钥，等待打包",
+          "observerText": "全网节点在确认前的数分钟窗口内，首次可见该地址的压缩公钥与签名",
+          "takeaway": "Mempool 是交易阶段而非地址类型。若该地址此前从未暴露公钥，发起花费广播时公钥会首次公开；确认后这笔钱已转往新地址。",
+          "techDetail": "在假设未来存在极高速容错量子计算机的模型中，这构成了“短期暴露窗口”，门槛远高于离线攻击，但也说明哈希遮蔽并非最终替代方案。"
+        },
+        "spent_remaining": {
+          "statusTone": "amber",
+          "statusText": "已公开 · 剩余输出失去哈希遮蔽",
+          "walletText": "历史花费已留下公钥记录，但同一地址仍有未花费余币",
+          "chainBoxTitle": "历史见证含 33B 公钥 + 现存未花费 UTXO",
+          "chainBoxSub": "公钥已永久记录在链上区块历史中",
+          "observerText": "任何观察者都可从历史区块直接读取保护剩余 UTXO 的原始椭圆曲线公钥",
+          "takeaway": "你没动过剩下的那笔钱，但因为它们共享同一地址，第一次花币已经让公钥永久上链。公钥公开不等于现在被盗，但会提前打开未来量子攻击的静态暴露条件。",
+          "techDetail": "这就是为什么建议每次收款都由钱包生成新地址，并确认找零输出自动发送到全新找零地址。"
+        }
+      }
+    },
+    {
+      "id": "p2sh",
+      "prefix": "3 开头",
+      "techName": "P2SH · 脚本哈希地址（含多签/嵌套隔离见证）",
+      "sample": "3J98t1...示例截断...W1a2B3（Base58Check）",
+      "bipLabel": "BIP-16",
+      "bipUrl": "https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki",
+      "oneLiner": "主网以 3 开头的地址，收款时只公开一段“赎回脚本”的 20 字节哈希。仅凭 3 开头，外部无法判断里面是单签还是多签。",
+      "caution": "不要把所有 3 开头都当成传统多签！它常见三种内部脚本：传统 P2SH 多签、P2SH-P2WPKH（兼容隔离见证单签）、P2SH-P2WSH（兼容隔离见证脚本）。",
+      "subExamples": [
+        {
+          "name": "传统 P2SH 多签（如 2-of-3）",
+          "onReceive": "链上只看到 20B redeemScript 哈希，内部 3 把公钥尚未在链上公开。",
+          "onSpend": "花费时必须在 scriptSig 披露完整 redeemScript（内含全部 3 把原始公钥）以及 2 个 ECDSA 签名。",
+          "exposure": "一旦该地址发生过一次花费，3 把公钥全部公开；若该地址仍有其他未花费 UTXO，也会受相同暴露条件影响。"
+        },
+        {
+          "name": "P2SH-P2WPKH（嵌套隔离见证单签）",
+          "onReceive": "链上只看到 20B 脚本哈希（脚本内容为 0x0014<20B公钥哈希>）。",
+          "onSpend": "花费时 scriptSig 揭示 22 字节嵌套脚本，witness 揭示 33B 压缩公钥与签名。",
+          "exposure": "与原生 P2WPKH 类似：未花费且未复用前链上不见公钥，花费后公钥永久公开在历史见证中。"
+        },
+        {
+          "name": "P2SH-P2WSH（嵌套隔离见证多签/脚本）",
+          "onReceive": "链上只看到外层 20B P2SH 脚本哈希。",
+          "onSpend": "花费时 scriptSig 揭示 34B 嵌套 P2WSH 脚本，witness 揭示完整 witnessScript（含多签公钥或复杂条件）与签名。",
+          "exposure": "公钥何时暴露以及暴露哪几把公钥，取决于 witnessScript 的具体内容及该地址是否曾发生花费。"
+        }
+      ],
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "mint",
+          "statusText": "赎回脚本与公钥未在该输出中直接公开",
+          "walletText": "钱包保存私钥与完整 redeemScript（例如 2-of-3 多签脚本）",
+          "chainBoxTitle": "20B 脚本哈希 HASH160(redeemScript)",
+          "chainBoxSub": "OP_HASH160 <20B scriptHash> OP_EQUAL",
+          "observerText": "只能看到 20 字节脚本哈希，既不知道内部几把钥匙，也看不到原始公钥",
+          "takeaway": "未花费前，P2SH 把整个赎回脚本和里面的公钥都藏在 20 字节哈希后面（前提是脚本未在链外泄露）。",
+          "techDetail": "依据 BIP-16，创建输出时只记录脚本哈希；外部单看 3 开头地址无法区分 P2SH 多签、P2SH-P2WPKH 还是 P2SH-P2WSH。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "多笔输出共享同一赎回脚本",
+          "walletText": "同一 P2SH 地址下积累 UTXO A + UTXO B",
+          "chainBoxTitle": "相同 20B 脚本哈希（多笔 UTXO）",
+          "chainBoxSub": "共享同一个 redeemScript 与同一组公钥",
+          "observerText": "若尚未花费，脚本暂未上链；但只要将来花掉其中一笔，同一地址的所有剩余资金将共用已公开的脚本",
+          "takeaway": "这是 P2SH（尤其是多签地址）最容易被忽视的隐患——下方旗舰实验可以亲手点一遍看清全过程。",
+          "techDetail": "即便没有立即暴露，把多笔大额资金反复存入同一个 3 开头地址，会让首次部分支出直接揭示保护其余 UTXO 的赎回脚本。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "广播中 · 赎回脚本与内含公钥随交易公开",
+          "walletText": "收集所需门限签名，并附上完整 redeemScript",
+          "chainBoxTitle": "Mempool 广播：完整 redeemScript + 签名",
+          "chainBoxSub": "脚本内的全部公钥（或嵌套见证公钥）进入公开视野",
+          "observerText": "节点验证哈希匹配并执行脚本，所有参与者公钥此时公开可见",
+          "takeaway": "花费 P2SH 输出时必须把完整的解锁脚本亮给全网节点验证。如果这笔交易把地址余额全部清空到新地址，旧公钥不再保护任何资金。",
+          "techDetail": "注意：若是传统 2-of-3 P2SH 多签，即使只用了 2 个签名，redeemScript 里写着的全部 3 个公钥都会同时公开。"
+        },
+        "spent_remaining": {
+          "statusTone": "amber",
+          "statusText": "同一地址剩余 UTXO 的保护公钥已公开",
+          "walletText": "UTXO A 已花掉，但同一 3 开头地址里的 UTXO B 仍在原处",
+          "chainBoxTitle": "历史区块已含完整 redeemScript + 公钥",
+          "chainBoxSub": "UTXO B 仍由同一脚本哈希锁定",
+          "observerText": "观察者直接把历史交易里公开的 redeemScript 和公钥对应到未花费的 UTXO B 上",
+          "takeaway": "你只花了一笔钱，没动另一笔，但因为它们使用相同的锁定脚本，保护另一笔钱的公钥已经公开了。",
+          "techDetail": "公钥公开不代表当前已有机器能推算出私钥；它意味着在未来容错量子攻击模型下，UTXO B 不再具备哈希隐藏缓冲。"
+        }
+      }
+    },
+    {
+      "id": "p2pkh",
+      "prefix": "1 开头",
+      "techName": "P2PKH · 传统单签地址",
+      "sample": "1A1zP1...示例截断...DivfNa（Base58Check）",
+      "bipLabel": "Bitcoin 早期标准",
+      "bipUrl": "https://developer.bitcoin.org/devguide/transactions.html",
+      "oneLiner": "比特币最早普及的 1 开头地址，同样使用 20 字节公钥哈希遮蔽，但手续费比隔离见证地址更高。",
+      "caution": "很多老钱包或早期教程习惯反复使用同一个 1 开头地址，导致公钥早在多年前就已留在历史交易里。",
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "mint",
+          "statusText": "公钥未在该输出中直接公开",
+          "walletText": "本地保存私钥 sk 与公钥 pk",
+          "chainBoxTitle": "20B 公钥哈希 (HASH160)",
+          "chainBoxSub": "OP_DUP OP_HASH160 <20B> OP_EQUALVERIFY OP_CHECKSIG",
+          "observerText": "只能看到 20 字节公钥哈希，看不到原始公钥",
+          "takeaway": "如果是一直没花过、也没复用过的 1 开头地址，它在公钥隐藏机制上与未花过的 P2WPKH 类似。",
+          "techDetail": "未花费状态下，公钥未写入 scriptPubKey。但旧版钱包若未启用压缩公钥或存在地址复用，情况会有所不同。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "尚未公开公钥，但复用会放大后续风险",
+          "walletText": "同一 1 开头地址下收到多笔 UTXO",
+          "chainBoxTitle": "相同 20B 公钥哈希（多笔 UTXO）",
+          "chainBoxSub": "全部绑定至同一对椭圆曲线密钥",
+          "observerText": "尚未花费时仅见哈希；若该地址历史上曾转出过任何一笔，则公钥早已公开",
+          "takeaway": "老地址最常见的坑是“记不清以前有没有转出过”。如果不确定，后续收款换用新地址是更清晰的做法。",
+          "techDetail": "在比特币链上，单看“有未花费 UTXO”不能直接推定公钥从未公开，必须确认该地址历史上是否曾作为输入被花费。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "广播中 · 公钥随 scriptSig 公开",
+          "walletText": "本地生成 ECDSA 签名并附加原始公钥",
+          "chainBoxTitle": "Mempool 广播：scriptSig (签名 + 公钥)",
+          "chainBoxSub": "全网节点验证哈希匹配与签名有效",
+          "observerText": "广播后至出块确认前，公钥在内存池中可见",
+          "takeaway": "花费时全网必须看到原始公钥才能验证签名。如果是一次性清空地址并把找零发往新地址，旧公钥不再对应余额。",
+          "techDetail": "相比隔离见证，P2PKH 的签名与公钥放在 scriptSig 中，没有 1/4 见证权重折扣，手续费更高。"
+        },
+        "spent_remaining": {
+          "statusTone": "amber",
+          "statusText": "公钥已在历史交易公开 · 剩余资金无哈希遮蔽",
+          "walletText": "老地址曾转出资金，但仍有剩余 UTXO 留在该地址",
+          "chainBoxTitle": "历史 scriptSig 已永久保存原始公钥",
+          "chainBoxSub": "剩余 UTXO 仍指向同一个公钥哈希",
+          "observerText": "任何区块浏览器均可直接查到保护剩余资金的完整椭圆曲线公钥",
+          "takeaway": "许多历史上反复充提的 1 开头地址都属于这种状态：它不代表今天已被破解，但已进入未来量子攻击的静态暴露范围。",
+          "techDetail": "若涉及大额长期存放，应充分了解自身钱包历史，不要听信陌生人链接，仅通过可靠钱包自行管理地址卫生。"
+        }
+      }
+    },
+    {
+      "id": "p2wsh",
+      "prefix": "bc1q 开头（62 位）",
+      "techName": "P2WSH · 原生隔离见证脚本地址",
+      "sample": "bc1qrp33...示例截断...2m6w90（62 字符）",
+      "bipLabel": "BIP-141 / BIP-173",
+      "bipUrl": "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki",
+      "oneLiner": "现代原生多签与闪电通道常用的 62 位 bc1q 地址，使用 32 字节 SHA-256 哈希承诺完整见证脚本。",
+      "caution": "P2WSH 的实际量子暴露条件高度依赖内部的 witnessScript（多签公钥、时间锁、哈希锁等），且一旦花费即披露脚本。",
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "mint",
+          "statusText": "见证脚本未在该输出中直接公开",
+          "walletText": "保存私钥及完整 witnessScript（如 2-of-3 多签脚本）",
+          "chainBoxTitle": "32B 脚本哈希 SHA256(witnessScript)",
+          "chainBoxSub": "OP_0 <32-byte scriptHash>",
+          "observerText": "只看到 32 字节 SHA-256 哈希，看不到内部脚本与公钥",
+          "takeaway": "相比 20 字节 HASH160，P2WSH 使用更长的 32 字节 SHA-256 承诺（针对碰撞攻击的余量更宽），未花费前同样隐藏内部公钥。",
+          "techDetail": "前提是对应的多签配置描述符（output descriptor）与扩展公钥未在外部公开泄露。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "多笔输出共用同一 witnessScript",
+          "walletText": "多笔资金锁在同一个 62 位 bc1q 脚本地址下",
+          "chainBoxTitle": "相同 32B 脚本哈希（多笔 UTXO）",
+          "chainBoxSub": "共用同一组多签公钥与脚本条件",
+          "observerText": "未花费前脚本仍未上链；但首次花费任意一笔时，整段 witnessScript 将全部公开",
+          "takeaway": "多签用户同样应使用现代协调钱包自动派生新收款地址，避免把所有资金打进同一个静态脚本地址。",
+          "techDetail": "不同派生索引会生成各自独立的子公钥集合与不同的 witnessScript 哈希，从而避免单次花费暴露其他地址的脚本。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "广播中 · witnessScript 与内含公钥进入见证区",
+          "walletText": "各方完成签名并在 witness 中附上完整 witnessScript",
+          "chainBoxTitle": "Mempool 广播：witnessScript + 门限签名",
+          "chainBoxSub": "脚本内所有公钥随见证广播公开",
+          "observerText": "全网节点可在内存池中看到完整脚本、参与公钥与签名",
+          "takeaway": "花费时必须公开 witnessScript 以供节点验证。多签提高了单点私钥泄露的防御能力，但在公钥暴露后本身并不改变底层椭圆曲线算法。",
+          "techDetail": "例如 2-of-3 P2WSH 多签在花费时会披露 3 把公钥与 2 个 ECDSA 签名；若未来出现容错量子机，攻击目标取决于达到门限所需的公钥数量。"
+        },
+        "spent_remaining": {
+          "statusTone": "amber",
+          "statusText": "witnessScript 已在历史见证中公开",
+          "walletText": "同一 62 位 bc1q 地址此前已花过币，现仍留有未花费输出",
+          "chainBoxTitle": "历史 witness 已含完整脚本与公钥",
+          "chainBoxSub": "剩余 UTXO 使用相同的 32B 脚本哈希",
+          "observerText": "观察者可直接获取锁定剩余 UTXO 的完整脚本与公钥列表",
+          "takeaway": "与 P2SH 同理：只要同一脚本地址曾经花过币，其余尚未动过的 UTXO 对应的公钥就不再处于隐藏状态。",
+          "techDetail": "如果多签钱包使用静态脚本或复用地址，建议在理解找零机制的前提下优先采用自动派生的新地址。"
+        }
+      }
+    },
+    {
+      "id": "p2tr",
+      "prefix": "bc1p 开头",
+      "techName": "P2TR · Taproot 地址（SegWit v1）",
+      "sample": "bc1p5d8n...示例截断...w7c3z0（Bech32m）",
+      "bipLabel": "BIP-341 / BIP-350",
+      "bipUrl": "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki",
+      "oneLiner": "Taproot 效率高、脚本隐私强，但它的 32 字节输出本身就是一个微调公钥——创建输出时即在链上可见。",
+      "caution": "请冷静理解：输出公钥可见 ≠ 资产此刻不安全。当前并无实用量子机能破解 secp256k1；它被社区重点讨论，是因为在未来量子模型下缺少哈希遮蔽缓冲。",
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "amber",
+          "statusText": "输出公钥在收款（创建输出）时即公开",
+          "walletText": "本地计算微调公钥 Q = P + hash(P||merkleRoot)·G",
+          "chainBoxTitle": "32B x-only 微调输出公钥 Q",
+          "chainBoxSub": "OP_1 <32-byte tweaked pubkey>",
+          "observerText": "无需等待花费，任何节点在收到这笔交易时即可直接读取 32 字节微调公钥",
+          "takeaway": "这是 Taproot 与 P2WPKH 最关键的差异：为了支持极简密钥路径花费，P2TR 跳过哈希层直接把微调公钥写进了输出。",
+          "techDetail": "正因如此，社区提出了 BIP-360（P2MR）以及 2026-12-07 的类 P2MR 高层设计，准备为未来新输出移除直接暴露的密钥路径。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "多次收款仍暴露同一微调公钥（且降低隐私）",
+          "walletText": "多笔 UTXO 均直接写入相同的 32B 微调公钥 Q",
+          "chainBoxTitle": "相同 32B 微调输出公钥（多笔 UTXO）",
+          "chainBoxSub": "所有输出均直接可见同一把公钥",
+          "observerText": "外部不仅直接看到公钥，还能将多笔收款关联到同一实体",
+          "takeaway": "即便对于本来就公开输出公钥的 Taproot，也依然不建议复用地址；复用会增加链上关联，且让同一把密钥承载更大金额。",
+          "techDetail": "注意：若仅为短期日常使用，不必因看到 Taproot 公钥可见就恐慌性频繁倒腾资产；是否偏好未花费的 P2WPKH 可视长期存放周期理性权衡。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "广播中 · 密钥路径仅需 64B Schnorr 签名",
+          "walletText": "本地用微调私钥生成固定 64 字节 BIP-340 Schnorr 签名",
+          "chainBoxTitle": "Mempool 广播：64B Schnorr 签名",
+          "chainBoxSub": "输出公钥早已在链上，见证仅含 64B 签名（密钥路径）",
+          "observerText": "全网直接用输出里的 32B 公钥校验 64B 签名；若走脚本路径，则同时公开对应 Tapscript 叶",
+          "takeaway": "细心的技术读者会发现：Taproot 密钥路径花费时，见证区只需要带 64 字节签名，不需要再重复放一遍公钥。",
+          "techDetail": "这也修正了一个常见误解：BIP-340 Schnorr 签名本体是 64 字节，x-only 公钥是 32 字节；不能一概写成“每笔交易都在见证里携带 96 字节签名”。"
+        },
+        "spent_remaining": {
+          "statusTone": "amber",
+          "statusText": "输出公钥始终公开 · 不依赖是否曾花费",
+          "walletText": "原地址留有其余未花费 Taproot 输出",
+          "chainBoxTitle": "32B 微调输出公钥始终位于输出脚本中",
+          "chainBoxSub": "静态暴露属性由输出类型本身决定",
+          "observerText": "观察者从输出创建起就已获知微调公钥",
+          "takeaway": "对于 Taproot，静态暴露来自输出结构本身，而不是首次花费。这也是 BIP-360 希望通过纯脚本树根输出解决的焦点问题。",
+          "techDetail": "如果使用 Tapscript 复杂多签，即使日常合作不走脚本路径，攻击者在未来量子模型下理论上只需针对暴露的微调公钥攻击，即可绕过脚本树。"
+        }
+      }
+    },
+    {
+      "id": "p2pk",
+      "prefix": "早期输出（无现代地址）",
+      "techName": "P2PK · 早期裸公钥输出",
+      "sample": "scriptPubKey: <65B 或 33B 原始公钥> OP_CHECKSIG",
+      "bipLabel": "Bitcoin 2009 创世脚本",
+      "bipUrl": "https://bitcoinops.org/en/topics/quantum-resistance/",
+      "oneLiner": "比特币最早期的挖矿与转账输出格式，没有现代地址编码，直接把原始公钥写在链上输出里。",
+      "caution": "现代钱包已不再生成 P2PK 收款输出；普通当代持币人几乎不会用到它，但它关系到数百万枚早期休眠币的社区治理议题。",
+      "scenarios": {
+        "receive_first": {
+          "statusTone": "amber",
+          "statusText": "原始公钥从诞生起即写在链上输出中",
+          "walletText": "早期客户端直接将未哈希公钥放入输出脚本",
+          "chainBoxTitle": "65B 非压缩原始公钥（直写输出）",
+          "chainBoxSub": "<65-byte pubkey> OP_CHECKSIG",
+          "observerText": "无需等待花费，所有节点自 2009 年起即可直接读取原始椭圆曲线公钥",
+          "takeaway": "这就是媒体总爱提到“中本聪早期比特币”的技术原因：早期区块奖励大量采用 P2PK，公钥一直暴露在公开账本上。",
+          "techDetail": "需要强调的是，并非所有早期休眠币都确定“私钥已永久遗失”，链上无法区分丢币与极长期持有者。"
+        },
+        "receive_again": {
+          "statusTone": "amber",
+          "statusText": "同样直接公开原始公钥",
+          "walletText": "若重复使用同一裸公钥接收多笔输出",
+          "chainBoxTitle": "多笔输出均直写原始公钥",
+          "chainBoxSub": "无任何哈希遮蔽层",
+          "observerText": "所有输出对应的公钥均持续公开",
+          "takeaway": "现代钱包早已用 P2PKH / P2WPKH 取代了 P2PK，不会给普通用户生成这种格式。",
+          "techDetail": "理解 P2PK 主要是为了看懂第三道防线（BIP-361 与休眠币处置争议）的背景。"
+        },
+        "spending": {
+          "statusTone": "amber",
+          "statusText": "广播中 · scriptSig 仅需提供 ECDSA 签名",
+          "walletText": "私钥对交易签名并广播",
+          "chainBoxTitle": "Mempool 广播：ECDSA 签名",
+          "chainBoxSub": "公钥早已位于前序输出脚本中",
+          "observerText": "节点用原输出里的公钥验证签名",
+          "takeaway": "若早期休眠 P2PK 币真的移动，链上只需提供有效签名；在未来量子治理讨论中，社区正争论是否要为这类旧输出设定限制或缓冲。",
+          "techDetail": "参见 03 升级进展中的 BIP-361、Hourglass（沙漏限速）与 PQ Recovery 讨论。"
+        },
+        "spent_remaining": {
+          "statusTone": "gray",
+          "statusText": "已花费输出终止；其余未动 P2PK 仍保持静态暴露",
+          "walletText": "历史输出已花，其他早期 P2PK 输出保持原状",
+          "chainBoxTitle": "早期 P2PK 集合长期暴露原始公钥",
+          "chainBoxSub": "涉及比特币“绝不没收资产”的社会契约争议",
+          "observerText": "未花费的早期 P2PK 公钥持续公开，直到被合法迁移或共识规则改变",
+          "takeaway": "如何处理这些可能永远没人动、又无法确认无主的早期输出，是比特币后量子升级中最棘手的治理难题之一。",
+          "techDetail": "2026-12-07 十位开发者在 Delving #3338 明确表示，作为团体对冻结或销毁旧币“不表态”。"
+        }
+      }
+    }
+  ],
+  "p2shDualUtxoDemo": {
+    "title": "为什么我只花了一笔，另一笔也受影响？",
+    "subtitle": "以传统 P2SH 多签地址（如 2-of-3）为例，观察同一锁定条件下的两笔 UTXO。",
+    "initialAssumptions": [
+      "UTXO A（0.3 BTC）与 UTXO B（0.7 BTC）使用完全相同的 P2SH 多签锁定条件（同一个 3 开头地址）。",
+      "假设对应的赎回脚本（redeemScript）与其中 3 把公钥此前未通过任何链外渠道公开。"
+    ],
+    "differentAddrAssumptions": [
+      "对比模式假设：UTXO A 与 UTXO B 分别使用独立的子密钥与不同的赎回脚本（两个不同的 3 开头地址）。"
+    ],
+    "sameAddressActs": [
+      {
+        "act": 1,
+        "badge": "第一幕 · 收款完成（均未花费）",
+        "headline": "两笔 BTC 打进了同一个 3 开头多签地址",
+        "utxoA": { "label": "UTXO A · 0.3 BTC", "status": "未花费", "tone": "mint" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC", "status": "未花费", "tone": "mint" },
+        "chainView": "链上只看到同一个 20 字节脚本哈希 HASH160(redeemScript)。多签赎回脚本和里面的 3 把公钥此刻都尚未在链上公开。",
+        "conclusion": "当前状态：两笔资金的公钥都藏在脚本哈希后面。点击下方按钮，试着只花掉第一笔（0.3 BTC）。"
+      },
+      {
+        "act": 2,
+        "badge": "第二幕 · 花掉 UTXO A（广播进 Mempool）",
+        "headline": "为了花掉 0.3 BTC，交易必须把完整赎回脚本亮给全网",
+        "utxoA": { "label": "UTXO A · 0.3 BTC", "status": "正在花费（广播中）", "tone": "btc" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC", "status": "未花费（但共用公钥已公开）", "tone": "amber" },
+        "chainView": "花费 UTXO A 的交易输入在 scriptSig 里公开了完整 redeemScript（包含 pk1、pk2、pk3 全部三把公钥）及 2 个有效签名，供全网节点核验。",
+        "conclusion": "注意观察 UTXO B：你完全没有动过它，但全网观察者已经从这笔交易里拿到了保护 UTXO B 的全部 3 把公钥！"
+      },
+      {
+        "act": 3,
+        "badge": "第三幕 · 交易确认后",
+        "headline": "你没有动过第二笔钱，但保护它的公钥已经公开了。",
+        "utxoA": { "label": "UTXO A · 0.3 BTC", "status": "已花费（归档）", "tone": "gray" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC", "status": "仍未花费 · 公钥已留在链上", "tone": "amber" },
+        "chainView": "UTXO A 已经花完；UTXO B 依然有 0.7 BTC 躺在原地址，但历史区块里永久保留着它所对应的完整赎回脚本和 3 把公钥。",
+        "conclusion": "因为这两笔钱使用了相同的锁定条件。补充说明：公钥公开并不意味着当前已有能力破解私钥，这里演示的是未来特定量子攻击模型下的暴露条件。"
+      }
+    ],
+    "diffAddressActs": [
+      {
+        "act": 1,
+        "badge": "对照第一幕 · 使用两个不同地址",
+        "headline": "两笔 BTC 分别进入独立的 3 开头多签地址（不同脚本哈希）",
+        "utxoA": { "label": "UTXO A · 0.3 BTC（地址 #1）", "status": "未花费", "tone": "mint" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC（地址 #2）", "status": "未花费", "tone": "mint" },
+        "chainView": "地址 #1 与地址 #2 由独立的子密钥和不同的赎回脚本生成，链上呈现两个毫无关联的 20 字节脚本哈希。",
+        "conclusion": "现在试着花掉地址 #1 的 0.3 BTC，看看地址 #2 的 0.7 BTC 会发生什么。"
+      },
+      {
+        "act": 2,
+        "badge": "对照第二幕 · 花掉地址 #1 的 UTXO A",
+        "headline": "只有地址 #1 的赎回脚本被公开，地址 #2 纹丝不动",
+        "utxoA": { "label": "UTXO A · 0.3 BTC（地址 #1）", "status": "正在花费（广播中）", "tone": "btc" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC（地址 #2）", "status": "未花费 · 公钥仍隐藏", "tone": "mint" },
+        "chainView": "交易仅披露地址 #1 的 redeemScript #1 与对应子公钥；地址 #2 对应的 redeemScript #2 仍然只是链上的一个哈希摘要。",
+        "conclusion": "地址 #2 的公钥没有被顺带公开（前提是各自使用独立子密钥且扩展公钥未在链外泄露）。"
+      },
+      {
+        "act": 3,
+        "badge": "对照第三幕 · 交易确认后",
+        "headline": "一笔一址，把花费时的公钥披露隔离在了已清空的地址上。",
+        "utxoA": { "label": "UTXO A · 0.3 BTC（地址 #1）", "status": "已花费（归档）", "tone": "gray" },
+        "utxoB": { "label": "UTXO B · 0.7 BTC（地址 #2）", "status": "未花费 · 保持哈希遮蔽", "tone": "mint" },
+        "chainView": "地址 #1 的余额已归零，其公开的脚本不再守护任何资金；地址 #2 的 0.7 BTC 依然未暴露对应公钥。",
+        "conclusion": "这就是为什么“每次收款换新地址”不仅能提升日常隐私，也能在现有比特币规则下有效避免单次花币波及剩余资产。"
+      }
+    ]
+  }
+}

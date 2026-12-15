@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>03 热点降噪与存币自查 — BTC × PQ 比特币后量子图鉴</title>
+  <title>04 问题与核查 — BTC × PQ 比特币后量子交互图鉴</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <meta name="description" content="关于比特币与量子计算，你听到的说法是真的吗？包含 20 条长期维护的常青问题库（含 P2SH、Taproot、助记词、多签、PQSB 等）与近期热点事件的一手核查。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="04 问题与核查 — 比特币后量子常青问题库与事件核查" />
+  <meta property="og:description" content="支持关键词搜索与单项分享链接的 20 条常青问题 + 双向联动的事件核查记录。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
@@ -16,18 +20,19 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./index.html" class="brand" aria-label="BTC × PQ Home">
+      <a href="./index.html" class="brand" aria-label="BTC × PQ 首页">
         <img src="./assets/logo.svg" alt="" class="brand-logo" aria-hidden="true" />
         <span class="brand-name mono">BTC × PQ</span>
         <span class="brand-divider" aria-hidden="true">/</span>
         <span class="brand-tagline" data-i18n="brandTagline">比特币后量子图鉴</span>
       </a>
 
-      <nav class="main-nav" aria-label="Primary Navigation">
+      <nav class="main-nav" aria-label="主导航">
         <a href="./index.html" data-nav="home"><span>00</span> <em class="nav-txt" data-i18n="navHome">总览</em></a>
-        <a href="./labs.html" data-nav="labs"><span>01</span> <em class="nav-txt" data-i18n="navLabs">原理实验</em></a>
-        <a href="./matrix.html" data-nav="matrix"><span>02</span> <em class="nav-txt" data-i18n="navMatrix">方案进展</em></a>
-        <a href="./pulse.html" data-nav="pulse"><span>03</span> <em class="nav-txt" data-i18n="navPulse">热点与自查</em></a>
+        <a href="./check.html" data-nav="check"><span>01</span> <em class="nav-txt" data-i18n="navCheck">与我有关吗</em></a>
+        <a href="./labs.html" data-nav="labs"><span>02</span> <em class="nav-txt" data-i18n="navLabs">原理实验</em></a>
+        <a href="./matrix.html" data-nav="matrix"><span>03</span> <em class="nav-txt" data-i18n="navMatrix">升级进展</em></a>
+        <a href="./pulse.html" data-nav="pulse"><span>04</span> <em class="nav-txt" data-i18n="navPulse">热点与问题</em></a>
       </nav>
 
       <div class="header-actions">
@@ -37,59 +42,96 @@
   </header>
 
   <main class="subpage-main">
-    <!-- SIGNAL VS NOISE -->
     <section class="editorial-section subpage-hero">
       <div class="container">
         <div class="sec-meta mono">
-          <span class="sec-num">03</span>
-          <span data-i18n="pulseMeta">SIGNAL VS. NOISE · 热点降噪</span>
+          <span class="sec-num">04</span>
+          <span data-i18n="pulseMeta">HOT FACT-CHECKS &amp; EVERGREEN Q&amp;A · 热点降噪与常青问题</span>
         </div>
-        <h1 class="subpage-title" data-i18n="pulseTitle">拆解刷屏说法：哪部分成立，哪部分被放大</h1>
+        <h1 class="subpage-title" data-i18n-html="pulseTitle">正在刷屏的说法是真的吗？<br />先看热点降噪，再查常青问题</h1>
         <p class="sec-lead" data-i18n="pulseLead">
-          当科技高管预警、前沿论文或“抗量子概念热潮”在社交媒体刷屏时，这里帮你把情绪剥开，直接对照一手出处看清边界。尚未补齐具体原文链接的事件会明确标为「部分核查」。
+          上方第一时间拆解 X 与媒体正在刷屏的恐慌/炒作说法，下方沉淀 20 条不过时的常青问题；两者双向关联，所有判断均附一手出处。
         </p>
 
-        <div class="pulse-editorial-list" id="pulse-list" style="margin-top:36px;"></div>
+        <!-- View Switcher + Search (Default: Hybrid 'all' showing Hot Rumors FIRST, followed by Evergreen Q&A) -->
+        <div class="qa-toolbar">
+          <div class="tab-rail" role="tablist" aria-label="切换视图" style="margin-bottom:0;border-bottom:none;">
+            <button type="button" class="tab-rail-btn active" data-view="all" role="tab" aria-selected="true">
+              <span class="mono">ALL · 默认推荐</span>
+              <strong>热点 + 常青问题</strong>
+            </button>
+            <button type="button" class="tab-rail-btn" data-view="events" role="tab" aria-selected="false">
+              <span class="mono">SIGNAL VS. NOISE · 4 条</span>
+              <strong>只看热点降噪</strong>
+            </button>
+            <button type="button" class="tab-rail-btn" data-view="questions" role="tab" aria-selected="false">
+              <span class="mono">EVERGREEN Q&amp;A · 20 问</span>
+              <strong>只看常青问题</strong>
+            </button>
+          </div>
+
+          <div class="qa-search-wrap">
+            <input type="search" id="qa-search" class="qa-search-input" placeholder="同时搜索热点与 20 条问题，如 P2SH、PQSB、助记词..." aria-label="搜索热点与问题" />
+          </div>
+        </div>
+
+        <!-- Block 1 (Top in default view): Hot Rumor Fact-Checks -->
+        <div id="view-events" class="qa-view active">
+          <div class="hybrid-subhead">
+            <div>
+              <span class="mono accent-btc" style="font-size:0.8rem;letter-spacing:0.06em;">PART 01 · 热点降噪</span>
+              <h2>近期刷屏说法与事件核查</h2>
+            </div>
+            <span class="mono" style="font-size:0.8rem;color:var(--text-muted);">每条均附原始链接并关联下方常青问题</span>
+          </div>
+          <div class="pulse-editorial-list" id="pulse-list"></div>
+        </div>
+
+        <!-- Block 2 (Below in default view): Evergreen Questions -->
+        <div id="view-questions" class="qa-view active">
+          <div class="hybrid-subhead hybrid-subhead-spaced">
+            <div>
+              <span class="mono accent-blue" style="font-size:0.8rem;letter-spacing:0.06em;">PART 02 · 常青问题库</span>
+              <h2>不会过时的 20 个比特币后量子核心问题</h2>
+            </div>
+            <span class="mono" style="font-size:0.8rem;color:var(--text-muted);">支持分类筛选与单问链接分享</span>
+          </div>
+          <div class="filter-rail" id="q-category-filters" role="tablist" aria-label="按问题分类筛选" style="margin-bottom:24px;"></div>
+          <div class="questions-list" id="questions-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- SELF-CHECK + SOURCES -->
+    <!-- COMPATIBLE #foundation ANCHOR: Redirect Bridge to check.html + Sources & Editorial Policy -->
     <section class="editorial-section section-last" id="foundation">
       <div class="container">
-        <header class="sec-head">
-          <div class="sec-meta mono">
-            <span class="sec-num">04</span>
-            <span data-i18n="selfCheckMeta">SELF-CHECK & SOURCES · 存币习惯自查与信源说明</span>
+        <div class="check-upgrade-banner">
+          <div>
+            <span class="mono accent-btc" style="font-size:0.8rem;letter-spacing:0.06em;">自查体验已升级 · 兼容原 #foundation 入口</span>
+            <h3>想对照自己的钱包与存币习惯？</h3>
+            <p>原来的 4 题习惯自查已升级为独立分支引导页「01 与我有关吗」，区分交易所、自托管、硬件钱包、多签与不确定路径，纯本地内存运行。</p>
           </div>
-          <h2 class="sec-title" data-i18n="selfCheckTitle">普通持币人现在该做什么，以及站内信息从哪来</h2>
-        </header>
+          <a href="./check.html" class="cta-primary">进入 01 与我有关吗 →</a>
+        </div>
 
-        <div class="foundation-split">
+        <div class="foundation-split" style="margin-top:52px;">
           <div class="foundation-col">
             <div class="col-kicker mono">
-              <span data-i18n="selfCheckKicker">存币习惯自查</span>
-              <span class="safe-text" data-i18n="selfCheckSafe">· 纯本地运行 · 不连钱包 · 不碰助记词</span>
+              <span>核查方法论</span>
+              <span>· 线索靠讨论 · 结论看原文</span>
             </div>
-            <h3 class="col-title" data-i18n="selfCheckColTitle">4 个问题对照你当前的存币习惯</h3>
-            <div class="quiz-stream" id="quiz-list"></div>
-            <div class="quiz-verdict" id="quiz-result" aria-live="polite"></div>
+            <h3 class="col-title">站内信息来源与核查原则</h3>
+            <div class="source-list" id="source-table"></div>
           </div>
 
           <div class="foundation-col col-right">
-            <div class="col-kicker mono">
-              <span data-i18n="sourcesKicker">核查原则</span>
-              <span data-i18n="sourcesSub">· 线索靠讨论 · 结论看原文</span>
-            </div>
-            <h3 class="col-title" data-i18n="sourcesColTitle">站内信息来源与核查方式</h3>
-            <div class="source-list" id="source-table"></div>
-
-            <div class="colophon">
-              <span class="mono colophon-label" data-i18n="aboutLabel">关于本站与作者</span>
+            <div class="colophon" style="margin-top:0;">
+              <span class="mono colophon-label" data-i18n="aboutLabel">关于本站与编辑原则</span>
               <p data-i18n-html="aboutP1">
-                本站由 <a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a> 独立整理维护，初衷是在恐慌与炒作交织的讨论中，留下一份中立、可读、能直接点回一手原文的参考指南。
+                本站由 <a class="inline-prose-link" href="https://camilla0619.github.io/" target="_blank" rel="noopener noreferrer">Camilla ↗</a> 独立整理维护，定位为一个持续更新的中文 Bitcoin 后量子公共知识项目。
               </p>
               <p data-i18n="aboutP2">
-                不预测末日，不推荐任何项目；尚未查证到原始链接的说法会明确标注「待核」。欢迎开发者、矿工和资深玩家随时指正补充。
+                不制造末日焦虑，不预测 Q-Day 日期，不推荐投机项目，也不提供未经验证的资产迁移建议。欢迎开发者、密码学研究者与资深用户指正补充。
               </p>
             </div>
           </div>
@@ -114,9 +156,10 @@
           </p>
           <div class="footer-nav-row mono">
             <a href="./index.html" data-i18n="navHome">总览</a>
+            <a href="./check.html" data-i18n="navCheck">与我有关吗</a>
             <a href="./labs.html" data-i18n="navLabs">原理实验</a>
-            <a href="./matrix.html" data-i18n="navMatrix">方案进展</a>
-            <a href="./pulse.html" data-i18n="navPulse">热点与自查</a>
+            <a href="./matrix.html" data-i18n="navMatrix">升级进展</a>
+            <a href="./pulse.html" data-i18n="navPulse">热点与问题</a>
             <button type="button" class="footer-link-btn mono" data-open-glossary="" data-i18n="glossaryBtn">术语词典</button>
           </div>
         </div>
@@ -135,7 +178,7 @@
       </div>
 
       <div class="footer-disclaimer" data-i18n-html="disclaimerHtml">
-        <strong>免责声明（Disclaimer）：</strong>本站内容仅供技术科普与公开一手资料整理，不构成任何投资、法律、财务或资产安全托管建议。站内提及的实验性工具（如 PQSB）及协议草案（如 BIP-360 / BIP-361）均存在技术与共识不确定性，切勿仅凭本站内容转移大额资产；做出任何操作前请务必自行核查原始文档并评估风险。
+        <strong>免责声明（Disclaimer）：</strong>本站内容仅供技术科普与公开一手资料整理，不构成任何投资、法律、财务或资产安全托管建议。站内提及的实验性工具（如 PQSB）及协议草案（如 BIP-360 / BIP-361）均存在技术与共识不确定性，切勿仅凭本站内容转移资产；做出任何操作前请务必自行核查原始文档并评估风险。
       </div>
     </div>
   </footer>

@@ -1,259 +1,371 @@
 import {
   getLang,
-  getCopy,
-  getStaticData,
-  dataPath,
+  getSourcesData,
   withLang,
+  escapeHtml,
   initActiveNav,
   initCitationPopover,
   initGlossaryDrawer,
   initCopyButtons,
+  copyTextWithFeedback,
   loadJson,
-  citeBadge,
 } from './common.js';
 
-const lang = getLang();
-const isEn = lang === 'en';
-const copy = getCopy();
-const { SELF_CHECK_QUESTIONS, SOURCE_PIPELINE } = getStaticData();
+async function initPulseAndQuestions() {
+  const lang = getLang();
+  const [questionsData, pulseData, sourcesData] = await Promise.all([
+    loadJson('./data/questions.json'),
+    loadJson('./data/pulse.json'),
+    getSourcesData(),
+  ]);
 
-async function initPulseList() {
-  const listEl = document.getElementById('pulse-list');
-  const data = await loadJson(dataPath('pulse.json'));
+  const questions = questionsData.items || [];
+  const events = pulseData.items || [];
+  const questionMap = Object.fromEntries(questions.map((q) => [q.id, q]));
+  const eventMap = Object.fromEntries(events.map((e) => [e.id, e]));
 
-  listEl.innerHTML = data.items.map((item) => {
-    const isPartial = item.verificationStatus === 'partial';
-    return `
-      <article class="pulse-entry ${isPartial ? 'is-partial' : ''}" id="${item.id}">
-        <div class="pulse-head-row">
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
-            <span class="verify-chip ${isPartial ? 'chip-partial' : 'chip-verified'} mono">
-              ${isPartial ? '◐ ' : '● '}${item.verificationLabel}
-            </span>
-            <span class="pulse-tag">${item.noiseTag}</span>
+  const params = new URLSearchParams(window.location.search);
+  const hashId = window.location.hash.replace('#', '');
+  const paramQ = params.get('q');
+  const paramView = params.get('view');
+
+  // Default to hybrid 'all' (Hot Rumors on top, Evergreen Q&A below); honor ?view=events / ?view=questions / ?q=id
+  let activeView =
+    paramView === 'events' || paramView === 'questions' || paramView === 'all'
+      ? paramView
+      : paramQ && questionMap[paramQ]
+        ? 'questions'
+        : 'all';
+  let activeCat = 'all';
+  let searchQuery = '';
+  // Keep cards scannable & airy by default; only auto-expand a targeted URL ?q= or #eventId!
+  const expandedQ = new Set(paramQ && questionMap[paramQ] ? [paramQ] : []);
+  const expandedEvents = new Set(hashId && eventMap[hashId] ? [hashId] : []);
+
+  const catFiltersEl = document.getElementById('q-category-filters');
+  const qListEl = document.getElementById('questions-list');
+  const eListEl = document.getElementById('pulse-list');
+  const searchEl = document.getElementById('qa-search');
+  const sourceEl = document.getElementById('source-table');
+
+  function setView(viewName) {
+    activeView = viewName;
+    document.querySelectorAll('.qa-toolbar .tab-rail-btn').forEach((btn) => {
+      const active = btn.dataset.view === viewName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.getElementById('view-events').classList.toggle('active', viewName === 'all' || viewName === 'events');
+    document.getElementById('view-questions').classList.toggle('active', viewName === 'all' || viewName === 'questions');
+  }
+
+  function renderQuestions() {
+    catFiltersEl.innerHTML = (questionsData.categories || []).map((c) => {
+      const count = c.id === 'all' ? questions.length : questions.filter((q) => q.category === c.id).length;
+      return `<button type="button" class="filter-link ${c.id === activeCat ? 'active' : ''}" data-qcat="${escapeHtml(c.id)}">${escapeHtml(c.label)} (${count})</button>`;
+    }).join('');
+
+    const qStr = searchQuery.trim().toLowerCase();
+    const visible = questions.filter((item) => {
+      const matchCat = activeCat === 'all' || item.category === activeCat;
+      if (!matchCat) return false;
+      if (!qStr) return true;
+      const blob = `${item.id} ${item.title} ${item.shortAnswer} ${item.explanation} ${item.misconceptions} ${item.categoryLabel}`.toLowerCase();
+      return blob.includes(qStr);
+    });
+
+    if (!visible.length) {
+      qListEl.innerHTML = `<p class="empty-note">未找到包含“${escapeHtml(searchQuery)}”的常青问题。可尝试切换至「近期事件核查」或打开右上角「术语词典」。</p>`;
+      return;
+    }
+
+    qListEl.innerHTML = visible.map((item) => {
+      const isOpen = expandedQ.has(item.id);
+      const shareUrl = `${window.location.origin}${window.location.pathname}?q=${item.id}`;
+      const linkedEvents = (item.relatedEventIds || []).map((id) => eventMap[id]).filter(Boolean);
+
+      return `
+        <article class="qa-card ${isOpen ? 'is-open' : ''}" id="q-${escapeHtml(item.id)}">
+          <div class="qa-card-head">
+            <div class="qa-meta-row mono">
+              <span class="qa-num">Q${String(item.num).padStart(2, '0')}</span>
+              <span>·</span>
+              <span>${escapeHtml(item.categoryLabel)}</span>
+              <span>·</span>
+              <span>核查 ${escapeHtml(item.verifiedAt)}</span>
+            </div>
+            <div class="qa-head-btns">
+              <button type="button" class="copy-share-btn mono" data-share-q="${escapeHtml(shareUrl)}">复制问题链接</button>
+              <button type="button" class="ledger-toggle mono" data-toggle-q="${escapeHtml(item.id)}" aria-expanded="${isOpen}">
+                ${isOpen ? '收起解析 ▲' : '展开依据与出处 ▼'}
+              </button>
+            </div>
           </div>
-          <div class="mono" style="display:flex;gap:10px;font-size:0.72rem;color:var(--text-muted);">
-            <span>${item.layerTag}</span>
-            <span>·</span>
-            <span>${copy.headerCheckPrefix} ${item.date}</span>
-          </div>
-        </div>
 
-        <h2 class="pulse-claim">${item.quote}</h2>
-        <p class="pulse-bg">${item.context}</p>
+          <h2 class="qa-title">${escapeHtml(item.title)}</h2>
+          <p class="qa-short-answer">${escapeHtml(item.shortAnswer)}</p>
 
-        <div class="pulse-columns">
-          <div class="pulse-col ${isPartial ? 'partial-col' : 'valid'}">
-            <h4>${item.validHeading || (isEn ? '✓ Supported by Primary Sources' : '✓ 成立的部分')}</h4>
-            <p>${item.validPart}</p>
-          </div>
-          <div class="pulse-col over">
-            <h4>${item.overHeading || (isEn ? '× Overstated / Misread' : '× 被放大 / 容易误读的部分')}</h4>
-            <p>${item.overstatedPart}</p>
-          </div>
-        </div>
+          <div class="qa-expand ${isOpen ? 'open' : ''}">
+            <div class="qa-detail-grid">
+              <div>
+                <strong>进一步解释</strong>
+                <p>${escapeHtml(item.explanation)}</p>
+              </div>
+              <div>
+                <strong>常见误区</strong>
+                <p>${escapeHtml(item.misconceptions)}</p>
+              </div>
+              <div>
+                <strong>适用条件与边界</strong>
+                <p>${escapeHtml(item.conditions)}</p>
+              </div>
+              <div>
+                <strong>对普通人的意义</strong>
+                <p>${escapeHtml(item.takeaway)}</p>
+              </div>
+            </div>
 
-        ${item.pendingChecks?.length ? `
-          <div class="pending-box">
-            <strong>${isEn
-              ? '? Pending Primary Documents (Card stays "Partially Verified" until resolved)'
-              : '? 待补原始公告 / 论文出处（补齐前本卡维持「部分核查」状态）'}</strong>
-            <ul>${item.pendingChecks.map((c) => `<li>${c}</li>`).join('')}</ul>
-          </div>
-        ` : ''}
+            <div class="qa-cross-links">
+              ${item.relatedLabUrl ? `<a class="jump-link-btn" href="${withLang(item.relatedLabUrl, lang)}">${escapeHtml(item.relatedLabLabel || '进入对应实验')} →</a>` : ''}
+              ${(item.relatedProposalIds || []).map((pid) => `<a class="roadmap-chip mono" href="${withLang(`./matrix.html#${pid}`, lang)}">方案：${escapeHtml(pid.toUpperCase())} →</a>`).join('')}
+              ${linkedEvents.map((ev) => `<button type="button" class="roadmap-chip mono" data-jump-event="${escapeHtml(ev.id)}">关联事件：${escapeHtml(ev.eventAt)} →</button>`).join('')}
+            </div>
 
-        <div class="pulse-foot">
-          <div>
-            <strong>${isEn ? 'Takeaway for Everyday Holders: ' : '对普通持有者的含义：'}</strong>${item.takeaway}
-            <div class="link-strip" style="margin-top:10px;">
-              ${item.sources.map((s) => `
-                <a class="inline-source-link ${s.verified === false ? 'unverified' : ''}" href="${s.url}" target="_blank" rel="noopener noreferrer">
-                  ${s.verified === false ? '? ' : ''}${s.label} ↗
+            <div class="link-strip" style="margin-top:14px;">
+              ${(item.sources || []).map((s) => `<a class="inline-source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`).join('')}
+            </div>
+
+            ${item.revisionHistory?.length ? `
+              <div class="revision-note mono">修订记录：${escapeHtml(item.revisionHistory.join(' ｜ '))}</div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderEvents() {
+    const qStr = searchQuery.trim().toLowerCase();
+    const visible = events.filter((item) => {
+      if (!qStr) return true;
+      const blob = `${item.xTopic || ''} ${item.xClaim || ''} ${item.oneLineVerdict || ''} ${item.title || ''} ${item.quote} ${item.noiseTag} ${item.validPart} ${item.overstatedPart}`.toLowerCase();
+      return blob.includes(qStr);
+    });
+
+    if (!visible.length) {
+      eListEl.innerHTML = `<p class="empty-note">未找到匹配的事件核查记录。</p>`;
+      return;
+    }
+
+    eListEl.innerHTML = visible.map((item) => {
+      const isOpen = expandedEvents.has(item.id);
+      const isPartial = item.verificationStatus === 'partial' || item.verificationStatus === 'pending';
+      const isRevised = item.verificationStatus === 'revised';
+      const chipCls = isPartial ? 'chip-partial' : isRevised ? 'chip-revised' : 'chip-verified';
+      const shortChip = (item.verificationLabel || '').split('·')[0].trim();
+      const shareUrl = `${window.location.origin}${window.location.pathname}?view=events#${item.id}`;
+      const linkedQs = (item.relatedQuestionIds || []).map((id) => questionMap[id]).filter(Boolean);
+
+      return `
+        <article class="pulse-entry pulse-scannable ${isPartial ? 'is-partial' : ''} ${isOpen ? 'is-open' : ''}" id="${escapeHtml(item.id)}">
+          <!-- Clean Top Bar -->
+          <div class="pulse-head-row">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+              <span class="x-debate-badge mono">X 热议 · ${escapeHtml(item.eventAt || item.date)}</span>
+              <span class="verify-chip ${chipCls} mono">
+                ${isPartial ? '◐ ' : isRevised ? 'Δ ' : '● '}${escapeHtml(shortChip)}
+              </span>
+              <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(item.layerTag || '')}</span>
+            </div>
+            <div class="qa-head-btns">
+              <button type="button" class="copy-share-btn mono" data-share-q="${escapeHtml(shareUrl)}">复制链接</button>
+              <button type="button" class="ledger-toggle mono" data-toggle-event="${escapeHtml(item.id)}" aria-expanded="${isOpen}">
+                ${isOpen ? '收起完整核查 ▲' : '展开证据与原文 ▼'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Scannable Big Topic Headline -->
+          <h3 class="pulse-x-topic">${escapeHtml(item.xTopic || item.title)}</h3>
+
+          <!-- Two-Column Visual Contrast: X Claim vs 1-Line Calibration -->
+          <div class="x-contrast-bar">
+            <div class="x-contrast-left">
+              <span class="mono x-contrast-label">X 上在传</span>
+              <p>${escapeHtml(item.xClaim || item.noiseTag)}</p>
+            </div>
+            <div class="x-contrast-right">
+              <span class="mono x-contrast-label accent-btc">一句话降噪</span>
+              <p>${escapeHtml(item.oneLineVerdict || item.takeaway)}</p>
+            </div>
+          </div>
+
+          <!-- Compact Quick-Action Footer -->
+          <div class="pulse-quick-foot">
+            <div class="pulse-quick-links">
+              ${linkedQs.slice(0, 2).map((q) => `<button type="button" class="roadmap-chip mono" data-jump-q="${escapeHtml(q.id)}">关联问题：${escapeHtml(q.title)} →</button>`).join('')}
+            </div>
+            <a class="jump-link-btn" href="${withLang(item.jumpUrl, lang)}">${escapeHtml(item.jumpLabel)}</a>
+          </div>
+
+          <!-- Expandable Deep Dive (Full Primary-Source Fact-Check) -->
+          <div class="pulse-deep-expand ${isOpen ? 'open' : ''}">
+            <div class="event-dates-strip mono">
+              <span>核查状态：${escapeHtml(item.verificationLabel)}</span>
+              <span>·</span>
+              <span>原文发布：${escapeHtml(item.publishedAt || item.date)}</span>
+              <span>·</span>
+              <span>最后核查：${escapeHtml(item.verifiedAt || item.date)}</span>
+            </div>
+
+            <blockquote class="pulse-quote-sub">${escapeHtml(item.quote)}</blockquote>
+            <p class="pulse-bg">${item.context}</p>
+
+            <div class="pulse-columns">
+              <div class="pulse-col ${isPartial ? 'partial-col' : 'valid'}">
+                <h4>${escapeHtml(item.validHeading || '✓ 已核实的事实')}</h4>
+                <p>${item.validPart}</p>
+              </div>
+              <div class="pulse-col over">
+                <h4>${escapeHtml(item.overHeading || '× 尚未证实或被放大的部分')}</h4>
+                <p>${item.overstatedPart}</p>
+              </div>
+            </div>
+
+            ${item.changedJudgment ? `
+              <div class="judgment-change-box">
+                <strong>事件是否改变既有判断：</strong>${escapeHtml(item.changedJudgment)}
+              </div>
+            ` : ''}
+
+            ${item.pendingChecks?.length ? `
+              <div class="pending-box">
+                <strong>? 仍待补充或核实的一手材料</strong>
+                <ul>${item.pendingChecks.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+              </div>
+            ` : ''}
+
+            <div class="link-strip" style="margin-top:16px;">
+              ${(item.sources || []).map((s) => `
+                <a class="inline-source-link ${s.verified === false ? 'unverified' : ''}" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">
+                  ${s.verified === false ? '? ' : ''}${escapeHtml(s.label)} ↗
                 </a>
               `).join('')}
             </div>
           </div>
-          <a class="jump-link-btn" href="${withLang(item.jumpUrl, lang)}">${item.jumpLabel}</a>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // Render Source Methodology table
+  if (sourceEl && sourcesData.pipeline?.length) {
+    sourceEl.innerHTML = sourcesData.pipeline.map((row) => `
+      <div class="source-entry">
+        <div class="source-title">
+          ${row.url
+            ? `<a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.source)} ↗</a>`
+            : escapeHtml(row.source)}
         </div>
-      </article>
-    `;
-  }).join('');
-}
-
-function initFoundation() {
-  const quizEl = document.getElementById('quiz-list');
-  const resultEl = document.getElementById('quiz-result');
-  const sourceEl = document.getElementById('source-table');
-
-  // Start EMPTY so unanswered visitors never see a false "safe" verdict
-  const answers = {};
-  const totalQ = SELF_CHECK_QUESTIONS.length;
-
-  function renderQuiz() {
-    quizEl.innerHTML = SELF_CHECK_QUESTIONS.map((q) => `
-      <div class="quiz-row">
-        <p class="quiz-q">${q.question}</p>
-        <div class="quiz-opts">
-          ${q.options.map((o) => `
-            <button
-              type="button"
-              class="seg-btn ${answers[q.id] === o.value ? 'active' : ''}"
-              data-qid="${q.id}"
-              data-val="${o.value}"
-            >${o.label}</button>
-          `).join('')}
-        </div>
+        <div class="source-desc">${escapeHtml(row.role)}</div>
       </div>
     `).join('');
+  }
 
-    const answeredCount = Object.keys(answers).length;
+  // Interactions
+  document.querySelector('.qa-toolbar .tab-rail').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-rail-btn');
+    if (!btn) return;
+    setView(btn.dataset.view);
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', btn.dataset.view);
+    if (btn.dataset.view === 'events') url.searchParams.delete('q');
+    window.history.replaceState({}, '', url);
+  });
 
-    if (answeredCount < totalQ) {
-      resultEl.className = 'quiz-verdict neutral';
-      resultEl.innerHTML = isEn
-        ? `
-          <h4 class="mono" style="color:var(--text-secondary);">Answer all 4 questions to view your summary (${answeredCount} / ${totalQ} answered)</h4>
-          <p style="margin:0;color:var(--text-muted);font-size:0.84rem;">
-            No verdict is displayed before completion. Everything runs strictly in browser memory—zero data is ever uploaded.
-          </p>
-        `
-        : `
-          <h4 class="mono" style="color:var(--text-secondary);">选择以上 4 项答案后查看对照（已作答 ${answeredCount} / ${totalQ}）</h4>
-          <p style="margin:0;color:var(--text-muted);font-size:0.84rem;">
-            未作答前不会给出“稳妥”或“高风险”结论；所有选择仅在当前浏览器内存中计算，不会上传任何数据。
-          </p>
-        `;
+  catFiltersEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-qcat]');
+    if (!btn) return;
+    activeCat = btn.dataset.qcat;
+    renderQuestions();
+  });
+
+  searchEl.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderQuestions();
+    renderEvents();
+  });
+
+  document.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('[data-share-q]');
+    if (copyBtn) {
+      copyTextWithFeedback(copyBtn, copyBtn.dataset.shareQ, '✓ 已复制链接');
       return;
     }
 
-    const tips = [];
-    let hasHighRisk = false;
-    let hasUncertainOrImprovable = false;
-
-    if (isEn) {
-      if (answers.reuse === 'often') {
-        hasHighRisk = true;
-        tips.push('<strong class="accent-coral">Stop reusing spent addresses first:</strong> Once an address spends, its public key stays on-chain permanently. Use a fresh receiving address every time and ensure your wallet generates new change addresses.');
-      } else if (answers.reuse === 'sometimes') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>Audit past address reuse:</strong> If you are unsure whether past addresses were reused, switching strictly to a fresh address per receive prevents any new static exposure.');
-      } else {
-        tips.push('<strong>Strong address hygiene:</strong> Using a fresh address per transaction leverages Bitcoin\'s hash shielding for free under today\'s rules.');
-      }
-
-      if (answers.addrType === 'bc1p') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>Note Taproot (bc1p) cold-storage nuance:</strong> P2TR embeds a tweaked public key directly on-chain. For ultra-long-term cold storage before official PQ outputs activate, unspent P2WPKH (42-char bc1q) avoids static exposure.');
-      } else if (answers.addrType === 'exchange') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>Clarify custody & address type (Unverified):</strong> Exchange balances depend on the custodian\'s address management. If self-custodying, check whether your receive address starts with bc1q.');
-      } else {
-        tips.push('<strong>Sound output format today:</strong> Unspent native SegWit v0 (P2WPKH bc1q) hides your public key behind a 20-byte hash—no drastic action needed.');
-      }
-
-      if (answers.xpub === 'yes') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>Watch out for xpub leakage:</strong> Extended public keys derive all child public keys in a wallet. If unsure whether you shared one, avoid exposing xpubs on future cold wallets.');
-      }
-
-      if (answers.scam === 'curious') {
-        hasHighRisk = true;
-        tips.push(`<strong class="accent-coral">High phishing risk:</strong> There is <strong>no official "urgent quantum migration tool"</strong> on Bitcoin mainnet. Any link asking for seed phrases or coin transfers is almost certainly a scam. ${citeBadge('scams')}`);
-      } else {
-        tips.push(`<strong>Solid anti-phishing boundary:</strong> Panic cycles attract fake "quantum upgrade" phishing sites—staying skeptical protects you from the #1 immediate threat. ${citeBadge('scams')}`);
-      }
-    } else {
-      if (answers.reuse === 'often') {
-        hasHighRisk = true;
-        tips.push('<strong class="accent-coral">优先改掉地址重用习惯：</strong>已花过币的老地址公钥已经永久上链，建议后续每次收款都由钱包生成全新未用地址，并检查找零地址是否自动换新。');
-      } else if (answers.reuse === 'sometimes') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>建议核查历史地址是否复用：</strong>如果不确定是否曾复用过收款地址，今后养成“一笔一址”习惯即可阻断新的静态公钥暴露。');
-      } else {
-        tips.push('<strong>地址卫生良好：</strong>保持“一笔一址”即可在现有规则下免费利用哈希遮蔽层，阻断静态公钥暴露。');
-      }
-
-      if (answers.addrType === 'bc1p') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>留意 Taproot（bc1p）冷存特征：</strong>P2TR 输出本身直接包含微调公钥，超长期大额冷存储在官方后量子输出激活前，可优先考虑未花过的 P2WPKH（bc1q）。');
-      } else if (answers.addrType === 'exchange') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>明确托管边界（待自查）：</strong>资产在交易所时底层地址由平台管理；如果你不确定冷钱包地址开头，可在收款页查看是否以 bc1q 开头。');
-      } else {
-        tips.push('<strong>当前输出类型稳妥：</strong>未曾花费的原生隔离见证地址（bc1q）将公钥隐藏在 20 字节哈希后，目前无需激进操作。');
-      }
-
-      if (answers.xpub === 'yes') {
-        hasUncertainOrImprovable = true;
-        tips.push('<strong>留意 xpub 暴露风险：</strong>扩展公钥可用于批量推导出钱包下的全部衍生公钥；若不确定是否曾分享，后续新建冷钱包时切勿向第三方泄露。');
-      }
-
-      if (answers.scam === 'curious') {
-        hasHighRisk = true;
-        tips.push(`<strong class="accent-coral">高危防骗提醒：</strong>当前比特币主网<strong>不存在</strong>任何官方“抗量子紧急迁移工具”，任何索取助记词或引导转币的链接几乎必然是诈骗。${citeBadge('scams')}`);
-      } else {
-        tips.push(`<strong>防骗底线清晰：</strong>恐慌期往往是钓鱼骗局高发期，记住目前没有任何官方抗量子迁移通道。${citeBadge('scams')}`);
-      }
+    const toggleEvent = e.target.closest('[data-toggle-event]');
+    if (toggleEvent) {
+      const id = toggleEvent.dataset.toggleEvent;
+      if (expandedEvents.has(id)) expandedEvents.delete(id);
+      else expandedEvents.add(id);
+      renderEvents();
+      return;
     }
 
-    const resetLabel = isEn ? 'Reset Check' : '重置自查';
-
-    if (hasHighRisk) {
-      resultEl.className = 'quiz-verdict danger';
-      resultEl.innerHTML = `
-        <h4 class="accent-coral">${isEn ? '▲ High-Priority Risk or Habit to Fix' : '▲ 发现高危风险或需优先改善的习惯'}</h4>
-        <ul>${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
-        <button type="button" class="reset-quiz-btn mono" id="reset-quiz-btn">${resetLabel}</button>
-      `;
-    } else if (hasUncertainOrImprovable) {
-      resultEl.className = 'quiz-verdict warn';
-      resultEl.innerHTML = `
-        <h4 class="accent-btc">${isEn ? '● Items to Verify or Tighten (Not Yet Marked "Fully Sound")' : '● 存在待确认项或可进一步收紧的习惯（暂不归为“完全稳妥”）'}</h4>
-        <ul>${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
-        <button type="button" class="reset-quiz-btn mono" id="reset-quiz-btn">${resetLabel}</button>
-      `;
-    } else {
-      resultEl.className = 'quiz-verdict';
-      resultEl.innerHTML = `
-        <h4 class="accent-mint">${isEn ? '✓ All 4 Core Habits Look Sound · Stay Calm & Watch Primary Sources' : '✓ 4 项基础习惯均较稳妥 · 保持冷静观察即可'}</h4>
-        <ul>${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
-        <button type="button" class="reset-quiz-btn mono" id="reset-quiz-btn">${resetLabel}</button>
-      `;
+    const toggleBtn = e.target.closest('[data-toggle-q]');
+    if (toggleBtn) {
+      const id = toggleBtn.dataset.toggleQ;
+      if (expandedQ.has(id)) expandedQ.delete(id);
+      else {
+        expandedQ.add(id);
+        const url = new URL(window.location.href);
+        url.searchParams.set('q', id);
+        window.history.replaceState({}, '', url);
+      }
+      renderQuestions();
+      return;
     }
+
+    const jumpEvent = e.target.closest('[data-jump-event]');
+    if (jumpEvent) {
+      const eid = jumpEvent.dataset.jumpEvent;
+      expandedEvents.add(eid);
+      if (activeView === 'questions') setView('all');
+      renderEvents();
+      const target = document.getElementById(eid);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    const jumpQ = e.target.closest('[data-jump-q]');
+    if (jumpQ) {
+      const qid = jumpQ.dataset.jumpQ;
+      activeCat = 'all';
+      expandedQ.add(qid);
+      if (activeView === 'events') setView('all');
+      renderQuestions();
+      const target = document.getElementById(`q-${qid}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  setView(activeView);
+  renderQuestions();
+  renderEvents();
+
+  if (paramQ && questionMap[paramQ]) {
+    setTimeout(() => {
+      document.getElementById(`q-${paramQ}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  } else if (hashId) {
+    setTimeout(() => {
+      document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
   }
-
-  quizEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (btn) {
-      answers[btn.dataset.qid] = btn.dataset.val;
-      renderQuiz();
-    }
-  });
-
-  resultEl.addEventListener('click', (e) => {
-    if (e.target.id === 'reset-quiz-btn') {
-      Object.keys(answers).forEach((k) => delete answers[k]);
-      renderQuiz();
-    }
-  });
-
-  sourceEl.innerHTML = SOURCE_PIPELINE.map((row) => `
-    <div class="source-entry">
-      <div class="source-title">
-        ${row.url
-          ? `<a href="${row.url}" target="_blank" rel="noopener noreferrer">${row.source} ↗</a>`
-          : row.source}
-      </div>
-      <div class="source-desc">${row.role}</div>
-    </div>
-  `).join('');
-
-  renderQuiz();
 }
 
 initActiveNav();
-initPulseList();
-initFoundation();
+initPulseAndQuestions();
 initCitationPopover();
 initGlossaryDrawer();
 initCopyButtons();

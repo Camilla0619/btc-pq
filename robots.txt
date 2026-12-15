@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 确定正式部署域名后，可在此取消注释并补充 sitemap.xml 地址：
+# Sitemap: https://<your-domain>/sitemap.xml

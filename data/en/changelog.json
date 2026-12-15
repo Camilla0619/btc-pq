@@ -1,47 +1,49 @@
 {
-  "checkedDate": "2026-12-09",
-  "edition": "Issue #2 · Weekly Verification (Dec 2–9, 2026)",
-  "summary": "Primary-source developments across all three defense layers this week: U.S. agencies & AI labs issued classical cryptography statements, Bitcoin developers published a joint priority statement and a P2MR+SHRINCS high-level design, BIP-360 merged test vectors, and Espresso published PQSB mainnet experiments.",
+  "checkedDate": "2026-12-15",
+  "verifiedAt": "2026-12-15",
+  "updatedAt": "2026-12-15",
+  "edition": "Issue #3 · Weekly Verification (Dec 9–15, 2026)",
+  "summary": "Three major updates this cycle: SHRINCS was formally submitted to bitcoin/bips (PR #2407); BIP-360 merged PR #2388 to restore depth-0 script execution (v0.13.0, Draft); and debate shifted to Tripwire with competing proposals including Hashcover and Golditree. NIST's promised accelerated deprecation schedule has not yet been published.",
   "columns": [
     {
       "kind": "added",
       "kicker": "+ NEW PRIMARY EVIDENCE",
-      "title": "High-level upgrade design, test vectors & mainnet trials",
+      "title": "SHRINCS PR #2407, BIP-360 v0.13.0 & Tripwire debate",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-03 UTC · Verified 2026-12-09</span>Nine Bitcoin developers published a personal joint statement on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3166</a> (covered in <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/04/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #434</a>), prioritizing post-quantum signatures with draft proposals targeted by end of Jan 2027, while stating they are aware of no specific attack."
+          "text": "<span class=\"mono item-date-tag\">2026-12-10 UTC · Verified 2026-12-15</span>conduition formally submitted the SHRINCS specification and reference code to bitcoin/bips (<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407</a>), under review by Jonas Nick & Murch (no BIP number yet); on Dec 14 Sjors posted a seed-restore subaccounts draft (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-subaccounts-for-stateful-signatures-after-a-seed-restore/3666\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3666</a>)."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-07 UTC (rev. 12-08) · Verified 2026-12-09</span>Ten developers posted a high-level upgrade design on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3338</a>: a P2MR-like output with SHRINCS PQC leaves and P-521 options (revised Dec 8 to allow secp256k1 hybrids), explicitly taking no stance on freezing legacy coins."
+          "text": "<span class=\"mono item-date-tag\">2026-12-09 UTC · Verified 2026-12-15</span>BIP-360 merged <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2388\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2388</a> (Jeremy Rubin), restoring execution of depth-0 leaf scripts and bumping the draft to <strong>v0.13.0</strong> (covered in <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/11/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #435</a>)."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-03 to 12-07 UTC · Verified 2026-12-09</span><a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2232\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-360 PR #2232</a> merged spend-path test vectors; <a class=\"inline-prose-link\" href=\"https://github.com/SHRINCS/shrincs-bip/pull/101\" target=\"_blank\" rel=\"noopener noreferrer\">SHRINCS PR #101</a> added BIP packaging scripts; Espresso posted PQSB mainnet spend trials on <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a>."
+          "text": "<span class=\"mono item-date-tag\">2026-12-10 to 12-14 · Verified 2026-12-15</span>Active debate over Tripwire (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485\" target=\"_blank\" rel=\"noopener noreferrer\">Wuille #3485</a>) spurred competing designs: <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashcover-safeguard-ecc-break-with-mimimal-change/3559\" target=\"_blank\" rel=\"noopener noreferrer\">Hashcover (#3559)</a>, <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashcover-and-beyond-a-three-tier-path-with-shrincs-bigger-curves-and-tripwires/3567\" target=\"_blank\" rel=\"noopener noreferrer\">reardencode (#3567)</a>, and <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/golditree-a-modular-non-coercive-soft-fork-proposal-for-hardening-bitcoin-cryptography-6-draft-bips-bip-54/3663\" target=\"_blank\" rel=\"noopener noreferrer\">Golditree (#3663)</a>; plus <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588\" target=\"_blank\" rel=\"noopener noreferrer\">Tim Ruffing's post (#3588)</a> and <a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.13694\" target=\"_blank\" rel=\"noopener noreferrer\">arXiv 2612.13694</a> / <a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.17500\" target=\"_blank\" rel=\"noopener noreferrer\">2612.17500</a>."
         }
       ]
     },
     {
       "kind": "changed",
       "kicker": "Δ JUDGMENT CALIBRATION",
-      "title": "Separating the classical weakness alert from lattice papers",
+      "title": "SHRINCS enters bitcoin/bips & prior pending links verified",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-05 Primary Check · Verified 2026-12-09</span><strong>Prior → Updated:</strong> Earlier summaries conflated AI cryptography news with lattice papers. Primary texts from the Dec 2 <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/\" target=\"_blank\" rel=\"noopener noreferrer\">NSA press release</a> and Dec 5 <a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-recent-advances-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">OpenAI × Anthropic joint statement</a> confirm the disclosed classical weakness is <strong>unrelated to Anthropic's Nov 30 lattice papers</strong>, and neither names secp256k1."
+          "text": "<span class=\"mono item-date-tag\">2026-12-10 Proposal Update · Verified 2026-12-15</span><strong>SHRINCS moved into formal BIP review:</strong> updated from external-repo prep to open <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407</a>, adopted as the PQC baseline across the main design, Hashcover, and reardencode proposals."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-07 Proposal Update · Verified 2026-12-09</span>SHRINCS moved from pending-repo status to verified public specification & security-analysis repos, and is now the baseline PQC leaf in the Dec 7 developer design."
+          "text": "<span class=\"mono item-date-tag\">2026-12-15 Follow-Up · Verified 2026-12-15</span>Verified primary URLs for the Dec 2 <a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/\" target=\"_blank\" rel=\"noopener noreferrer\">ONCD/NSA/CISA joint statement</a>, <a class=\"inline-prose-link\" href=\"https://words.filippo.io/nsa-advisory/\" target=\"_blank\" rel=\"noopener noreferrer\">Filippo Valsorda's advisory quote</a>, and confirmed the Dec 2 tech-company PQC statement has <strong>9 signatories</strong> (<a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-post-quantum-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">primary text</a>)."
         }
       ]
     },
     {
       "kind": "unchanged",
       "kicker": "— STILL UNRESOLVED",
-      "title": "Hard constraints & open consensus gaps",
+      "title": "Unpublished NIST timeline & ongoing consensus gaps",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">Mainnet Status · Verified 2026-12-09</span>No post-quantum output type or official migration tool is active on Bitcoin mainnet; OpenAI/Anthropic and the NSA have not disclosed affected algorithms, key lengths, or attack costs."
+          "text": "<span class=\"mono item-date-tag\">Standards & Gaps · Verified 2026-12-15</span>NIST's promised faster deprecation timeline remains unpublished (latest formal doc: Oct 27 <a class=\"inline-prose-link\" href=\"https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">NIST IR 8547</a> — deprecate post-2030, disallow post-2035); NSA PDF and NYT Dec 7/9 articles still return HTTP 403."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">Governance Split · Verified 2026-12-09</span>The Dec 7 developer group took no position on freezing/burning legacy coins, and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> remains Draft with no community consensus on dormant UTXOs."
+          "text": "<span class=\"mono item-date-tag\">Mainnet & Governance · Verified 2026-12-15</span>PQSB, QSB, and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> had no spec changes this week; no post-quantum output is active on mainnet, and Tripwire vs. legacy coin governance remain unsettled."
         }
       ]
     }

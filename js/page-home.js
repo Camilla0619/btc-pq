@@ -2,8 +2,10 @@ import {
   getLang,
   getCopy,
   getStaticData,
+  getSourcesData,
   dataPath,
   withLang,
+  escapeHtml,
   initActiveNav,
   initCitationPopover,
   initGlossaryDrawer,
@@ -42,11 +44,6 @@ function translateRadarSummary(summary, lang) {
   if (summary.includes('Delving Bitcoin 技术论坛')) {
     return 'Recent post-quantum technical discussion thread on Delving Bitcoin (auto-collected, unverified).';
   }
-  if (summary.includes('最新提交：')) {
-    return summary
-      .replace(/^最新提交：/, 'Latest commit: ')
-      .replace(/（[^）]*由 GitHub API 自动抓取）$/, ' (auto-fetched via GitHub API)');
-  }
   return summary;
 }
 
@@ -58,7 +55,7 @@ function initHeroAnatomy() {
   const svgEl = document.getElementById('anatomy-svg');
   const placardEl = document.getElementById('anatomy-placard');
   const indexBarEl = document.getElementById('anatomy-index-bar');
-  let activeId = 'shield'; // Start cleanly on 01
+  let activeId = 'shield';
 
   const labelFont = lang === 'en' ? 'Inter, sans-serif' : 'Noto Sans SC, sans-serif';
   const labelSize = lang === 'en' ? '18.5' : '21';
@@ -148,6 +145,7 @@ function initHeroAnatomy() {
     render();
   }
 
+  // Strictly user-driven selection (never interrupts reading with unsolicited auto-rotation)
   svgEl.addEventListener('click', (e) => {
     const g = e.target.closest('.callout-group');
     if (g) selectLayer(g.dataset.layer);
@@ -185,12 +183,11 @@ function initRealityTicker() {
   const chunk = TICKER_ITEMS.map((item) => `
     <a class="ticker-item" href="${withLang(item.url, lang)}">
       <span class="ticker-diamond" aria-hidden="true">◆</span>
-      <span class="ticker-tag mono">${item.tag}</span>
-      <span class="ticker-text">${item.text}</span>
+      <span class="ticker-tag mono">${escapeHtml(item.tag)}</span>
+      <span class="ticker-text">${escapeHtml(item.text)}</span>
     </a>
   `).join('');
 
-  // Duplicate twice for seamless infinite CSS scroll
   track.innerHTML = `<div class="ticker-group">${chunk}</div><div class="ticker-group" aria-hidden="true">${chunk}</div>`;
 }
 
@@ -199,141 +196,227 @@ async function initHomeData() {
   const copy = getCopy();
 
   try {
-    const [changelog, radar, proposalsData, pulseData] = await Promise.all([
+    const [changelog, zhChangelog, radar, questionsData, pulseData, sourcesData] = await Promise.all([
       loadJson(dataPath('changelog.json')),
+      loadJson('./data/changelog.json'),
       loadJson('./data/radar.json'),
-      loadJson(dataPath('proposals.json')),
-      loadJson(dataPath('pulse.json')),
+      loadJson('./data/questions.json'),
+      loadJson('./data/pulse.json'),
+      getSourcesData(),
     ]);
 
+    const checkedDate = changelog.checkedDate || zhChangelog.checkedDate;
     const headerStamp = document.querySelector('#header-checked-stamp span:last-child');
-    if (headerStamp) headerStamp.textContent = `${copy.headerCheckPrefix} ${changelog.checkedDate}`;
+    if (headerStamp) headerStamp.textContent = `${copy.headerCheckPrefix} ${checkedDate}`;
 
-    document.getElementById('delta-stamp').textContent = `${changelog.checkedDate} · ${changelog.edition}`;
+    // 2. Render "If You Only Want to Know Three Things" (THE ESSENTIALS)
+    const essentialsEl = document.getElementById('essentials-list');
+    const essentials = changelog.essentials || zhChangelog.essentials || [];
+    if (essentialsEl && essentials.length) {
+      essentialsEl.innerHTML = essentials.map((item) => `
+        <article class="essential-row tone-${escapeHtml(item.statusTone || 'btc')}">
+          <div class="essential-num mono">${escapeHtml(item.num)}</div>
+          <div class="essential-body">
+            <div class="essential-top">
+              <h3>${escapeHtml(item.question)}</h3>
+              <span class="essential-status mono tone-${escapeHtml(item.statusTone || 'btc')}">${escapeHtml(item.status)}</span>
+            </div>
+            <p class="essential-answer">${escapeHtml(item.shortAnswer)}</p>
+
+            <details class="essential-details">
+              <summary class="mono">为什么这么判断 · 展开理由与适用边界</summary>
+              <div class="essential-expand-body">
+                <p>${escapeHtml(item.why)}</p>
+                <p class="essential-cond">${escapeHtml(item.condition)}</p>
+              </div>
+            </details>
+
+            <div class="essential-foot">
+              <div class="essential-actions">
+                <a class="essential-primary-link" href="${withLang(item.primaryAction.url, lang)}">${escapeHtml(item.primaryAction.label)}</a>
+                ${item.secondaryAction ? `<a class="essential-sec-link" href="${withLang(item.secondaryAction.url, lang)}">${escapeHtml(item.secondaryAction.label)}</a>` : ''}
+              </div>
+              <div class="essential-meta mono">
+                <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceLabel)} ↗</a>
+                <span>·</span>
+                <span>核查 ${escapeHtml(item.verifiedAt)}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 2.5 Render "What Is X Arguing About Lately?" (Top 4 in 2x2 Scannable Board)
+    const xDebateEl = document.getElementById('x-debate-grid');
+    const allEvents = pulseData.items || [];
+    const xDebateAllBtn = document.querySelector('#x-debates .cta-ghost');
+    if (xDebateAllBtn && allEvents.length) {
+      xDebateAllBtn.textContent = lang === 'en'
+        ? `View all ${allEvents.length} X-debate checks →`
+        : `进入 04 热点与问题查看全部 ${allEvents.length} 条拆解 →`;
+    }
+    if (xDebateEl && allEvents.length) {
+      xDebateEl.innerHTML = allEvents.slice(0, 4).map((ev) => {
+        const isPartial = ev.verificationStatus === 'partial' || ev.verificationStatus === 'pending';
+        const isRevised = ev.verificationStatus === 'revised';
+        const chipCls = isPartial ? 'chip-partial' : isRevised ? 'chip-revised' : 'chip-verified';
+        const shortChip = (ev.verificationLabel || '').split('·')[0].trim();
+        return `
+          <a class="x-debate-card" href="${withLang(`./pulse.html#${ev.id}`, lang)}">
+            <div class="x-debate-top mono">
+              <span class="x-debate-badge">X 热议 · ${escapeHtml(ev.eventAt || ev.date)}</span>
+              <span class="verify-chip ${chipCls}">${isPartial ? '◐ ' : isRevised ? 'Δ ' : '● '}${escapeHtml(shortChip)}</span>
+            </div>
+            <h3 class="x-debate-topic">${escapeHtml(ev.xTopic || ev.title)}</h3>
+            <div class="x-debate-verdict">
+              <span class="mono x-verdict-label">一句话降噪</span>
+              <p>${escapeHtml(ev.oneLineVerdict || ev.takeaway)}</p>
+            </div>
+            <div class="x-debate-foot mono">
+              <span>${escapeHtml(ev.layerTag || '')}</span>
+              <span class="x-debate-cta">看完整拆解与原文 →</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    // 3. Render "What the Bitcoin Community Is Solving"
+    const commEl = document.getElementById('community-grid');
+    const highlights = changelog.communityHighlights || zhChangelog.communityHighlights || [];
+    if (commEl && highlights.length) {
+      commEl.innerHTML = highlights.map((h) => `
+        <article class="community-col">
+          <div class="community-top mono">
+            <span class="community-num">${escapeHtml(h.num)}</span>
+            <span class="community-status">${escapeHtml(h.status)}</span>
+          </div>
+          <h3>${escapeHtml(h.title)}</h3>
+          <p>${escapeHtml(h.desc)}</p>
+          <a class="room-enter" href="${withLang(h.url, lang)}">查看对应研究与证据 →</a>
+        </article>
+      `).join('');
+    }
+
+    // 4. Render Verification Summary (Clean & collapsible long notes so page breathes)
+    document.getElementById('delta-stamp').textContent = `${checkedDate} · ${changelog.edition}`;
     document.getElementById('delta-summary').textContent = changelog.summary;
     document.getElementById('delta-grid').innerHTML = changelog.columns.map((col) => `
-      <div class="delta-col kind-${col.kind}">
-        <span class="mono delta-kicker">${col.kicker}</span>
-        <h3>${col.title}</h3>
-        <ul>
+      <div class="delta-col kind-${escapeHtml(col.kind)}">
+        <span class="mono delta-kicker">${escapeHtml(col.kicker)}</span>
+        <h3>${escapeHtml(col.title)}</h3>
+        <ul class="delta-clean-list">
           ${col.items.map((it) => `<li>${it.text}</li>`).join('')}
         </ul>
       </div>
     `).join('');
 
+    // 5. Render Monitored Source Directories + Compact Automated Radar (Top 4 + expand toggle)
+    const dirStrip = document.getElementById('source-dir-strip');
+    if (dirStrip && sourcesData.directories?.length) {
+      dirStrip.innerHTML = sourcesData.directories.map((d) => `
+        <a class="source-dir-pill mono" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(d.role)}">
+          <span>${escapeHtml(d.name)}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      `).join('');
+    }
+
     document.getElementById('radar-updated').textContent = `${copy.radarSyncPrefix}${radar.fetchedAt}`;
     const radarModeText = lang === 'en'
-      ? `Automated daily GitHub Actions pull (${copy.radarModePrefix}${radar.sourcesMonitored.join(' / ')}). Raw engineering leads only—editorial verification lives in the summary above.`
-      : `${radar.mode}（${copy.radarModePrefix}${radar.sourcesMonitored.join(' / ')}）`;
+      ? `Automated pull (${copy.radarModePrefix}${(radar.sourcesMonitored || []).join(' / ')}). Raw engineering leads only—editorial conclusions live in the verified summary above.`
+      : `自动监测公开仓库与技术论坛（${copy.radarModePrefix}${(radar.sourcesMonitored || []).join(' / ')}），未经人工解读。`;
     document.getElementById('radar-mode').textContent = radarModeText;
 
-    document.getElementById('radar-list').innerHTML = radar.items.map((item) => `
-      <a class="radar-row" href="${item.url}" target="_blank" rel="noopener noreferrer">
-        <div class="radar-meta-col">
-          <span class="mono radar-src">${item.source}</span>
-          <span class="mono radar-raw-tag">${copy.radarRawTag}</span>
+    const radarItems = radar.items || [];
+    let radarExpanded = false;
+    const radarListEl = document.getElementById('radar-list');
+    const radarMoreWrap = document.getElementById('radar-more-wrap');
+
+    function renderRadarRows() {
+      const shown = radarExpanded ? radarItems : radarItems.slice(0, 4);
+      radarListEl.innerHTML = shown.map((item) => `
+        <a class="radar-row" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="radar-meta-col">
+            <span class="mono radar-src">${escapeHtml(item.source)}</span>
+            <span class="mono radar-raw-tag">${escapeHtml(copy.radarRawTag)}</span>
+          </div>
+          <span class="mono radar-layer">${escapeHtml(translateRadarLayer(item.layer || item.category || '', lang))}</span>
+          <div class="radar-body">
+            <strong>${escapeHtml(translateRadarTitle(item.title, lang))}</strong>
+          </div>
+          <div class="radar-dates mono">
+            <span>${escapeHtml(copy.radarPubPrefix)}${escapeHtml(item.publishedAt || '未知')}</span>
+          </div>
+        </a>
+      `).join('');
+
+      if (radarMoreWrap) {
+        if (radarItems.length > 4) {
+          radarMoreWrap.innerHTML = `<button type="button" class="wizard-btn-ghost mono" id="toggle-radar-more">${radarExpanded ? '收起多余条目 ▲' : `展开其余 ${radarItems.length - 4} 条自动线索 ▼`}</button>`;
+        } else {
+          radarMoreWrap.innerHTML = '';
+        }
+      }
+    }
+
+    renderRadarRows();
+    if (radarMoreWrap) {
+      radarMoreWrap.addEventListener('click', (e) => {
+        if (e.target.id === 'toggle-radar-more') {
+          radarExpanded = !radarExpanded;
+          renderRadarRows();
+        }
+      });
+    }
+
+    // 6. Featured Labs & Evergreen Questions (Clean 2-col spotlight; X Debates now live right near the top!)
+    const featuredEl = document.getElementById('featured-split');
+    const featuredQs = (questionsData.items || []).filter((q) =>
+      ['quantum-break-bitcoin', 'p2sh-quantum-risk', 'address-reuse-exposure', 'taproot-attention', 'pqsb-mainnet-ready'].includes(q.id)
+    );
+
+    if (featuredEl) {
+      featuredEl.innerHTML = `
+        <div class="featured-col">
+          <div class="col-kicker mono"><span>精选交互实验</span><span>· 亲手点一遍秒懂</span></div>
+          <div class="featured-lab-list">
+            <a class="featured-item" href="${withLang('./labs.html?lab=xray&type=p2sh&scenario=reuse', lang)}">
+              <span class="mono featured-tag accent-btc">LAB A · 旗舰实验</span>
+              <h3>为什么我只花了一笔，另一笔也受影响？</h3>
+              <p>用 3 开头 P2SH 多签双 UTXO 直观演示花掉第一笔后的公钥暴露。</p>
+            </a>
+            <a class="featured-item" href="${withLang('./labs.html?lab=threat', lang)}">
+              <span class="mono featured-tag accent-blue">LAB B · 威胁模型</span>
+              <h3>互联网 TLS 换锁 vs 比特币公开账本</h3>
+              <p>一眼拆清“先截获后解密”和“数字签名授权”的本质差别。</p>
+            </a>
+            <a class="featured-item" href="${withLang('./labs.html?lab=block', lang)}">
+              <span class="mono featured-tag">LAB D · 4M WU 容量账单</span>
+              <h3>换成抗量子签名，单块还能装几笔交易？</h3>
+              <p>拉滑块直观对比 SHRINCS / ML-DSA / SLH-DSA 的体积代价。</p>
+            </a>
+          </div>
+          <a href="${withLang('./labs.html', lang)}" class="room-enter" style="margin-top:20px;">进入全部 4 个原理实验 →</a>
         </div>
-        <span class="mono radar-layer">${translateRadarLayer(item.layer, lang)}</span>
-        <div class="radar-body">
-          <strong>${translateRadarTitle(item.title, lang)}</strong>
-          <p>${translateRadarSummary(item.summary, lang)}</p>
+
+        <div class="featured-col col-right">
+          <div class="col-kicker mono"><span>高频常青问题</span><span>· 共 ${questionsData.items.length} 问</span></div>
+          <div class="featured-qa-list">
+            ${featuredQs.map((q) => `
+              <a class="featured-qa-row" href="${withLang(`./pulse.html?q=${q.id}`, lang)}">
+                <div class="featured-qa-top">
+                  <span class="mono featured-qa-cat">${escapeHtml(q.categoryLabel)}</span>
+                  <span class="mono featured-qa-arrow">→</span>
+                </div>
+                <h3>${escapeHtml(q.title)}</h3>
+                <p>${escapeHtml(q.shortAnswer)}</p>
+              </a>
+            `).join('')}
+          </div>
+          <a href="${withLang('./pulse.html?view=questions', lang)}" class="room-enter" style="margin-top:20px;">查看全部 ${questionsData.items.length} 条常青问题 →</a>
         </div>
-        <div class="radar-dates mono">
-          <span>${copy.radarPubPrefix}${item.publishedAt}</span>
-          <span class="radar-fetch-sub">${copy.radarFetchPrefix}${item.fetchedAt}</span>
-        </div>
-      </a>
-    `).join('');
-
-    const partialPulseCount = pulseData.items.filter((i) => i.verificationStatus === 'partial').length;
-
-    if (lang === 'en') {
-      document.getElementById('rooms-grid').innerHTML = `
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">01 · INTERACTIVE MECHANICS</span>
-            <h3>Principle Labs</h3>
-            <p>Four hands-on modules explaining public-key exposure, why web TLS differs from Bitcoin, Shor vs. Grover asymmetry, and the real block-space cost of post-quantum signatures.</p>
-            <ul class="room-highlights">
-              <li>Switch across 4 real Bitcoin address states to see what appears on-chain</li>
-              <li>Compare Cloudflare's 2027 web TLS urgency against Bitcoin's public ledger</li>
-              <li>Simulate 4M WU block throughput with PQ signature candidates</li>
-            </ul>
-          </div>
-          <a href="${withLang('./labs.html', lang)}" class="room-enter">Enter 01 Principle Labs →</a>
-        </article>
-
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">02 · VERIFY PROPOSALS</span>
-            <h3>Evidence Matrix</h3>
-            <p>Compare ${proposalsData.proposals.length} major Bitcoin post-quantum paths across layers 01–03, scored independently on spec, code, reproducible tests, mainnet demos, Bitcoin audit, and production use.</p>
-            <ul class="room-highlights">
-              <li>01 Address & Shield: PQSB, BIP-360 (P2MR), QSB</li>
-              <li>02 Signature & Key: SHRINCS, ML-DSA / Falcon / SLH-DSA</li>
-              <li>03 Consensus & Legacy: BIP-361, Hourglass throttling & recovery</li>
-            </ul>
-          </div>
-          <a href="${withLang('./matrix.html', lang)}" class="room-enter">Enter 02 Evidence Matrix →</a>
-        </article>
-
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">03 · FACT-CHECK & HYGIENE</span>
-            <h3>Signal vs. Noise & Self-Check</h3>
-            <p>Deconstruct viral quantum panic and FOMO claims with direct primary links, then run a 4-question local hygiene check on your storage habits.</p>
-            <ul class="room-highlights">
-              <li>${pulseData.items.length} viral narratives checked (${partialPulseCount} transparently flagged as Partially Verified)</li>
-              <li>4-question local self-check (no wallet connect, no seed phrases, zero uploads)</li>
-              <li>Unfamiliar with a term? Click "Glossary" anytime in the top bar</li>
-            </ul>
-          </div>
-          <a href="${withLang('./pulse.html', lang)}" class="room-enter">Enter 03 Noise & Check →</a>
-        </article>
-      `;
-    } else {
-      document.getElementById('rooms-grid').innerHTML = `
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">01 · 动手看懂原理</span>
-            <h3>原理实验室</h3>
-            <p>用 4 个可点击的交互实验，把地址公钥暴露、互联网加密与比特币签名的区别、量子算法边界和区块容量代价一次看明白。</p>
-            <ul class="room-highlights">
-              <li>切换 4 种真实比特币地址，看链上究竟露出了什么</li>
-              <li>对比 Cloudflare 2027 警报与比特币的威胁机制</li>
-              <li>拖动滑块模拟抗量子签名对 4M 区块容量的冲击</li>
-            </ul>
-          </div>
-          <a href="./labs.html" class="room-enter">进入 01 原理实验室 →</a>
-        </article>
-
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">02 · 查清方案进展</span>
-            <h3>方案证据矩阵</h3>
-            <p>把当前讨论最多的 ${proposalsData.proposals.length} 条抗量子路线按 01–03 防线层排开，逐项核查论文、代码、测试、主网记录、集成审查与主网生产使用。</p>
-            <ul class="room-highlights">
-              <li>01 地址与遮蔽：PQSB、BIP-360（P2MR）、QSB</li>
-              <li>02 签名与私钥：SHRINCS、ML-DSA / Falcon / SLH-DSA</li>
-              <li>03 共识与旧币：BIP-361、沙漏限速与恢复构想</li>
-            </ul>
-          </div>
-          <a href="./matrix.html" class="room-enter">进入 02 方案证据矩阵 →</a>
-        </article>
-
-        <article class="room-col">
-          <div>
-            <span class="mono room-kicker">03 · 核对热点与自查</span>
-            <h3>热点降噪与习惯自查</h3>
-            <p>拆解 X 和媒体上流传最广的恐慌与 FOMO 说法，直接附上可点击的一手原文链接，并用 4 个问题对照你的存币习惯。</p>
-            <ul class="room-highlights">
-              <li>已拆解 ${pulseData.items.length} 条热点说法（${partialPulseCount} 条待补具体公告原链）</li>
-              <li>4 题纯本地存币习惯自查（绝不连钱包、不填地址）</li>
-              <li>看不懂专业词？随时点右上角打开「术语词典」</li>
-            </ul>
-          </div>
-          <a href="./pulse.html" class="room-enter">进入 03 热点与自查 →</a>
-        </article>
       `;
     }
   } catch (err) {

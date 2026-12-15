@@ -1,259 +1,393 @@
 import {
-  getLang,
   getStaticData,
+  escapeHtml,
   initActiveNav,
   initCitationPopover,
   initGlossaryDrawer,
   initCopyButtons,
+  copyTextWithFeedback,
+  loadJson,
   citeBadge,
+  termLink,
 } from './common.js';
 
-const lang = getLang();
-const isEn = lang === 'en';
-const { XRAY_STATES, SIGNATURE_ALGOS } = getStaticData();
+const { SIGNATURE_ALGOS } = getStaticData();
 
-function renderXraySvg(state) {
-  const isSafe = state.severity === 'safe';
-  const isDanger = state.severity === 'danger';
-  const strokeMain = isSafe ? '#7CC4E8' : isDanger ? '#F27D7D' : '#F7931A';
-  const fillSoft = isSafe
-    ? 'rgba(124,196,232,0.08)'
-    : isDanger
-      ? 'rgba(242,125,125,0.08)'
-      : 'rgba(247,147,26,0.08)';
+const TONE_COLOR = {
+  mint: '#52D9AD',
+  amber: '#E8A849',
+  btc: '#F7931A',
+  blue: '#7CC4E8',
+  gray: '#8E99AD',
+};
 
-  const barrierTitle = isEn
-    ? state.shielded
-      ? 'HASH160 SHIELD'
-      : state.mempool
-        ? 'MEMPOOL WINDOW'
-        : state.id === 'p2tr'
-          ? 'KEY-PATH IN OUTPUT'
-          : 'SPENT HISTORY'
-    : state.shielded
-      ? 'HASH160 遮蔽层'
-      : state.mempool
-        ? 'MEMPOOL 广播窗口'
-        : state.id === 'p2tr'
-          ? 'KEY-PATH 直写输出'
-          : '历史花费已穿透';
+function updateUrlParams(updates) {
+  const url = new URL(window.location.href);
+  Object.entries(updates).forEach(([k, v]) => {
+    if (v === null || v === undefined || v === '') url.searchParams.delete(k);
+    else url.searchParams.set(k, v);
+  });
+  window.history.replaceState({}, '', url);
+}
 
-  const barrierSub = isEn
-    ? state.shielded
-      ? 'SHA-256 + RIPEMD-160'
-      : state.mempool
-        ? 'Unconfirmed · Minutes'
-        : state.id === 'p2tr'
-          ? 'No hash shield'
-          : 'Pubkey in past witness'
-    : state.shielded
-      ? 'SHA-256 + RIPEMD-160'
-      : state.mempool
-        ? '待打包 · 数分钟窗口'
-        : state.id === 'p2tr'
-          ? '无哈希遮蔽层'
-          : '公钥永久留在历史见证';
+function buildShareUrl(paramsObj) {
+  const url = new URL(window.location.href);
+  ['lab', 'type', 'scenario', 'mode', 'sc', 'algo'].forEach((k) => url.searchParams.delete(k));
+  Object.entries(paramsObj).forEach(([k, v]) => {
+    if (v) url.searchParams.set(k, v);
+  });
+  return url.toString();
+}
 
-  const attackerLabel = isEn
-    ? state.shielded
-      ? '20B Hash Digest Only'
-      : state.mempool
-        ? 'Live Pubkey + Sig'
-        : 'Raw ECC Public Key'
-    : state.shielded
-      ? '仅见 20B 哈希摘要'
-      : state.mempool
-        ? '实时截获公钥 + 签名'
-        : '直接读取椭圆曲线公钥';
-
-  const svgFont = isEn ? 'Inter, sans-serif' : 'Noto Sans SC, sans-serif';
+/* ===========================================================
+   LAB A: 6 Address/Output Types x 4 Lifecycle States
+   + P2SH 3 Sub-Examples + Flagship Dual-UTXO 3-Act Demo
+=========================================================== */
+function renderXrayFlowSvg(typeObj, scObj) {
+  const color = TONE_COLOR[scObj.statusTone] || '#7CC4E8';
+  const fillSoft = scObj.statusTone === 'mint'
+    ? 'rgba(82,217,173,0.09)'
+    : scObj.statusTone === 'amber'
+      ? 'rgba(232,168,73,0.10)'
+      : 'rgba(142,153,173,0.08)';
+  const isMint = scObj.statusTone === 'mint';
 
   return `
-    <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${state.label}">
+    <svg viewBox="0 0 680 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(typeObj.prefix)} ${escapeHtml(scObj.statusText)}">
       <defs>
-        <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#666F7E" />
+        <marker id="xa-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#7CC4E8" />
         </marker>
-        <marker id="arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="${strokeMain}" />
+        <marker id="xa-tone" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="${color}" />
         </marker>
       </defs>
-      <line x1="20" y1="98" x2="620" y2="98" stroke="rgba(255,255,255,0.05)" stroke-dasharray="2 6" />
-      <text x="20" y="24" fill="#666F7E" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">01 · LOCAL WALLET</text>
-      <circle cx="96" cy="98" r="46" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
-      <text x="96" y="92" text-anchor="middle" fill="#F3F2EE" font-family="${svgFont}" font-size="${isEn ? '12.5' : '13.5'}" font-weight="700">${isEn ? 'Private Key sk' : '私钥 sk'}</text>
-      <text x="96" y="112" text-anchor="middle" fill="#4FD1A5" font-family="JetBrains Mono, monospace" font-size="9.5">${isEn ? 'Kept Local' : '本地保密'}</text>
-      <text x="96" y="168" text-anchor="middle" fill="#666F7E" font-family="JetBrains Mono, monospace" font-size="10">${isEn ? 'k · G → Pubkey pk' : 'k · G → 公钥 pk'}</text>
-      <line x1="146" y1="98" x2="218" y2="98" stroke="#666F7E" stroke-width="1.3" marker-end="url(#arr-dim)" />
-      <text x="234" y="24" fill="${strokeMain}" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">02 · ON-CHAIN LAYER</text>
-      <rect x="228" y="48" width="184" height="100" rx="50" fill="${fillSoft}" stroke="${strokeMain}" stroke-width="1.5" stroke-dasharray="${state.shielded ? 'none' : '5 4'}" />
-      <text x="320" y="88" text-anchor="middle" fill="#F3F2EE" font-family="${svgFont}" font-size="${isEn ? '12.5' : '13.5'}" font-weight="700">${barrierTitle}</text>
-      <text x="320" y="108" text-anchor="middle" fill="#9CA3B0" font-family="JetBrains Mono, monospace" font-size="10">${barrierSub}</text>
-      <text x="320" y="128" text-anchor="middle" fill="${strokeMain}" font-family="JetBrains Mono, monospace" font-size="9.5">${state.shielded ? 'PK: HIDDEN' : 'PK: VISIBLE'}</text>
-      <line x1="416" y1="98" x2="484" y2="98" stroke="${strokeMain}" stroke-width="1.5" stroke-dasharray="${state.shielded ? '3 3' : 'none'}" marker-end="url(#arr-sig)" />
-      <text x="492" y="24" fill="#666F7E" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">03 · PUBLIC VIEW</text>
-      <circle cx="548" cy="98" r="54" fill="rgba(255,255,255,0.015)" stroke="${strokeMain}" stroke-opacity="0.55" stroke-width="1.2" />
-      <text x="548" y="92" text-anchor="middle" fill="#F3F2EE" font-family="${svgFont}" font-size="${isEn ? '11' : '12'}" font-weight="700">${attackerLabel}</text>
-      <text x="548" y="114" text-anchor="middle" fill="${strokeMain}" font-family="JetBrains Mono, monospace" font-size="9.5">${isEn ? (state.shielded ? '✓ No Static Exposure' : '▲ Pubkey Exposed') : (state.shielded ? '✓ 无静态敞口' : '▲ 公钥已暴露')}</text>
+
+      <line x1="20" y1="102" x2="660" y2="102" stroke="rgba(255,255,255,0.05)" stroke-dasharray="2 6" />
+
+      <!-- 01 Local Wallet -->
+      <text x="20" y="24" fill="#8E99AD" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.8">01 · 本地钱包 (LOCAL)</text>
+      <rect x="20" y="48" width="164" height="106" rx="14" fill="rgba(247,147,26,0.06)" stroke="rgba(247,147,26,0.45)" stroke-width="1.3" />
+      <text x="102" y="84" text-anchor="middle" fill="#F5F4F0" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="700">私钥 sk · 资产控制</text>
+      <text x="102" y="106" text-anchor="middle" fill="#F7931A" font-family="JetBrains Mono, monospace" font-size="10">本地保密 · 不上链</text>
+      <text x="102" y="132" text-anchor="middle" fill="#8E99AD" font-family="JetBrains Mono, monospace" font-size="9.5">${escapeHtml(typeObj.id.toUpperCase())}</text>
+
+      <line x1="188" y1="102" x2="232" y2="102" stroke="#7CC4E8" stroke-width="1.4" marker-end="url(#xa-blue)" />
+
+      <!-- 02 On-chain public layer -->
+      <text x="242" y="24" fill="#7CC4E8" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.8">02 · 链上公开信息 (ON-CHAIN)</text>
+      <rect x="238" y="46" width="212" height="110" rx="55" fill="${fillSoft}" stroke="${color}" stroke-width="1.5" stroke-dasharray="${isMint ? 'none' : '5 4'}" />
+      <text x="344" y="88" text-anchor="middle" fill="#F5F4F0" font-family="Noto Sans SC, sans-serif" font-size="12.5" font-weight="700">${escapeHtml(scObj.chainBoxTitle.slice(0, 22))}</text>
+      <text x="344" y="110" text-anchor="middle" fill="#BCC4D3" font-family="JetBrains Mono, monospace" font-size="9.5">${escapeHtml(scObj.chainBoxSub.slice(0, 32))}</text>
+      <text x="344" y="134" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="9.5">${isMint ? '当前输出未直接披露公钥' : '存在链上公钥/脚本可见性'}</text>
+
+      <line x1="454" y1="102" x2="496" y2="102" stroke="${color}" stroke-width="1.4" stroke-dasharray="${isMint ? '3 3' : 'none'}" marker-end="url(#xa-tone)" />
+
+      <!-- 03 External Observer -->
+      <text x="502" y="24" fill="#8E99AD" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.8">03 · 外部观察者</text>
+      <rect x="500" y="48" width="160" height="106" rx="14" fill="rgba(124,196,232,0.05)" stroke="${color}" stroke-opacity="0.6" stroke-width="1.3" />
+      <text x="580" y="86" text-anchor="middle" fill="#F5F4F0" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="700">${isMint ? '仅见哈希摘要' : '可读取公钥/脚本'}</text>
+      <text x="580" y="109" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="9.5">${isMint ? '未直接获知公钥' : '条件性暴露 · 非被盗'}</text>
+      <text x="580" y="132" text-anchor="middle" fill="#8E99AD" font-family="JetBrains Mono, monospace" font-size="9">公开账本视角</text>
     </svg>
   `;
 }
 
-function initXrayLab() {
+async function initXrayLab(initialParams) {
   const panel = document.getElementById('panel-xray');
-  let activeId = XRAY_STATES[0].id;
+  const data = await loadJson('./data/address-types.json');
+
+  const validTypes = data.types.map((t) => t.id);
+  const validStates = data.states.map((s) => s.id);
+
+  let activeType = validTypes.includes(initialParams.type) ? initialParams.type : 'p2wpkh';
+  let activeState = validStates.includes(initialParams.scenario)
+    ? initialParams.scenario
+    : initialParams.scenario === 'reuse'
+      ? 'spent_remaining'
+      : 'receive_first';
+
+  // Flagship P2SH Dual-UTXO state
+  let dualMode = 'same'; // 'same' | 'diff'
+  let dualAct = initialParams.scenario === 'reuse' ? 2 : 1;
 
   function render() {
-    const current = XRAY_STATES.find((s) => s.id === activeId);
+    const typeObj = data.types.find((t) => t.id === activeType) || data.types[0];
+    const scObj = typeObj.scenarios[activeState] || typeObj.scenarios.receive_first;
+    const dual = data.p2shDualUtxoDemo;
+    const acts = dualMode === 'same' ? dual.sameAddressActs : dual.diffAddressActs;
+    const curAct = acts[dualAct - 1] || acts[0];
+    const shareUrl = buildShareUrl({
+      lab: 'xray',
+      type: activeType,
+      scenario: activeType === 'p2sh' && dualAct > 1 ? 'reuse' : activeState,
+    });
+
     panel.innerHTML = `
-      <div class="lab-top-row">
+      <div class="lab-intro-bar">
         <div>
-          <h3>${isEn ? 'On-Chain Public Key X-Ray · What Does Your Address Expose?' : '链上公钥透视镜 · 不同地址究竟暴露了什么？'}</h3>
-          <p>${isEn ? 'Toggle across 4 real-world Bitcoin usage states to see why static quantum exposure varies drastically across UTXOs.' : '切换 4 种真实使用状态，直观查看为什么同样是比特币，静态量子风险却截然不同。'}</p>
+          <span class="mono lab-one-liner-tag">一句话结论</span>
+          <p class="lab-one-liner">${escapeHtml(typeObj.oneLiner)}</p>
         </div>
-        <div class="seg-switch" role="tablist" aria-label="${isEn ? 'Select address state' : '切换地址状态'}">
-          ${XRAY_STATES.map((s) => `
-            <button type="button" class="seg-btn ${s.severity} ${s.id === activeId ? 'active' : ''}" data-state="${s.id}">${s.label}</button>
+        <button type="button" class="copy-share-btn mono" data-share-url="${escapeHtml(shareUrl)}">复制当前实验链接</button>
+      </div>
+
+      <!-- Dimension 1: Address / Output Type -->
+      <div class="dim-control-block">
+        <div class="dim-label mono">维度一 · 选择地址 / 输出类型（主界面显示常见前缀，下方为技术名称）</div>
+        <div class="type-pill-rail" role="tablist" aria-label="选择地址类型">
+          ${data.types.map((t) => `
+            <button type="button" class="type-pill-btn ${t.id === activeType ? 'active' : ''}" data-type="${escapeHtml(t.id)}" role="tab" aria-selected="${t.id === activeType}">
+              <strong>${escapeHtml(t.prefix)}</strong>
+              <span class="mono">${escapeHtml(t.id.toUpperCase())}</span>
+            </button>
           `).join('')}
         </div>
       </div>
-      <div class="xray-open-grid">
-        <div class="xray-canvas">${renderXraySvg(current)}</div>
-        <div class="xray-notes">
-          <span class="signal-badge ${current.severity}">${current.threatLabel}</span>
-          <div class="spec-lines">
-            <div class="spec-line"><span>${isEn ? 'Sample Output' : '示例输出格式'}</span><span>${current.addressSample}</span></div>
-            <div class="spec-line"><span>${isEn ? 'Visible On-Chain' : '链上公开字段'}</span><span>${current.onChainVisible}</span></div>
-            <div class="spec-line"><span>${isEn ? 'Pubkey Status' : '公钥状态'}</span><span class="${current.severity === 'safe' ? 'accent-blue' : current.severity === 'danger' ? 'accent-coral' : 'accent-btc'}">${current.pubkeyStatus}</span></div>
-          </div>
-          <p class="plain-note">${current.explain} ${citeBadge('optech')}</p>
+
+      <!-- Dimension 2: Transaction Lifecycle State -->
+      <div class="dim-control-block">
+        <div class="dim-label mono">维度二 · 选择使用与交易阶段（Mempool 是交易阶段，而非地址类型）</div>
+        <div class="seg-switch" role="tablist" aria-label="选择交易状态">
+          ${data.states.map((st) => `
+            <button type="button" class="seg-btn ${st.id === activeState ? 'active' : ''}" data-state="${escapeHtml(st.id)}" role="tab" aria-selected="${st.id === activeState}">
+              ${escapeHtml(st.label)}
+            </button>
+          `).join('')}
         </div>
       </div>
+
+      <!-- Main X-Ray Visual & Notes -->
+      <div class="xray-open-grid">
+        <div class="xray-canvas">
+          ${renderXrayFlowSvg(typeObj, scObj)}
+          <div class="semantic-legend mono">
+            <span><i style="background:#F7931A;"></i>资产/私钥</span>
+            <span><i style="background:#7CC4E8;"></i>链上公开结构</span>
+            <span><i style="background:#52D9AD;"></i>当前输出未直接披露</span>
+            <span><i style="background:#E8A849;"></i>条件性暴露</span>
+            <span><i style="background:#8E99AD;"></i>已花费/不适用</span>
+          </div>
+        </div>
+        <div class="xray-notes">
+          <span class="status-chip tone-${escapeHtml(scObj.statusTone)} mono">${escapeHtml(scObj.statusText)}</span>
+          <div class="spec-lines">
+            <div class="spec-line"><span>输出类型 / 虚构示例</span><span>${escapeHtml(typeObj.techName)} · ${escapeHtml(typeObj.sample)}</span></div>
+            <div class="spec-line"><span>本地钱包状态</span><span>${escapeHtml(scObj.walletText)}</span></div>
+            <div class="spec-line"><span>链上公开信息</span><span>${escapeHtml(scObj.chainBoxTitle)}</span></div>
+            <div class="spec-line"><span>外部观察者视角</span><span>${escapeHtml(scObj.observerText)}</span></div>
+          </div>
+          <p class="plain-note"><strong>你刚刚观察到了什么：</strong>${escapeHtml(scObj.takeaway)}</p>
+          <p class="caution-inline">${escapeHtml(typeObj.caution)}</p>
+
+          <details class="tech-expand">
+            <summary class="mono">展开技术细节与原始协议（${escapeHtml(typeObj.bipLabel)}）</summary>
+            <p>${escapeHtml(scObj.techDetail)}</p>
+            <div class="link-strip" style="margin-top:10px;">
+              <a class="inline-source-link" href="${escapeHtml(typeObj.bipUrl)}" target="_blank" rel="noopener noreferrer">阅读 ${escapeHtml(typeObj.bipLabel)} 原文 ↗</a>
+              <button type="button" class="inline-source-link" data-open-glossary="${escapeHtml(typeObj.id.toUpperCase())}">在术语词典查看 ${escapeHtml(typeObj.id.toUpperCase())}</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Expandable P2SH 3 Sub-Examples (Shown prominently when P2SH selected, or available below) -->
+      ${typeObj.subExamples ? `
+        <div class="p2sh-sub-section">
+          <div class="dim-label mono">P2SH 细分拆解 · 为什么不能把所有 3 开头地址视为同一种脚本？</div>
+          <div class="p2sh-sub-grid">
+            ${typeObj.subExamples.map((sub) => `
+              <article class="p2sh-sub-card">
+                <h4>${escapeHtml(sub.name)}</h4>
+                <p><strong>收款时公开：</strong>${escapeHtml(sub.onReceive)}</p>
+                <p><strong>花费时公开：</strong>${escapeHtml(sub.onSpend)}</p>
+                <p><strong>公钥暴露条件：</strong>${escapeHtml(sub.exposure)}</p>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- FLAGSHIP EXPERIMENT: P2SH DUAL-UTXO 3-ACT INTERACTIVE DEMO -->
+      <section class="dual-utxo-stage" id="p2sh-dual-demo" aria-label="P2SH 双 UTXO 花费演示">
+        <div class="dual-head">
+          <div>
+            <span class="mono accent-btc" style="font-size:0.8rem;letter-spacing:0.06em;">FLAGSHIP EXPERIMENT · 旗舰情景实验</span>
+            <h3>${escapeHtml(dual.title)}</h3>
+            <p>${escapeHtml(dual.subtitle)}</p>
+          </div>
+          <div class="seg-switch">
+            <button type="button" class="seg-btn ${dualMode === 'same' ? 'active' : ''}" data-dual-mode="same">同一个 3 开头多签地址</button>
+            <button type="button" class="seg-btn safe ${dualMode === 'diff' ? 'active' : ''}" data-dual-mode="diff">换成两个不同地址试试</button>
+          </div>
+        </div>
+
+        <div class="dual-assumptions">
+          <strong class="mono">明确前提条件：</strong>
+          <ul>
+            ${(dualMode === 'same' ? dual.initialAssumptions : dual.differentAddrAssumptions).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="dual-stage-card">
+          <div class="dual-act-top">
+            <span class="mono dual-act-badge">${escapeHtml(curAct.badge)}</span>
+            <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">第 ${curAct.act} / 3 幕</span>
+          </div>
+          <h4 class="dual-act-title">${escapeHtml(curAct.headline)}</h4>
+
+          <div class="utxo-pair-grid">
+            <div class="utxo-box tone-${escapeHtml(curAct.utxoA.tone)}">
+              <div class="utxo-top">
+                <strong class="mono">${escapeHtml(curAct.utxoA.label)}</strong>
+                <span class="status-chip tone-${escapeHtml(curAct.utxoA.tone)} mono">${escapeHtml(curAct.utxoA.status)}</span>
+              </div>
+              <div class="utxo-script mono">${dualMode === 'same' ? '锁定条件：HASH160(redeemScript #1)' : '锁定条件：HASH160(redeemScript #1)'}</div>
+            </div>
+
+            <div class="utxo-box tone-${escapeHtml(curAct.utxoB.tone)}">
+              <div class="utxo-top">
+                <strong class="mono">${escapeHtml(curAct.utxoB.label)}</strong>
+                <span class="status-chip tone-${escapeHtml(curAct.utxoB.tone)} mono">${escapeHtml(curAct.utxoB.status)}</span>
+              </div>
+              <div class="utxo-script mono">${dualMode === 'same' ? '锁定条件：HASH160(redeemScript #1) · 与 A 相同' : '锁定条件：HASH160(redeemScript #2) · 独立脚本'}</div>
+            </div>
+          </div>
+
+          <div class="dual-chain-bar">
+            <span class="mono" style="color:var(--wave-blue);font-size:0.78rem;">链上公开信息变化：</span>
+            <p>${escapeHtml(curAct.chainView)}</p>
+          </div>
+
+          <p class="dual-conclusion">${escapeHtml(curAct.conclusion)}</p>
+
+          <div class="dual-controls">
+            ${dualAct === 1 ? `<button type="button" class="cta-primary" data-dual-act="2">花掉第一笔（0.3 BTC） →</button>` : ''}
+            ${dualAct === 2 ? `<button type="button" class="cta-primary" data-dual-act="3">交易打包确认后发生了什么 →</button>` : ''}
+            ${dualAct > 1 ? `<button type="button" class="wizard-btn-ghost mono" data-dual-act="1">重新播放</button>` : ''}
+            <button type="button" class="wizard-btn-ghost mono" data-dual-mode="${dualMode === 'same' ? 'diff' : 'same'}">
+              ${dualMode === 'same' ? '换成两个不同地址试试' : '切回同一个地址对比'}
+            </button>
+            <button type="button" class="copy-share-btn mono" data-share-url="${escapeHtml(buildShareUrl({ lab: 'xray', type: 'p2sh', scenario: 'reuse' }))}">复制此实验分享链接</button>
+          </div>
+
+          <details class="tech-expand" style="margin-top:16px;">
+            <summary class="mono">查看技术细节与 BIP-16 / BIP-141 原始协议</summary>
+            <p>
+              在传统 P2SH（${termLink('P2SH', 'BIP-16')}）2-of-3 多签中，${termLink('Redeem Script', 'redeemScript')} 形式为 <code>OP_2 &lt;pk1&gt; &lt;pk2&gt; &lt;pk3&gt; OP_3 OP_CHECKMULTISIG</code>。
+              收款时链上只有其 20 字节 HASH160；花费 UTXO A 时，交易输入必须在 <code>scriptSig</code> 提供完整 <code>redeemScript</code>，因此 pk1/pk2/pk3 三把公钥同时公开。
+              只要 UTXO B 仍锁定在同一 <code>HASH160(redeemScript)</code> 上，它就不再享有公钥隐藏缓冲。若改用独立子密钥生成的不同地址，则花费 A 不会披露 B 的脚本。
+            </p>
+            <div class="link-strip" style="margin-top:10px;">
+              ${data.bips.map((b) => `<a class="inline-source-link" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.label)} ↗</a>`).join('')}
+            </div>
+          </details>
+        </div>
+      </section>
     `;
   }
 
   panel.addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
-    if (btn) {
-      activeId = btn.dataset.state;
-      render();
-    }
-  });
-  render();
-}
-
-function initThreatLab() {
-  const panel = document.getElementById('panel-threat');
-  let mode = 'now';
-
-  function render() {
-    const isFuture = mode === 'future';
-    if (isEn) {
-      panel.innerHTML = `
-        <div class="lab-top-row">
-          <div>
-            <h3>Why Web TLS Rushes Toward 2027 ≠ Bitcoin Dying Tomorrow</h3>
-            <p>Compare encrypted web communications (TLS / HTTPS) against a public ledger using digital signatures (Bitcoin).</p>
-          </div>
-          <div class="seg-switch" role="group" aria-label="Select time scenario">
-            <button type="button" class="seg-btn safe ${!isFuture ? 'active' : ''}" data-mode="now">Scenario A · Today (2026)</button>
-            <button type="button" class="seg-btn danger ${isFuture ? 'active' : ''}" data-mode="future">Scenario B · Future CRQC Arrives</button>
-          </div>
-        </div>
-        <div class="open-two-col">
-          <div class="open-col ${isFuture ? 'rule-coral' : 'rule-btc'}">
-            <div class="open-col-head">
-              <h4>Encrypted Web Traffic (TLS / Cloudflare)</h4>
-              <span class="signal-badge ${isFuture ? 'danger' : 'warn'}">${isFuture ? 'Past Ciphertext Exposed' : 'Countdown Already Running'}</span>
-            </div>
-            <div class="step-list">
-              <div class="step-item ${!isFuture ? 'hl-warn' : ''}">
-                <span class="mono step-kicker">01 · WHAT IT PROTECTS</span>
-                <strong>Confidential ciphertext that must stay secret for years</strong>
-                <p>Banking transfers, government communications, healthcare records, and private enterprise traffic.</p>
-              </div>
-              <div class="step-item hl-danger">
-                <span class="mono step-kicker">02 · ATTACK MODEL</span>
-                <strong>Harvest Now, Decrypt Later (HNDL)</strong>
-                <p>${isFuture
-                  ? 'Adversaries open encrypted traffic recorded years earlier and break the key exchange retroactively—exposing historical secrets immediately.'
-                  : 'Even without a quantum computer today, recording ciphertext now and storing it on disk creates a real retroactive confidentiality risk.'}</p>
-              </div>
-              <div class="step-item ${isFuture ? 'hl-danger' : 'hl-warn'}">
-                <span class="mono step-kicker">03 · WHY IT IS URGENT</span>
-                <strong>Secrets sent today must still be confidential 10 years from now</strong>
-                <p>That is why internet infrastructure providers must deploy post-quantum key exchange years ahead of actual CRQCs.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="open-col ${isFuture ? 'rule-btc' : 'rule-blue'}">
-            <div class="open-col-head">
-              <h4>Bitcoin Network (Public Ledger + Signatures)</h4>
-              <span class="signal-badge ${isFuture ? 'warn' : 'safe'}">${isFuture ? 'Only Exposed Pubkeys At Risk' : 'No Ciphertext To Decrypt'}</span>
-            </div>
-            <div class="step-list">
-              <div class="step-item hl-safe">
-                <span class="mono step-kicker">01 · WHAT IT PROTECTS</span>
-                <strong>Zero encrypted secrets on-chain—the ledger is already public</strong>
-                <p>Bitcoin uses cryptography not to hide data, but to verify digital signatures proving who can authorize a spend.</p>
-              </div>
-              <div class="step-item ${isFuture ? 'hl-danger' : 'hl-safe'}">
-                <span class="mono step-kicker">02 · ATTACK MODEL</span>
-                <strong>${isFuture ? 'Derive private key from exposed pubkey & forge a spend' : 'Recording public blocks gives no retroactive decryption payoff'}</strong>
-                <p>${isFuture
-                  ? 'Legacy P2PK, reused addresses, and Taproot outputs with on-chain pubkeys face offline attacks; fresh hash-shielded outputs only reveal pubkeys briefly in the mempool.'
-                  : 'No known practical quantum computer can break secp256k1 today; with fresh P2WPKH addresses, your public key is not even on-chain.'}</p>
-              </div>
-              <div class="step-item ${isFuture ? 'hl-warn' : 'hl-safe'}">
-                <span class="mono step-kicker">03 · REAL SOURCE OF URGENCY</span>
-                <strong>Not "broken tomorrow", but multi-year consensus & wallet migration</strong>
-                <p>Developers are prioritizing drafts now because soft-fork review, wallet upgrades, and user migration take years across a decentralized network.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="editorial-footnote">
-          <strong>Neutral Calibration:</strong> Separating these two models does not mean Bitcoin can ignore quantum risk—slow decentralized upgrades are precisely why drafting proposals early is smart. Treating a web TLS deadline as "Bitcoin has 12 months left" conflates confidentiality with signature authorization. ${citeBadge('optech')}
-        </p>
-      `;
+    const shareBtn = e.target.closest('[data-share-url]');
+    if (shareBtn) {
+      copyTextWithFeedback(shareBtn, shareBtn.dataset.shareUrl, '✓ 已复制实验链接');
       return;
     }
 
+    const typeBtn = e.target.closest('[data-type]');
+    if (typeBtn) {
+      activeType = typeBtn.dataset.type;
+      updateUrlParams({ lab: 'xray', type: activeType, scenario: activeState });
+      render();
+      return;
+    }
+
+    const stateBtn = e.target.closest('[data-state]');
+    if (stateBtn) {
+      activeState = stateBtn.dataset.state;
+      updateUrlParams({ lab: 'xray', type: activeType, scenario: activeState });
+      render();
+      return;
+    }
+
+    const modeBtn = e.target.closest('[data-dual-mode]');
+    if (modeBtn) {
+      dualMode = modeBtn.dataset.dualMode;
+      dualAct = 1;
+      render();
+      return;
+    }
+
+    const actBtn = e.target.closest('[data-dual-act]');
+    if (actBtn) {
+      dualAct = Number(actBtn.dataset.dualAct);
+      render();
+    }
+  });
+
+  render();
+
+  if (initialParams.scenario === 'reuse') {
+    setTimeout(() => {
+      document.getElementById('p2sh-dual-demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+}
+
+/* ===========================================================
+   LAB B: Web TLS vs Bitcoin Signatures (Calm, Neutral Framing)
+=========================================================== */
+function initThreatLab(initialParams) {
+  const panel = document.getElementById('panel-threat');
+  let mode = initialParams.mode === 'future' ? 'future' : 'now';
+
+  function render() {
+    const isFuture = mode === 'future';
+    const shareUrl = buildShareUrl({ lab: 'threat', mode });
+
     panel.innerHTML = `
+      <div class="lab-intro-bar">
+        <div>
+          <span class="mono lab-one-liner-tag">一句话结论</span>
+          <p class="lab-one-liner">互联网通信急着升级后量子加密，是为了防止“今天录下的密文十年后被解密”；比特币账本本来就公开、没有密文，紧迫点在于去中心化共识与钱包迁移耗时数年。</p>
+        </div>
+        <button type="button" class="copy-share-btn mono" data-share-url="${escapeHtml(shareUrl)}">复制当前实验链接</button>
+      </div>
+
       <div class="lab-top-row">
         <div>
-          <h3>为什么互联网急着 2027 换锁 ≠ 比特币明天完蛋？</h3>
-          <p>切换时间情景，对比「加密通信（TLS / HTTPS）」与「公开账本数字签名（Bitcoin）」两套不同的威胁模型。</p>
+          <h3>为什么互联网急着升级加密，比特币却有不同的时间表？</h3>
+          <p>切换时间情景，对比「加密通信保密（TLS / HTTPS）」与「公开账本数字签名（Bitcoin）」两套威胁模型与时间窗口。</p>
         </div>
         <div class="seg-switch" role="group" aria-label="选择时间情景">
-          <button type="button" class="seg-btn safe ${!isFuture ? 'active' : ''}" data-mode="now">情景 A · 今天（2026）</button>
-          <button type="button" class="seg-btn danger ${isFuture ? 'active' : ''}" data-mode="future">情景 B · 未来 CRQC 出现</button>
+          <button type="button" class="seg-btn safe ${!isFuture ? 'active' : ''}" data-mode="now">情景 A · 当前现实（2026）</button>
+          <button type="button" class="seg-btn ${isFuture ? 'active' : ''}" data-mode="future">情景 B · 假设未来出现 CRQC</button>
         </div>
       </div>
+
       <div class="open-two-col">
         <div class="open-col ${isFuture ? 'rule-coral' : 'rule-btc'}">
           <div class="open-col-head">
-            <h4>互联网加密通信（TLS / Cloudflare）</h4>
-            <span class="signal-badge ${isFuture ? 'danger' : 'warn'}">${isFuture ? '历史密文全部泄密' : '今天已在倒计时'}</span>
+            <h4>互联网加密通信（TLS / HTTPS）</h4>
+            <span class="status-chip tone-${isFuture ? 'amber' : 'btc'} mono">${isFuture ? '历史密文可能追溯泄密' : '保密窗口已开始计时'}</span>
           </div>
           <div class="step-list">
-            <div class="step-item ${!isFuture ? 'hl-warn' : ''}">
-              <span class="mono step-kicker">01 · 保护对象</span>
-              <strong>需要长期保密的通信密文</strong>
-              <p>金融传输、政务通信、医疗与企业内网隐私流量。</p>
+            <div class="step-item">
+              <span class="mono step-kicker">01 · 核心目标</span>
+              <strong>保护必须长期保密的传输密文</strong>
+              <p>政务通信、金融数据、医疗记录与企业内部加密流量。</p>
             </div>
-            <div class="step-item hl-danger">
-              <span class="mono step-kicker">02 · 攻击模型</span>
+            <div class="step-item">
+              <span class="mono step-kicker">02 · 威胁模型</span>
               <strong>Harvest Now, Decrypt Later（先截获、后解密）</strong>
               <p>${isFuture
-                ? '对手拿出十年前录下的加密流量，用量子计算机破解密钥交换，历史秘密瞬间曝光。'
-                : '即便今天还没有量子计算机，对手今天录下密文存进硬盘，未来解开依然有极高价值。'}</p>
+                ? '对手取出多年前录下的加密流量，利用量子计算破解当年的密钥交换，历史秘密被追溯曝光。'
+                : '即使今天没有可用量子计算机，现在录下密文并长期存盘，未来解开仍可能造成实质泄密。'}</p>
             </div>
-            <div class="step-item ${isFuture ? 'hl-danger' : 'hl-warn'}">
-              <span class="mono step-kicker">03 · 紧迫原因</span>
-              <strong>今天发出的密文，必须保证十年后依然安全</strong>
-              <p>因此大型互联网基础设施必须提前数年切换后量子密钥交换。</p>
+            <div class="step-item">
+              <span class="mono step-kicker">03 · 时间窗口</span>
+              <strong>今天发出的密文，必须保证未来十年依然保密</strong>
+              <p>因此云服务与互联网基础设施普遍需要提前数年切换后量子密钥交换。</p>
             </div>
           </div>
         </div>
@@ -261,196 +395,181 @@ function initThreatLab() {
         <div class="open-col ${isFuture ? 'rule-btc' : 'rule-blue'}">
           <div class="open-col-head">
             <h4>比特币网络（公开账本 + 数字签名）</h4>
-            <span class="signal-badge ${isFuture ? 'warn' : 'safe'}">${isFuture ? '仅暴露公钥面临盗币风险' : '无密文可事后解密'}</span>
+            <span class="status-chip tone-${isFuture ? 'amber' : 'mint'} mono">${isFuture ? '已公开公钥面临签名伪造风险' : '无密文可供事后解密'}</span>
           </div>
           <div class="step-list">
-            <div class="step-item hl-safe">
-              <span class="mono step-kicker">01 · 保护对象</span>
-              <strong>链上没有密文，账本本来就是公开的</strong>
-              <p>比特币用密码学不是为了藏信息，而是用数字签名证明“你有权花费这笔钱”。</p>
+            <div class="step-item">
+              <span class="mono step-kicker">01 · 核心目标</span>
+              <strong>验证交易授权，账本数据本身完全公开</strong>
+              <p>比特币用密码学证明“你有权花费这笔 UTXO”，而不是隐藏账本内容。</p>
             </div>
-            <div class="step-item ${isFuture ? 'hl-danger' : 'hl-safe'}">
-              <span class="mono step-kicker">02 · 攻击模型</span>
-              <strong>${isFuture ? '从已暴露公钥反推私钥，伪造转账签名' : '未暴露公钥的资产，今天录下链上数据也无从下手'}</strong>
+            <div class="step-item">
+              <span class="mono step-kicker">02 · 威胁模型</span>
+              <strong>${isFuture ? '从已公开公钥反推私钥并伪造花费签名' : '未公开公钥的哈希输出，今天录下链上数据无从下手'}</strong>
               <p>${isFuture
-                ? '早期 P2PK、重用地址和 Taproot 等已露公钥的 UTXO 面临离线破解；未重用哈希地址仅在广播进内存池的数分钟窗口暴露。'
-                : '当前没有实用级量子计算机能攻破 secp256k1；保持“一笔一址”时，公钥根本未上链。'}</p>
+                ? 'P2PK、复用老地址与 Taproot 等已露公钥的输出面临离线攻击；未复用哈希地址仅在交易广播确认前的短暂窗口公开公钥。'
+                : '截至 2026-12-12 公开资料尚无实用量子攻击；未花过且未复用的哈希地址甚至没有把原始公钥放到链上。'}</p>
             </div>
-            <div class="step-item ${isFuture ? 'hl-warn' : 'hl-safe'}">
-              <span class="mono step-kicker">03 · 真正的紧迫点</span>
-              <strong>不是“明天被破”，而是“共识软分叉与全网迁移耗时数年”</strong>
-              <p>开发者现在起草提案，是为了给漫长的审查与钱包升级留足缓冲时间。</p>
+            <div class="step-item">
+              <span class="mono step-kicker">03 · 真正需要提前准备的原因</span>
+              <strong>去中心化软分叉、公开评审与全网钱包迁移耗时数年</strong>
+              <p>核心开发者在 2026 年底将后量子签名列为最高优先级，是为了给漫长的共识与生态过渡留出缓冲。</p>
             </div>
           </div>
         </div>
       </div>
+
       <p class="editorial-footnote">
-        <strong>中立校准：</strong>拆开这两种模型，不是说比特币无需准备——恰恰相反，去中心化网络升级极慢，提前启动草案非常合理。但把互联网 TLS 的时间表直接等同于“比特币只剩一年寿命”，是对两种密码学机制的典型误读。${citeBadge('optech')}
+        <strong>你刚刚观察到了什么：</strong>拆清这两种威胁模型，并不是说比特币可以高枕无忧——恰恰相反，去中心化升级很慢，提前起草方案很合理；但把互联网 TLS 的迁移时间表直接等同于“比特币倒计时”，属于典型的概念混淆。${citeBadge('optech')} ${citeBadge('delving3166')}
       </p>
+
+      <details class="tech-expand">
+        <summary class="mono">展开技术细节与原始资料</summary>
+        <p>TLS 1.3 的后量子升级核心是密钥封装机制（KEM，如 ML-KEM / FIPS 203），用于保护会话密钥不被追溯解密；而比特币需要的是后量子数字签名（如 SHRINCS / SLH-DSA / ML-DSA），且必须兼顾永久存档在区块链上的字节体积与全节点验证成本。</p>
+        <div class="link-strip" style="margin-top:10px;">
+          <a class="inline-source-link" href="https://bitcoinops.org/en/topics/quantum-resistance/" target="_blank" rel="noopener noreferrer">Bitcoin Optech 量子专题 ↗</a>
+          <a class="inline-source-link" href="https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" target="_blank" rel="noopener noreferrer">Delving #3166 开发者联合声明 ↗</a>
+        </div>
+      </details>
     `;
   }
 
   panel.addEventListener('click', (e) => {
+    const shareBtn = e.target.closest('[data-share-url]');
+    if (shareBtn) { copyTextWithFeedback(shareBtn, shareBtn.dataset.shareUrl, '✓ 已复制实验链接'); return; }
     const btn = e.target.closest('.seg-btn');
     if (btn) {
       mode = btn.dataset.mode;
+      updateUrlParams({ lab: 'threat', mode });
       render();
     }
   });
   render();
 }
 
-function initCryptoLab() {
+/* ===========================================================
+   LAB C: Shor vs Grover — Asymmetric Quantum Impact
+=========================================================== */
+function initCryptoLab(initialParams) {
   const panel = document.getElementById('panel-crypto');
-  let scenario = 'today';
+  let scenario = initialParams.sc === 'crqc' ? 'crqc' : 'today';
 
   function render() {
     const isCrqc = scenario === 'crqc';
-    if (isEn) {
-      panel.innerHTML = `
-        <div class="lab-top-row">
-          <div>
-            <h3>Bitcoin's Two Cryptographic Pillars: Quantum Does Not Break Both Equally</h3>
-            <p>Toggle hardware assumptions to see why PQSB, BIP-360, and SHRINCS all anchor their security on hashes.</p>
-          </div>
-          <div class="seg-switch" role="group" aria-label="Select compute assumption">
-            <button type="button" class="seg-btn safe ${!isCrqc ? 'active' : ''}" data-sc="today">Reality Today (2026)</button>
-            <button type="button" class="seg-btn danger ${isCrqc ? 'active' : ''}" data-sc="crqc">Hypothetical Future CRQC</button>
-          </div>
-        </div>
-        <div class="open-two-col">
-          <div class="open-col rule-coral">
-            <div class="open-col-head">
-              <h4>Pillar 1 · Elliptic Curve Signatures (secp256k1)</h4>
-              <span class="signal-badge ${isCrqc ? 'danger' : 'safe'}">${isCrqc ? 'Broken by Shor\'s Algorithm' : 'Currently Secure'}</span>
-            </div>
-            <p class="plain-note">Powers today's <strong>ECDSA / Schnorr</strong> signatures that verify spending authorization.</p>
-            <div class="meter-wrap">
-              <div class="meter-labels mono">
-                <span>Effective Security</span>
-                <span class="${isCrqc ? 'accent-coral' : 'accent-blue'}">${isCrqc ? 'Collapsed (polynomial-time key recovery)' : '~128-bit classical security'}</span>
-              </div>
-              <div class="meter-track">
-                <div class="meter-bar-fill" style="width:${isCrqc ? '8%' : '92%'};background:${isCrqc ? 'var(--alert-coral)' : 'var(--wave-blue)'};"></div>
-              </div>
-            </div>
-            <div class="spec-lines">
-              <div class="spec-line"><span>Quantum Algorithm</span><span class="accent-coral">Shor's Algorithm (exponential speedup)</span></div>
-              <div class="spec-line"><span>Prerequisite</span><span>Exposed on-chain public key + large-scale fault-tolerant logical qubits</span></div>
-            </div>
-          </div>
-
-          <div class="open-col rule-blue">
-            <div class="open-col-head">
-              <h4>Pillar 2 · Hash Functions (SHA-256)</h4>
-              <span class="signal-badge safe">${isCrqc ? 'Resilient (quadratic reduction only)' : 'Highly Resilient'}</span>
-            </div>
-            <p class="plain-note">Powers <strong>PoW mining, address hash shielding (HASH160)</strong>, and hash-based PQ signatures (SHRINCS / SLH-DSA).</p>
-            <div class="meter-wrap">
-              <div class="meter-labels mono">
-                <span>Preimage Security</span>
-                <span class="accent-blue">${isCrqc ? '~128-bit (still infeasible)' : '256-bit classical security'}</span>
-              </div>
-              <div class="meter-track">
-                <div class="meter-bar-fill" style="width:${isCrqc ? '76%' : '100%'};background:var(--wave-blue);"></div>
-              </div>
-            </div>
-            <div class="spec-lines">
-              <div class="spec-line"><span>Quantum Algorithm</span><span class="accent-blue">Grover's Algorithm (quadratic speedup only)</span></div>
-              <div class="spec-line"><span>Real Impact</span><span>Reduces 2²⁵⁶ search space to 2¹²⁸—still physically unbreakable</span></div>
-            </div>
-          </div>
-        </div>
-        <p class="editorial-footnote">
-          <strong>Key Takeaway:</strong> Quantum computing is a <strong>qualitative break</strong> for elliptic curves, but only a <strong>quantitative halving</strong> for SHA-256. Bitcoin's post-quantum roadmap is therefore about replacing ECDSA / Schnorr with hash-based or lattice-based signatures. ${citeBadge('optech')} ${citeBadge('pqsb')}
-        </p>
-      `;
-      return;
-    }
+    const shareUrl = buildShareUrl({ lab: 'crypto', sc: scenario });
 
     panel.innerHTML = `
+      <div class="lab-intro-bar">
+        <div>
+          <span class="mono lab-one-liner-tag">一句话结论</span>
+          <p class="lab-one-liner">量子计算机不是“万能密码粉碎机”：Shor 算法对椭圆曲线是指数级理论突破，而 Grover 算法对 SHA-256 哈希只有远弱得多的平方级搜索加速。</p>
+        </div>
+        <button type="button" class="copy-share-btn mono" data-share-url="${escapeHtml(shareUrl)}">复制当前实验链接</button>
+      </div>
+
       <div class="lab-top-row">
         <div>
-          <h3>比特币的两道密码学防线：量子并不会同时击穿它们</h3>
-          <p>切换算力假设，看清为什么 PQSB、BIP-360 和 SHRINCS 全部把重心放在哈希之上。</p>
+          <h3>量子计算机对所有密码都同样有效吗？</h3>
+          <p>切换算力假设，对比椭圆曲线离散对数与哈希原像搜索在经典计算与理论容错量子计算下的数量级差异。</p>
         </div>
         <div class="seg-switch" role="group" aria-label="选择算力假设">
           <button type="button" class="seg-btn safe ${!isCrqc ? 'active' : ''}" data-sc="today">现实算力（2026）</button>
-          <button type="button" class="seg-btn danger ${isCrqc ? 'active' : ''}" data-sc="crqc">假设未来出现容错大型量子机（CRQC）</button>
+          <button type="button" class="seg-btn ${isCrqc ? 'active' : ''}" data-sc="crqc">理论假设：未来容错量子机（CRQC）</button>
         </div>
       </div>
+
       <div class="open-two-col">
-        <div class="open-col rule-coral">
+        <div class="open-col rule-btc">
           <div class="open-col-head">
-            <h4>防线一 · 椭圆曲线签名（secp256k1）</h4>
-            <span class="signal-badge ${isCrqc ? 'danger' : 'safe'}">${isCrqc ? '被 Shor 算法击穿' : '当前安全'}</span>
+            <h4>椭圆曲线离散对数（secp256k1）</h4>
+            <span class="status-chip tone-${isCrqc ? 'amber' : 'mint'} mono">${isCrqc ? 'Shor 算法理论可解' : '当前无实用攻击'}</span>
           </div>
-          <p class="plain-note">支撑现行 <strong>ECDSA / Schnorr</strong> 签名，用来验证资产花费权限。</p>
+          <p class="plain-note">支撑现行 ${termLink('ECDSA')} 与 ${termLink('Schnorr')} 数字签名。理论复杂度从指数级降至多项式时间。</p>
           <div class="meter-wrap">
             <div class="meter-labels mono">
-              <span>有效安全强度</span>
-              <span class="${isCrqc ? 'accent-coral' : 'accent-blue'}">${isCrqc ? '崩溃（多项式时间反推私钥）' : '~128-bit 经典安全'}</span>
+              <span>理论有效安全强度（简化图示）</span>
+              <span class="${isCrqc ? 'accent-btc' : 'accent-blue'}">${isCrqc ? '多项式时间可求解（需公钥已公开）' : '~128-bit 经典安全'}</span>
             </div>
             <div class="meter-track">
-              <div class="meter-bar-fill" style="width:${isCrqc ? '8%' : '92%'};background:${isCrqc ? 'var(--alert-coral)' : 'var(--wave-blue)'};"></div>
+              <div class="meter-bar-fill" style="width:${isCrqc ? '10%' : '86%'};background:${isCrqc ? 'var(--btc-orange)' : 'var(--wave-blue)'};"></div>
             </div>
           </div>
           <div class="spec-lines">
-            <div class="spec-line"><span>对应量子算法</span><span class="accent-coral">Shor 算法（指数级加速）</span></div>
-            <div class="spec-line"><span>攻击成立前提</span><span>必须先看到链上公钥 + 具备数百至上千个高质量容错逻辑量子比特</span></div>
+            <div class="spec-line"><span>对应量子算法</span><span class="accent-btc">Shor 算法（指数级理论加速）</span></div>
+            <div class="spec-line"><span>成立前提</span><span>公钥已公开 + 大规模容错逻辑量子比特（理论逻辑比特数 ≠ 当下噪声物理比特能力）</span></div>
           </div>
         </div>
 
         <div class="open-col rule-blue">
           <div class="open-col-head">
-            <h4>防线二 · 哈希函数（SHA-256）</h4>
-            <span class="signal-badge safe">${isCrqc ? '依然稳固（仅平方级折半）' : '高度稳固'}</span>
+            <h4>哈希原像搜索（SHA-256）</h4>
+            <span class="status-chip tone-mint mono">${isCrqc ? '仍保持极高搜索壁垒' : '高度稳固'}</span>
           </div>
-          <p class="plain-note">支撑 <strong>PoW 挖矿、地址哈希遮蔽（HASH160）</strong> 与纯哈希后量子签名（SHRINCS / SLH-DSA）。</p>
+          <p class="plain-note">支撑 PoW 挖矿、地址哈希遮蔽与纯哈希后量子签名（如 ${termLink('SHRINCS')} / ${termLink('SLH-DSA')}）。</p>
           <div class="meter-wrap">
             <div class="meter-labels mono">
-              <span>原像搜索安全强度</span>
-              <span class="accent-blue">${isCrqc ? '~128-bit（仍不可穷举）' : '256-bit 经典安全'}</span>
+              <span>理想模型下原像搜索壁垒</span>
+              <span class="accent-blue">${isCrqc ? '理想上界 ~128-bit（现实受并行与电路深度制约）' : '256-bit 经典原像搜索'}</span>
             </div>
             <div class="meter-track">
-              <div class="meter-bar-fill" style="width:${isCrqc ? '76%' : '100%'};background:var(--wave-blue);"></div>
+              <div class="meter-bar-fill" style="width:${isCrqc ? '74%' : '100%'};background:var(--wave-blue);"></div>
             </div>
           </div>
           <div class="spec-lines">
-            <div class="spec-line"><span>对应量子算法</span><span class="accent-blue">Grover 算法（仅平方级加速）</span></div>
-            <div class="spec-line"><span>实际影响</span><span>把 2²⁵⁶ 搜索空间降至 2¹²⁸——在物理尺度下依然牢不可破</span></div>
+            <div class="spec-line"><span>对应量子算法</span><span class="accent-blue">Grover 算法（至多平方级理论加速）</span></div>
+            <div class="spec-line"><span>注意边界</span><span>不能把 Grover 机械简化为“所有哈希场景安全位数直接减半”；实际并行加速与碰撞攻击模型各有不同</span></div>
           </div>
         </div>
       </div>
+
       <p class="editorial-footnote">
-        <strong>核心结论：</strong>量子对椭圆曲线是<strong>质变打击</strong>，对 SHA-256 只是<strong>量变折半</strong>。因此比特币后量子升级的本质，是用基于哈希或格密码的新签名逐步替换 ECDSA / Schnorr。${citeBadge('optech')} ${citeBadge('pqsb')}
+        <strong>你刚刚观察到了什么：</strong>理论复杂度不直接等同于现实破解时间，但两种算法的渐近差距解释了为什么社区把升级重点放在替换椭圆曲线签名、并高度看重基于 SHA-256 的纯哈希签名方案。${citeBadge('optech')} ${citeBadge('nist')}
       </p>
+
+      <details class="tech-expand">
+        <summary class="mono">展开简化模型假设与原始资料</summary>
+        <p>图示进度条仅用于直观呈现“多项式时间攻击”与“指数级搜索空间”之间的数量级差异，不代表精确硬件破解时间。此外，不同场景下的经典伪造安全位数不能直接等同于量子安全位数。</p>
+        <div class="link-strip" style="margin-top:10px;">
+          <a class="inline-source-link" href="https://bitcoinops.org/en/topics/quantum-resistance/" target="_blank" rel="noopener noreferrer">Bitcoin Optech 量子专题 ↗</a>
+          <a class="inline-source-link" href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener noreferrer">NIST PQC 官方声明 ↗</a>
+        </div>
+      </details>
     `;
   }
 
   panel.addEventListener('click', (e) => {
+    const shareBtn = e.target.closest('[data-share-url]');
+    if (shareBtn) { copyTextWithFeedback(shareBtn, shareBtn.dataset.shareUrl, '✓ 已复制实验链接'); return; }
     const btn = e.target.closest('.seg-btn');
     if (btn) {
       scenario = btn.dataset.sc;
+      updateUrlParams({ lab: 'crypto', sc: scenario });
       render();
     }
   });
   render();
 }
 
-function initBlockLab() {
+/* ===========================================================
+   LAB D: 4M WU Block Weight Simulator (Explicit Specs vs Estimates)
+=========================================================== */
+function initBlockLab(initialParams) {
   const panel = document.getElementById('panel-block');
-  let selectedAlgoId = 'slhdsa128s';
+  const validIds = SIGNATURE_ALGOS.map((a) => a.id);
+  let selectedAlgoId = validIds.includes(initialParams.algo) ? initialParams.algo : 'shrincs_stateful';
   let adoptionPct = 100;
 
   const BLOCK_LIMIT_WU = 4000000;
-  const BASE_WU = 444;
+  const NON_WITNESS_BYTES = 95; // simplified 1-input 2-output base transaction bytes (non-witness)
+  const BASE_OVERHEAD_WU = NON_WITNESS_BYTES * 4; // 380 WU
+  const BASE_WU = 444; // 380 + 64B Schnorr witness
   const BASE_TX = Math.floor(BLOCK_LIMIT_WU / BASE_WU);
+  const BASE_TPS = (BASE_TX / 600).toFixed(2);
 
   function render() {
-    const algo = SIGNATURE_ALGOS.find((a) => a.id === selectedAlgoId);
+    const algo = SIGNATURE_ALGOS.find((a) => a.id === selectedAlgoId) || SIGNATURE_ALGOS[0];
     const p = adoptionPct / 100;
-    const avgWu = algo.id === 'schnorr' ? BASE_WU : p * algo.txWeightWU + (1 - p) * BASE_WU;
+    const avgWu = algo.id === 'schnorr' ? BASE_WU : Math.round(p * algo.txWeightWU + (1 - p) * BASE_WU);
     const txPerBlock = Math.floor(BLOCK_LIMIT_WU / avgWu);
     const tps = (txPerBlock / 600).toFixed(2);
     const dropPct = (((txPerBlock - BASE_TX) / BASE_TX) * 100).toFixed(1);
@@ -461,31 +580,39 @@ function initBlockLab() {
 
     const cellsHtml = Array.from({ length: 100 }, (_, i) => {
       if (i < schnorrShareCells) return '<span class="m-cell c-blue"></span>';
-      if (i < survivingCells) return `<span class="m-cell ${algo.severity === 'danger' ? 'c-coral' : 'c-btc'}"></span>`;
+      if (i < survivingCells) return `<span class="m-cell ${algo.id === 'schnorr' ? 'c-blue' : 'c-btc'}"></span>`;
       return '<span class="m-cell"></span>';
     }).join('');
 
     const maxBytes = 7888;
     const sizeBarsHtml = SIGNATURE_ALGOS.map((a) => {
-      const widthPct = Math.max(2, (a.totalBytes / maxBytes) * 100);
+      const widthPct = Math.max(2, (a.sumBytes / maxBytes) * 100);
       const isCur = a.id === algo.id;
-      const color = a.id === 'schnorr' ? 'var(--wave-blue)' : a.severity === 'danger' ? 'var(--alert-coral)' : 'var(--btc-orange)';
+      const color = a.id === 'schnorr' ? 'var(--wave-blue)' : 'var(--btc-orange)';
       return `
         <div class="size-row" style="${isCur ? 'color:var(--text-primary);font-weight:600;' : 'color:var(--text-muted);'}">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name.split(' ')[0]}</span>
-          <div class="size-track"><div class="size-fill" style="width:${widthPct}%;background:${color};opacity:${isCur ? 1 : 0.4};"></div></div>
-          <span class="mono" style="text-align:right;">${a.totalBytes.toLocaleString()} B</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.name.split('（')[0].split(' (')[0])}</span>
+          <div class="size-track"><div class="size-fill" style="width:${widthPct}%;background:${color};opacity:${isCur ? 1 : 0.35};"></div></div>
+          <span class="mono" style="text-align:right;">${a.sumBytes.toLocaleString()} B</span>
         </div>
       `;
     }).join('');
 
+    const shareUrl = buildShareUrl({ lab: 'block', algo: selectedAlgoId });
+
     panel.innerHTML = `
+      <div class="lab-intro-bar">
+        <div>
+          <span class="mono lab-one-liner-tag">一句话结论</span>
+          <p class="lab-one-liner">BIP-340 Schnorr 签名本体仅 64 字节，而候选后量子签名在 548 至 7,856 字节之间——在不修改 4M WU 区块上限的前提下，单块可装入的交易数量会明显下降。</p>
+        </div>
+        <button type="button" class="copy-share-btn mono" data-share-url="${escapeHtml(shareUrl)}">复制当前实验链接</button>
+      </div>
+
       <div class="lab-top-row">
         <div>
-          <h3>${isEn ? '4M WU Block-Space Bill: Why Bitcoin Cannot "Swap Locks Overnight"' : '4M WU 区块空间账单：为什么不能“明天就一键换锁”？'}</h3>
-          <p>${isEn
-            ? `Pick a candidate post-quantum signature and drag the adoption slider to see undiscounted block-capacity impact (exact witness weight rules depend on final BIPs). ${citeBadge('regtest')}`
-            : `选择候选后量子签名算法并拖动采用率滑块，直观感受无额外见证折扣时的区块吞吐代价（具体权重规则待最终 BIP 核定）。${citeBadge('regtest')}`}</p>
+          <h3>如果比特币换成抗量子签名，一个区块还能装下多少交易？</h3>
+          <p>选择签名方案并拖动使用比例滑块，将现行基准与简化模型估算并排对比（理论估算不等于未来主网确定性能）。${citeBadge('bip141')} ${citeBadge('bip340')}</p>
         </div>
       </div>
 
@@ -493,14 +620,14 @@ function initBlockLab() {
         <div>
           <div class="algo-rows">
             ${SIGNATURE_ALGOS.map((a) => `
-              <button type="button" class="algo-row-btn ${a.id === algo.id ? 'active' : ''}" data-algo="${a.id}">
+              <button type="button" class="algo-row-btn ${a.id === algo.id ? 'active' : ''}" data-algo="${escapeHtml(a.id)}">
                 <div class="algo-row-main">
-                  <strong>${a.name}</strong>
-                  <span>${a.family} · ${isEn ? `Pubkey ${a.pubkeyBytes}B + Sig ${a.sigBytes}B` : `公钥 ${a.pubkeyBytes}B + 签名 ${a.sigBytes}B`}</span>
+                  <strong>${escapeHtml(a.name)}</strong>
+                  <span>${escapeHtml(a.family)} · 签名本体 ${a.sigBytes}B · 公钥 ${a.pubkeyBytes}B · 合计 ${a.sumBytes}B</span>
                 </div>
                 <div class="algo-row-num mono">
-                  <div>${a.totalBytes.toLocaleString()} B</div>
-                  <div style="font-size:0.68rem;color:var(--text-muted);">${a.txWeightWU} WU (${a.ratio.toFixed(2)}x)</div>
+                  <div>估算 ${a.txWeightWU} WU</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">${a.ratio.toFixed(2)}x 基准</div>
                 </div>
               </button>
             `).join('')}
@@ -508,41 +635,68 @@ function initBlockLab() {
 
           <div class="slider-strip">
             <div class="slider-strip-head">
-              <span>${isEn ? 'Share of Block Transactions Using This Scheme' : '该签名在区块中的交易占比'}</span>
-              <strong class="mono accent-btc">${algo.id === 'schnorr' ? (isEn ? '100% (Baseline)' : '100%（基准）') : `${adoptionPct}%`}</strong>
+              <span>区块中采用该签名方案的交易比例</span>
+              <strong class="mono accent-btc">${algo.id === 'schnorr' ? '100%（基准）' : `${adoptionPct}%`}</strong>
             </div>
-            <input type="range" id="adoption-slider" min="10" max="100" step="10" value="${adoptionPct}" ${algo.id === 'schnorr' ? 'disabled' : ''} />
+            <input type="range" id="adoption-slider" min="10" max="100" step="10" value="${adoptionPct}" ${algo.id === 'schnorr' ? 'disabled' : ''} aria-label="采用比例滑块" />
           </div>
         </div>
 
         <div>
-          <div class="kpi-strip">
-            <div class="kpi-unit"><span class="mono">${isEn ? 'TX / BLOCK (4M WU)' : '单块容量（4M WU）'}</span><strong>${txPerBlock.toLocaleString()}</strong></div>
-            <div class="kpi-unit"><span class="mono">${isEn ? 'THEORETICAL TPS' : '理论吞吐（TPS）'}</span><strong>${tps}</strong></div>
-            <div class="kpi-unit"><span class="mono">${isEn ? 'CAPACITY DELTA' : '相对基准降幅'}</span><strong class="${algo.id === 'schnorr' ? 'accent-blue' : 'accent-coral'}">${algo.id === 'schnorr' ? '0%' : `${dropPct}%`}</strong></div>
+          <div class="baseline-compare-grid">
+            <div class="compare-unit">
+              <span class="mono">现行基准（Schnorr 1入2出）</span>
+              <strong>${BASE_TX.toLocaleString()} 笔/块</strong>
+              <small class="mono">约 ${BASE_TPS} TPS · 444 WU/笔</small>
+            </div>
+            <div class="compare-unit is-sim">
+              <span class="mono">当前模拟估算（${adoptionPct}% 占比）</span>
+              <strong>${txPerBlock.toLocaleString()} 笔/块</strong>
+              <small class="mono">约 ${tps} TPS · 均重 ${avgWu} WU · ${algo.id === 'schnorr' ? '0%' : `${dropPct}%`}</small>
+            </div>
           </div>
 
-          <div class="mono" style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);">
-            <span>${isEn ? 'Surviving Capacity Matrix (1 cell ≈ 1% baseline)' : '相对吞吐残存矩阵（每格 ≈ 1% 基准容量）'}</span>
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-muted);margin-top:18px;">
+            <span>同尺度区块容量填充对照（每格 ≈ 1% 基准单块笔数）</span>
             <span>${survivingCells}% / 100%</span>
           </div>
           <div class="matrix-grid">${cellsHtml}</div>
 
           <div class="size-compare">
-            <div class="mono" style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;">${isEn ? 'Pubkey + Signature Footprint Comparison (Bytes)' : '公钥 + 签名总字节对比（Bytes）'}</div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">公钥 + 签名合计字节对比（规格/草案值）</div>
             ${sizeBarsHtml}
           </div>
 
-          <p class="editorial-footnote" style="margin-top:20px;"><strong>${isEn ? 'Engineering Trade-off: ' : '工程权衡：'}</strong>${algo.note}</p>
+          <div class="formula-box mono">
+            <div><strong>透明估算公式（简化 1入2出模型，非主网实测）：</strong></div>
+            <div>txWeightWU ≈ ${BASE_OVERHEAD_WU} WU（非见证基础 95B × 4） + 见证数据 ${algo.witnessBytesInModel} B × 1 = ${algo.txWeightWU} WU</div>
+            <div>单块理论笔数 = floor(4,000,000 / 平均交易权重 ${avgWu} WU) = ${txPerBlock.toLocaleString()} 笔</div>
+            <div style="color:var(--text-muted);margin-top:4px;">数据口径：${escapeHtml(algo.dataBasis)}</div>
+          </div>
+
+          <p class="editorial-footnote" style="margin-top:16px;"><strong>工程权衡：</strong>${escapeHtml(algo.note)}</p>
         </div>
       </div>
+
+      <details class="tech-expand" style="margin-top:20px;">
+        <summary class="mono">展开测试条件、例外说明与原始规范</summary>
+        <p>1）BIP-340 Schnorr 签名本体为 64 字节、x-only 公钥为 32 字节（合计 96 字节）；在 P2TR 密钥路径花费中，公钥位于前序输出脚本，花费见证仅含 64 字节签名，因此不能将 96 字节直接称为“签名本体大小”。2）不同输入/输出数量、脚本路径、多签或未来可能引入的新见证权重规则都会改变真实交易大小，本模拟器仅用于直观展示数量级关系。</p>
+        <div class="link-strip" style="margin-top:10px;">
+          <a class="inline-source-link" href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener noreferrer">BIP-141 区块权重规范 ↗</a>
+          <a class="inline-source-link" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" target="_blank" rel="noopener noreferrer">BIP-340 Schnorr 规范 ↗</a>
+          <a class="inline-source-link" href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener noreferrer">NIST FIPS 204 / 205 参数 ↗</a>
+        </div>
+      </details>
     `;
   }
 
   panel.addEventListener('click', (e) => {
+    const shareBtn = e.target.closest('[data-share-url]');
+    if (shareBtn) { copyTextWithFeedback(shareBtn, shareBtn.dataset.shareUrl, '✓ 已复制实验链接'); return; }
     const btn = e.target.closest('.algo-row-btn');
     if (btn) {
       selectedAlgoId = btn.dataset.algo;
+      updateUrlParams({ lab: 'block', algo: selectedAlgoId });
       render();
     }
   });
@@ -568,26 +722,33 @@ function switchLab(labName) {
   });
 }
 
-function initLabTabs() {
-  const params = new URLSearchParams(window.location.search);
-  switchLab(params.get('lab') || 'xray');
+function initLabTabs(initialParams) {
+  switchLab(initialParams.lab || 'xray');
 
   document.querySelector('.tab-rail').addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-rail-btn');
     if (!btn) return;
     switchLab(btn.dataset.lab);
-    const url = new URL(window.location.href);
-    url.searchParams.set('lab', btn.dataset.lab);
-    window.history.replaceState({}, '', url);
+    updateUrlParams({ lab: btn.dataset.lab });
   });
 }
 
+const params = new URLSearchParams(window.location.search);
+const initialParams = {
+  lab: params.get('lab') || 'xray',
+  type: params.get('type') || '',
+  scenario: params.get('scenario') || '',
+  mode: params.get('mode') || '',
+  sc: params.get('sc') || '',
+  algo: params.get('algo') || '',
+};
+
 initActiveNav();
-initXrayLab();
-initThreatLab();
-initCryptoLab();
-initBlockLab();
-initLabTabs();
+initXrayLab(initialParams);
+initThreatLab(initialParams);
+initCryptoLab(initialParams);
+initBlockLab(initialParams);
+initLabTabs(initialParams);
 initCitationPopover();
 initGlossaryDrawer();
 initCopyButtons();

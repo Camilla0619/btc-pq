@@ -1,0 +1,76 @@
+{
+  "updatedAt": "2026-12-12",
+  "privacyPromise": "所有选项仅在当前浏览器内存中计算，不会发送任何数据，也不要求你连接钱包或输入真实地址、余额、助记词、私钥或 xpub。",
+  "q1": {
+    "id": "custody",
+    "stepLabel": "第 1 步 · 了解存放方式",
+    "title": "你的比特币通常放在哪里？",
+    "note": "交易所、软件钱包、硬件钱包和多签属于不同维度，实际使用中可能有交叉。选最符合你当前主要情况的一项即可，后续步骤可以补充。",
+    "options": [
+      { "value": "exchange", "code": "A", "title": "交易所账户", "desc": "例如 Binance、Coinbase、OKX 等交易平台账户内", "icon": "exchange" },
+      { "value": "software", "code": "B", "title": "自己管理的手机或电脑钱包", "desc": "自己备份助记词的软件钱包（如 BlueWallet、Sparrow 等）", "icon": "mobile" },
+      { "value": "hardware", "code": "C", "title": "硬件钱包（冷钱包）", "desc": "通过独立硬件设备签名（如 Ledger、Trezor、Coldcard 等）", "icon": "hardware" },
+      { "value": "multisig", "code": "D", "title": "多签钱包（Multisig）", "desc": "需要多个密钥共同授权才能转出，例如 2-of-3", "icon": "multisig" },
+      { "value": "unsure", "code": "E", "title": "我不太确定", "desc": "分不清钱包和交易所，或者不知道怎么判断存放方式", "icon": "unsure" },
+      { "value": "no_btc", "code": "F", "title": "我还没有比特币，只是想了解", "desc": "想用模拟案例提前搞懂量子计算和比特币的关系", "icon": "learn" }
+    ]
+  },
+  "addressPrefixes": [
+    { "value": "bc1q", "prefix": "bc1q 开头", "sample": "bc1q9x7k...示例...m4t28u", "hint": "可能是 42 位单签（P2WPKH）或 62 位脚本（P2WSH）" },
+    { "value": "bc1p", "prefix": "bc1p 开头", "sample": "bc1p5d8n...示例...w7c3z0", "hint": "常见于 Taproot（P2TR），输出本身含微调公钥" },
+    { "value": "3", "prefix": "3 开头", "sample": "3J98t1...示例...W1a2B3", "hint": "主网 P2SH 脚本哈希（可能是多签或嵌套隔离见证）" },
+    { "value": "1", "prefix": "1 开头", "sample": "1A1zP1...示例...DivfNa", "hint": "主网传统单签地址（P2PKH）" },
+    { "value": "other", "prefix": "其他格式", "sample": "例如早期脚本、闪电发票或不明格式", "hint": "需结合具体钱包软件进一步确认" },
+    { "value": "unknown", "prefix": "我不知道在哪里看", "sample": "点选后会展示模拟钱包查找示意图", "hint": "不需要把真实地址粘贴到本站" }
+  ],
+  "receiveHabits": [
+    { "value": "fresh", "title": "每次打开钱包获取新的收款地址", "desc": "大部分现代自托管钱包默认会在每次收款后自动换新地址" },
+    { "value": "reuse", "title": "经常复制之前使用过的地址", "desc": "例如从备忘录、聊天记录或交易所白名单里反复粘贴旧地址" },
+    { "value": "same_shown", "title": "钱包一直显示同一个地址", "desc": "部分简化钱包或静态收款设置不会自动切换新地址" },
+    { "value": "unsure", "title": "不记得 / 不确定", "desc": "没留意过收款地址是否变化" }
+  ],
+  "spentHistory": [
+    { "value": "yes", "title": "有过", "desc": "曾经从这个地址向外转出过比特币" },
+    { "value": "no", "title": "没有", "desc": "这个地址只用来收款，从未向外转出过" },
+    { "value": "unsure", "title": "不确定", "desc": "交易次数较多，记不清该地址是否曾作为支出输入" },
+    { "value": "dont_know_how", "title": "我不知道怎么判断", "desc": "查看通俗解释，了解为什么这一步重要" }
+  ],
+  "multisigQuestions": {
+    "scriptTypes": [
+      { "value": "p2sh", "label": "3 开头（传统 P2SH / 嵌套多签）" },
+      { "value": "p2wsh", "label": "62 位 bc1q（原生隔离见证 P2WSH）" },
+      { "value": "p2tr", "label": "bc1p（Taproot 脚本树多签）" },
+      { "value": "unknown", "label": "不确定内部脚本类型" }
+    ],
+    "thresholds": [
+      { "value": "2of3", "label": "常见 2-of-3 门限" },
+      { "value": "other", "label": "其他门限（如 3-of-5 / 2-of-2）" },
+      { "value": "unknown", "label": "不确定具体门限" }
+    ],
+    "coordinators": [
+      { "value": "yes", "label": "使用协调钱包自动派生新地址（如 Sparrow / Caravan / Unchained）" },
+      { "value": "static", "label": "长期反复往同一个静态多签地址打币" },
+      { "value": "unknown", "label": "不确定是否复用" }
+    ]
+  },
+  "sampleCases": [
+    {
+      "id": "case_fresh_bc1q",
+      "title": "示例 A：长期冷存的新手（bc1q、每次换新地址、从未转出）",
+      "desc": "模拟用硬件钱包以全新 42 位 bc1q 地址收款且从未转出的典型状态。",
+      "preset": { "custody": "hardware", "prefix": "bc1q", "receiveHabit": "fresh", "spentBefore": "no", "xpub": "no" }
+    },
+    {
+      "id": "case_p2sh_reuse",
+      "title": "示例 B：反复使用同一个 3 开头地址且曾转出",
+      "desc": "模拟曾从 3 开头地址转出过一笔，但仍有剩余资产留在该地址的情况。",
+      "preset": { "custody": "software", "prefix": "3", "receiveHabit": "reuse", "spentBefore": "yes", "xpub": "unsure" }
+    },
+    {
+      "id": "case_taproot",
+      "title": "示例 C：使用 Taproot（bc1p）收款",
+      "desc": "模拟使用现代 bc1p 地址收款，理解为什么输出公钥在创建时即公开。",
+      "preset": { "custody": "hardware", "prefix": "bc1p", "receiveHabit": "fresh", "spentBefore": "no", "xpub": "no" }
+    }
+  ]
+}
