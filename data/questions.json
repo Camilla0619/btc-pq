@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-18",
   "categories": [
     { "id": "all", "label": "全部问题" },
     { "id": "basics", "label": "基础问题" },
@@ -13,22 +13,22 @@
       "category": "basics",
       "categoryLabel": "基础问题",
       "title": "量子计算机真的能破解比特币吗？",
-      "shortAnswer": "截至 2026-12-15，公开研究与一手声明中没有任何证据表明存在能破解比特币现行签名（secp256k1）或哈希（SHA-256）的现实量子计算机。量子威胁目前属于“理论上成立、需要提前数年准备”的长期工程议题。",
+      "shortAnswer": "截至 2026-12-18，公开研究与一手声明中没有任何证据表明存在能破解比特币现行签名（secp256k1）或哈希（SHA-256）的现实量子计算机。量子威胁目前属于“理论上成立、需要提前数年准备”的长期工程议题。",
       "explanation": "理论上，具备大规模容错逻辑量子比特的未来机器（CRQC）可运行 Shor 算法，从已经公开在链上的椭圆曲线公钥反推私钥；但对 SHA-256 哈希只有远弱得多的 Grover 平方级加速。现实中的含噪量子设备距离运行此类攻击仍有明显差距。",
-      "conditions": "判断基于截至 2026-12-15 的公开密码学研究、ONCD/NSA/CISA 与 NIST 声明及比特币开发者联合声明；不代表对遥远未来的绝对保证。",
+      "conditions": "判断基于截至 2026-12-18 的公开密码学研究、ONCD/NSA/CISA 与 NIST 声明及比特币开发者联合声明；不代表对遥远未来的绝对保证。",
       "misconceptions": "把实验室“噪声物理量子比特数量创新高”直接等同于“可破解比特币的容错逻辑量子计算机已经造出来了”。",
       "takeaway": "当前无需因恐慌情绪匆忙转移资产或相信陌生“紧急迁移工具”，把注意力放在良好存币习惯与关注协议进展即可。",
       "relatedLabUrl": "./labs.html?lab=crypto",
       "relatedLabLabel": "在 Lab C 对比 Shor 与 Grover",
       "relatedProposalIds": ["bip360", "shrincs"],
-      "relatedEventIds": ["ruffing-move-off-secp256k1", "ai-ecc-weakness-rumor", "cloudflare-2027"],
+      "relatedEventIds": ["waystone-drops-tripwire", "ruffing-move-off-secp256k1", "ai-ecc-weakness-rumor", "cloudflare-2027"],
       "sources": [
+        { "label": "Bitcoin Optech #436（2026 年度回顾）", "url": "https://bitcoinops.org/en/newsletters/2026/12/18/" },
         { "label": "Delving #3166：9 位开发者联合声明（2026-12-03）", "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" },
-        { "label": "ONCD/NSA/CISA 联合声明（2026-12-02）", "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" },
-        { "label": "Bitcoin Optech 量子威胁专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
+        { "label": "ONCD/NSA/CISA 联合声明（2026-12-02）", "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" }
       ],
-      "verifiedAt": "2026-12-15",
-      "revisionHistory": ["2026-12-12：建立常青词条并核对 12-03 开发者联合声明", "2026-12-15：补充 ONCD/NSA/CISA 联合声明与 Tim Ruffing Delving #3588 核查联动"]
+      "verifiedAt": "2026-12-18",
+      "revisionHistory": ["2026-12-12：建立常青词条并核对 12-03 开发者联合声明", "2026-12-15：补充 ONCD/NSA/CISA 联合声明与 Tim Ruffing Delving #3588 核查联动", "2026-12-18：同步 Optech #436 与 Waystone 修订进展"]
     },
     {
       "id": "seed-phrase-quantum",
@@ -173,7 +173,7 @@
       "relatedLabUrl": "./check.html",
       "relatedLabLabel": "在“与我有关吗”查看交易所分支",
       "relatedProposalIds": ["shrincs"],
-      "relatedEventIds": ["cloudflare-2027"],
+      "relatedEventIds": ["coinbase-march-upgrade-claim", "cloudflare-2027"],
       "sources": [
         { "label": "Bitcoin.org 安全与防骗指南", "url": "https://bitcoin.org/en/scams" }
       ],
@@ -347,14 +347,14 @@
       "relatedLabUrl": "./matrix.html#bip361",
       "relatedLabLabel": "查看 BIP-361 争议与边界",
       "relatedProposalIds": ["bip361", "dormant_alt"],
-      "relatedEventIds": ["tripwire-off-switch-fight", "devs-drop-secp256k1-design"],
+      "relatedEventIds": ["waystone-drops-tripwire", "tripwire-off-switch-fight", "devs-drop-secp256k1-design"],
       "sources": [
-        { "label": "Delving #3338：明确对冻结旧币不表态", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338" },
-        { "label": "Delving #3485：Wuille 解释新输出 Tripwire 边界", "url": "https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485" },
+        { "label": "Delving #3789：Waystone 修订案（删去 Tripwire）", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+        { "label": "Delving #3338：原主设计对冻结旧币不表态", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338" },
         { "label": "BIP-361 PR #2402", "url": "https://github.com/bitcoin/bips/pull/2402" }
       ],
-      "verifiedAt": "2026-12-15",
-      "revisionHistory": ["2026-12-12：建立初版", "2026-12-15：关联 Tripwire 争论核查，明确 Tripwire 仅作用于新输出 ECC 叶"]
+      "verifiedAt": "2026-12-18",
+      "revisionHistory": ["2026-12-12：建立初版", "2026-12-15：关联 Tripwire 争论核查", "2026-12-18：同步 Waystone 修订案已删除 Tripwire"]
     },
     {
       "id": "satoshi-early-coins",

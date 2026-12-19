@@ -1,23 +1,23 @@
 {
-  "checkedDate": "2026-12-15",
-  "verifiedAt": "2026-12-15",
-  "updatedAt": "2026-12-15",
-  "edition": "第 3 期 · 2026-12-09 至 12-15 周度核查",
-  "summary": "本期三大进展：SHRINCS 正式提交至 bitcoin/bips（PR #2407）；BIP-360 合并 #2388 恢复深度 0 脚本执行并升至 0.13.0；社区辩论聚焦新输出内的 Tripwire 关闭机制，涌现 Hashcover、Golditree 等竞争设计；NIST 承诺的更激进淘汰时间表尚未发布。",
+  "checkedDate": "2026-12-18",
+  "verifiedAt": "2026-12-18",
+  "updatedAt": "2026-12-18",
+  "edition": "第 4 期 · 2026-12-15 至 12-18 周度核查",
+  "summary": "本期最大转折：12-07 主设计于 12-17 修订为 Waystone（Delving #3789），删去 Tripwire 与“预期关闭”，并将 SHRINCS 备用分支改为可选；SHRINCS 于 12-15 正式获分配编号 BIP-363（PR #2407 仍在评审）；NIST 承诺的更激进淘汰时间表仍未发布。",
   "essentials": [
     {
       "num": "01",
       "question": "比特币已经被量子计算机破解了吗？",
-      "status": "截至 2026-12-15 · 尚无实用攻击证据",
+      "status": "截至 2026-12-18 · 尚无实用攻击证据",
       "statusTone": "mint",
       "shortAnswer": "没有。截至最近核查，公开密码学文献、ONCD/NSA/CISA 声明及比特币开发者联合声明中，没有任何证据表明现实中存在能够破解比特币签名（secp256k1）或哈希（SHA-256）的量子计算机。",
-      "why": "量子计算对椭圆曲线的威胁（Shor 算法）在数学上成立，最新 arXiv 论文（2612.13694）也在分析未来多台量子机分摊延迟的理论极限，但仍距离现实容错硬件门槛很远。近期刷屏的政府与 AI 声明均未点名 secp256k1，ONCD/NSA/CISA 明示“不构成即时且广泛威胁”，Tim Ruffing 发帖也写明严重程度“我们确实不知道”、核心在于为漫长迁移尽早准备。",
-      "condition": "适用条件：基于截至 2026-12-15 的公开一手资料，不代表对未来数十年的绝对保证，也不预测具体 Q-Day 日期。",
+      "why": "量子计算对椭圆曲线的威胁（Shor 算法）在数学上成立，最新论文也在实证测算暴露存量（arXiv 2612.26891）与大签名区块吞吐代价（arXiv 2612.28210），但现实含噪硬件仍距离容错门槛很远。近期政府与 AI 声明均未点名 secp256k1，ONCD/NSA/CISA 明示“不构成即时且广泛威胁”，比特币开发者正按公开评审节奏起草长期迁移方案。",
+      "condition": "适用条件：基于截至 2026-12-18 的公开一手资料，不代表对未来数十年的绝对保证，也不预测具体 Q-Day 日期。",
       "primaryAction": { "label": "查看技术依据 →", "url": "./labs.html?lab=crypto" },
-      "secondaryAction": { "label": "看近期传闻核查", "url": "./pulse.html#ruffing-move-off-secp256k1" },
-      "sourceLabel": "ONCD/NSA/CISA 联合声明",
-      "sourceUrl": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/",
-      "verifiedAt": "2026-12-15"
+      "secondaryAction": { "label": "看近期传闻核查", "url": "./pulse.html#waystone-drops-tripwire" },
+      "sourceLabel": "Optech #436 年度回顾",
+      "sourceUrl": "https://bitcoinops.org/en/newsletters/2026/12/18/",
+      "verifiedAt": "2026-12-18"
     },
     {
       "num": "02",
@@ -25,97 +25,97 @@
       "status": "因托管方式、地址结构与使用习惯而异",
       "statusTone": "btc",
       "shortAnswer": "不是简单的“安全”或“危险”二选一。风险暴露条件取决于你把币放在交易所还是自托管、收款地址的类型（1 / 3 / bc1q / bc1p），以及这个地址以前是否花过币或被重复使用。",
-      "why": "在比特币上，“知道地址”通常不等于“知道公钥”。对于未花过的 1 开头、3 开头和 bc1q 地址，原始公钥藏在哈希后面；而一旦从同一地址花过币、或者使用直接包含输出公钥的 Taproot（bc1p），公钥就会公开在账本上。即便如此，公钥公开也不等于今天就会被盗。",
+      "why": "在比特币上，“知道地址”通常不等于“知道公钥”。对于未花过的 1 开头、3 开头和 bc1q 地址，原始公钥藏在哈希后面；而一旦从同一地址花过币、或者使用直接包含输出公钥的 Taproot（bc1p），公钥就会公开在账本上。12-16 新论文（arXiv 2612.26891）统计全网已暴露公钥存量约 636 万 BTC（31.59%），但公钥公开也不等于今天就会被盗。",
       "condition": "适用条件：仅凭地址前缀无法独立确定完整脚本（如 3 开头和 bc1q 均对应多种脚本），也无法替代对托管方与备份安全的检查。",
       "primaryAction": { "label": "了解我的情况 →", "url": "./check.html" },
       "secondaryAction": { "label": "打开地址公钥透视镜", "url": "./labs.html?lab=xray" },
-      "sourceLabel": "Bitcoin Optech 量子威胁专题",
-      "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/",
-      "verifiedAt": "2026-12-15"
+      "sourceLabel": "arXiv 2612.26891 暴露存量统计",
+      "sourceUrl": "https://arxiv.org/abs/2612.26891",
+      "verifiedAt": "2026-12-18"
     },
     {
       "num": "03",
       "question": "我现在需要做什么？",
       "status": "无需慌乱迁移 · 做好 5 项基础习惯",
       "statusTone": "blue",
-      "shortAnswer": "目前主网尚未激活任何抗量子新地址，不需要把币转进陌生工具。你现在最务实的做法，是理清资产由谁保管、养成不复用地址的习惯，并避开借“抗量子”名义的钓鱼诈骗。",
+      "shortAnswer": "目前主网尚未激活任何抗量子新地址（Waystone 仍在讨论、BIP-360 / BIP-363 均为草案），不需要把币转进陌生工具。做好托管识别、不复用地址、离线护好助记词与防钓鱼即可。",
       "why": "现实中普通持币人面临的头号风险依然是钓鱼链接、助记词泄露与错误操作。做好以下基础习惯就能在现有规则下大幅减少隐患：1）清楚自己的币在交易所还是自托管；2）每次收款尽量使用钱包生成的新地址，不再往花过的老地址存新钱；3）离线妥善保管助记词；4）绝不相信所谓“官方抗量子紧急迁移工具”；5）后续只以官方钱包与公开协议评审为准。",
       "condition": "重要边界：本站不建议任何人仅凭地址前缀匆忙转移大额资产；做出任何链上操作前，请先确认自己理解找零、备份与手续费机制。",
       "primaryAction": { "label": "查看存币习惯引导 →", "url": "./check.html" },
       "secondaryAction": { "label": "看常见问题库", "url": "./pulse.html" },
       "sourceLabel": "Bitcoin.org 防骗与安全指南",
       "sourceUrl": "https://bitcoin.org/en/scams",
-      "verifiedAt": "2026-12-15"
+      "verifiedAt": "2026-12-18"
     }
   ],
   "communityHighlights": [
     {
       "num": "01",
-      "title": "打磨不暴露公钥的新地址底座",
-      "desc": "BIP-360（P2MR）合并 PR #2388 升至 0.13.0；社区围绕 12-07 主设计、Hashcover、reardencode 与 Golditree 公开切磋新输出架构。",
-      "status": "BIP-360 v0.13.0（Draft）· 多方案公开辩论",
-      "url": "./matrix.html#bip360"
+      "title": "主设计修订为 Waystone，删去 Tripwire",
+      "desc": "12-17 sipa 代表原设计团队发布 Waystone（#3789）：删去遭广泛反对的 Tripwire，保留 P2MR（BIP-360）+ P-521 / SHRINCS 组合，SHRINCS 改为可选。",
+      "status": "Waystone 论坛讨论中 · BIP-360 合并 #2406/#2387",
+      "url": "./pulse.html#waystone-drops-tripwire"
     },
     {
       "num": "02",
-      "title": "推动纯哈希签名正式进入 BIP 评审",
-      "desc": "SHRINCS 于 12-10 正式提交至 bitcoin/bips（PR #2407），获多份主流方案选作后量子基石；另有种子恢复子账户及多条新曲线草案。",
-      "status": "SHRINCS PR #2407 评审中 · 尚无 BIP 编号",
+      "title": "SHRINCS 正式获得编号 BIP-363",
+      "desc": "12-15 BIP 编辑 jonatack 为 PR #2407 分配编号 BIP-363，并完成 32 位叶索引与状态安全规则更新；同期出现 libp521 实验库与 CRABS 多方签名探讨。",
+      "status": "BIP-363（PR #2407）同行评审中 · 尚未合并",
       "url": "./matrix.html#shrincs"
     },
     {
       "num": "03",
-      "title": "厘清 Tripwire 与旧币治理红线",
-      "desc": "围绕新输出 ECC 叶是否内置 Tripwire 关闭预期展开激烈技术讨论，同时与是否冻结历史休眠币（BIP-361）明确切割。",
-      "status": "Tripwire 分歧公开化 · 旧币治理仍无共识",
-      "url": "./pulse.html#tripwire-off-switch-fight"
+      "title": "链上暴露审计与千节点实测出炉",
+      "desc": "arXiv 2612.26891 统计 12-13 全网已暴露公钥币降至 636 万 BTC（31.59%）；arXiv 2612.28210 实测 1,000 节点网络大签名吞吐降幅。",
+      "status": "两篇实证论文发布 · 讨论转向是否允许纯 secp256k1",
+      "url": "./matrix.html#roadmap"
     }
   ],
   "columns": [
     {
       "kind": "added",
       "kicker": "+ 本期一手新证据",
-      "title": "SHRINCS 正式交 PR、BIP-360 升 0.13.0 与 Tripwire 交锋",
+      "title": "Waystone 修订案、SHRINCS 获 BIP-363 与两篇实证论文",
       "items": [
         {
-          "eventAt": "2026-12-10",
-          "verifiedAt": "2026-12-15",
+          "eventAt": "2026-12-17",
+          "verifiedAt": "2026-12-18",
+          "proposalId": "bip360",
+          "text": "<span class=\"mono item-date-tag\">事件 2026-12-17 UTC（12-18 CST）· 核查 2026-12-18</span>sipa 代表原主设计作者发布修订案 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone（Delving #3789）</a>（<a class=\"inline-prose-link\" href=\"https://x.com/TheBlueMatt/status/2133687846263492832\" target=\"_blank\" rel=\"noopener noreferrer\">Matt Corallo 同步发布</a>，<a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/18/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #436</a> 收录）：删去 Tripwire 与“预期关闭”，SHRINCS 备用分支改为可选；新增带前缀字节的 P2MR（bc1z）支持 P-521、BIP-363 及叠加 secp256k1 混合，但不提供单独 secp256k1。"
+        },
+        {
+          "eventAt": "2026-12-15",
+          "verifiedAt": "2026-12-18",
           "proposalId": "shrincs",
-          "text": "<span class=\"mono item-date-tag\">事件 2026-12-10 UTC（12-11 CST）· 核查 2026-12-15</span>conduition 向 bitcoin/bips 正式提交 SHRINCS 完整规范与参考代码（<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407</a>），Jonas Nick、Murch 等人已开始评审（尚未合并、未分 BIP 编号）；12-14 Sjors 补充了 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-subaccounts-for-stateful-signatures-after-a-seed-restore/3666\" target=\"_blank\" rel=\"noopener noreferrer\">种子恢复后子账户草案（#3666）</a>。"
+          "text": "<span class=\"mono item-date-tag\">事件 2026-12-15 UTC · 核查 2026-12-18</span>BIP 编辑 jonatack 在 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407 评论</a> 正式为 SHRINCS 分配编号 <strong>BIP-363</strong>（仍为 Draft 未合并）；同日提交 breaking 编码修订 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/commit/c2072ddc295d5d7cc366c207304dd8db242b40d1\" target=\"_blank\" rel=\"noopener noreferrer\">c2072dd</a>（FXMSS 叶索引上限 64 位缩至 32 位，并要求签名前先递增状态、状态写入失败必须中止）。"
         },
         {
-          "eventAt": "2026-12-09",
-          "verifiedAt": "2026-12-15",
+          "eventAt": "2026-12-16",
+          "verifiedAt": "2026-12-18",
           "proposalId": "bip360",
-          "text": "<span class=\"mono item-date-tag\">事件 2026-12-09 UTC · 核查 2026-12-15</span>BIP-360 合并 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2388\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2388</a>（Jeremy Rubin），撤回 0.12.0 规则并恢复执行深度为 0 的叶脚本，版本升至 <strong>0.13.0</strong>（状态仍 Draft，收录于 <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/11/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #435</a>）。"
+          "text": "<span class=\"mono item-date-tag\">事件 2026-12-15 至 12-17 UTC · 核查 2026-12-18</span>BIP-360 合并 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2406\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2406</a>（文字补回控制块不含内部公钥）与 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2387\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2387</a>（参考实现 <code>p2mr.py</code> 允许空叶脚本并限制兄弟深度）；Lightning Labs 的 roasbeef 发布实验性 P-521 Go 库（<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3723</a>）。"
         },
         {
-          "eventAt": "2026-12-11",
-          "verifiedAt": "2026-12-15",
-          "proposalId": "bip360",
-          "text": "<span class=\"mono item-date-tag\">事件 2026-12-10 至 12-14 · 核查 2026-12-15</span>Tripwire 辩论升温：Wuille 发文解释 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485\" target=\"_blank\" rel=\"noopener noreferrer\">关闭预期（#3485）</a>，随后出现 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashcover-safeguard-ecc-break-with-mimimal-change/3559\" target=\"_blank\" rel=\"noopener noreferrer\">Hashcover（#3559）</a>、<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashcover-and-beyond-a-three-tier-path-with-shrincs-bigger-curves-and-tripwires/3567\" target=\"_blank\" rel=\"noopener noreferrer\">三步方案（#3567）</a> 与 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/golditree-a-modular-non-coercive-soft-fork-proposal-for-hardening-bitcoin-cryptography-6-draft-bips-bip-54/3663\" target=\"_blank\" rel=\"noopener noreferrer\">Golditree（#3663）</a>；12-12 另有 Finney-512（<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2416\" target=\"_blank\" rel=\"noopener noreferrer\">#2416</a>）、PQ 派生（<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2409\" target=\"_blank\" rel=\"noopener noreferrer\">#2409</a>）及混合 ML-DSA-44（<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2410\" target=\"_blank\" rel=\"noopener noreferrer\">#2410</a>）草案。"
-        },
-        {
-          "eventAt": "2026-12-12",
-          "verifiedAt": "2026-12-15",
-          "text": "<span class=\"mono item-date-tag\">事件 2026-12-08 至 12-12 · 核查 2026-12-15</span>Google Quantum AI 发布 Shor 两阶段延迟分析（<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.13694\" target=\"_blank\" rel=\"noopener noreferrer\">arXiv 2612.13694</a>，面向未来量子机的理论分析）；经济学论文测算在途攻击盈利窗口约 3–5.5 小时（<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.17500\" target=\"_blank\" rel=\"noopener noreferrer\">arXiv 2612.17500</a>）；Tim Ruffing 发帖讨论为何应尽快规划离开 secp256k1（<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588\" target=\"_blank\" rel=\"noopener noreferrer\">#3588</a>）。"
+          "eventAt": "2026-12-17",
+          "verifiedAt": "2026-12-18",
+          "text": "<span class=\"mono item-date-tag\">事件 2026-12-16 至 12-17 UTC · 核查 2026-12-18</span>两篇 arXiv 实证论文：<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.26891\" target=\"_blank\" rel=\"noopener noreferrer\">2612.26891</a> 统计全网已暴露公钥存量从 11-30 的 724 万 BTC（35.96%）降至 12-13 的 636 万 BTC（31.59%，减少的 87.8 万 BTC 中 92.2% 来自 100 BTC 以上输出）；<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.28210\" target=\"_blank\" rel=\"noopener noreferrer\">2612.28210</a> 在 1,000 节点私有网实测 HAWK-512 样本，区块交易数降至 ECDSA 的 0.275 倍（11.9 → 3.3 笔/秒）。"
         }
       ]
     },
     {
       "kind": "changed",
       "kicker": "Δ 本站判断修订",
-      "title": "更新 SHRINCS 提交状态与多项上期待查项",
+      "title": "架构焦点由 Tripwire 转向“纯 secp256k1”，三份个人草案关闭",
       "items": [
         {
-          "eventAt": "2026-12-10",
-          "verifiedAt": "2026-12-15",
-          "text": "<span class=\"mono item-date-tag\">状态升级 · 核查 2026-12-15</span><strong>SHRINCS 已跨过提交门槛：</strong>从“仅在外部仓库准备提交包”更新为“已正式向 bitcoin/bips 提交 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407</a> 并获多套方案共同采纳”；同时反映 Hashcover 等竞争设计把争议焦点从曲线本身扩展到了 Tripwire 机制。"
+          "eventAt": "2026-12-17",
+          "verifiedAt": "2026-12-18",
+          "text": "<span class=\"mono item-date-tag\">主方案转向 · 核查 2026-12-18</span><strong>Tripwire 退场，争议转向新问题：</strong>12-07 主设计帖（#3338）已正式指向 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone（#3789）</a>。删去 Tripwire 后，社区新争议焦点转为“新输出类型里要不要允许单独使用 secp256k1”以及 SHRINCS 变为可选后 bc1z 链上可分辨性问题。"
         },
         {
-          "eventAt": "2026-12-15",
-          "verifiedAt": "2026-12-15",
-          "text": "<span class=\"mono item-date-tag\">上期待查项复查 · 核查 2026-12-15</span>已补齐一手原文：<a class=\"inline-prose-link\" href=\"https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/\" target=\"_blank\" rel=\"noopener noreferrer\">ONCD/NSA/CISA 12-02 联合声明</a>、<a class=\"inline-prose-link\" href=\"https://words.filippo.io/nsa-advisory/\" target=\"_blank\" rel=\"noopener noreferrer\">Filippo Valsorda 逐字解读</a>，以及 12-02 科技公司 PQC 联合声明实为 <strong>9 家</strong>（<a class=\"inline-prose-link\" href=\"https://openai.com/index/joint-statement-post-quantum-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">原文</a>，非二手常写的“八家”）。"
+          "eventAt": "2026-12-16",
+          "verifiedAt": "2026-12-18",
+          "text": "<span class=\"mono item-date-tag\">PR 状态修正 · 核查 2026-12-18</span>上期提到的三份个人草案 PR 均已关闭且未合并：#2416（Big Beautiful Curve）与 #2409（PQDESC）于 12-15 关闭，#2410（混合 ML-DSA-44）于 12-16 关闭；已同步更新方案矩阵状态。"
         }
       ]
     },
@@ -125,14 +125,14 @@
       "title": "未变底线、未发布时间表与待核盲区",
       "items": [
         {
-          "eventAt": "2026-12-15",
-          "verifiedAt": "2026-12-15",
-          "text": "<span class=\"mono item-date-tag\">标准与盲区 · 核查 2026-12-15</span>NIST 12-03 承诺的更激进淘汰时间表尚未发布（最新正式文件仍为 10-27 <a class=\"inline-prose-link\" href=\"https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">NIST IR 8547</a>：2030 后弃用、2035 后禁用）；NSA 公告 PDF 与纽约时报 12-07/12-09 原文仍返回 403，受影响算法与成本仍未公开。"
+          "eventAt": "2026-12-18",
+          "verifiedAt": "2026-12-18",
+          "text": "<span class=\"mono item-date-tag\">标准与盲区 · 核查 2026-12-18</span>NIST 承诺的更激进淘汰时间表仍未发布（<a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography/news\" target=\"_blank\" rel=\"noopener noreferrer\">CSRC 新闻页</a> 最新仍是 10-27 NIST IR 8547）；The Block 播客页与 coinbase.com/blog 返回 403，上期 NSA PDF 与纽约时报原文亦未复查解锁。"
         },
         {
-          "eventAt": "2026-12-15",
-          "verifiedAt": "2026-12-15",
-          "text": "<span class=\"mono item-date-tag\">主网与共识 · 核查 2026-12-15</span>PQSB、QSB 与 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> 本期均无规范变动；主网尚无激活的抗量子输出类型，Tripwire 与历史休眠币处置均远未达成共识。"
+          "eventAt": "2026-12-18",
+          "verifiedAt": "2026-12-18",
+          "text": "<span class=\"mono item-date-tag\">主网与其余方案 · 核查 2026-12-18</span>PQSB（Core PoC 草稿 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bitcoin/pull/37113\" target=\"_blank\" rel=\"noopener noreferrer\">#37113</a> 仍无新评审）、QSB（<a class=\"inline-prose-link\" href=\"https://quantum.starkware.co/research/quantum-safe-bitcoin\" target=\"_blank\" rel=\"noopener noreferrer\">挑战赛已结束</a>）与 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> 本期均无实质规范变动；主网尚无已激活的抗量子输出类型。"
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-18",
   "terms": [
     {
       "id": "utxo",
@@ -470,7 +470,7 @@
       "aliases": ["BIP-360", "默克尔根输出"],
       "category": "候选方案",
       "plain": "提议去掉 Taproot 里直接写在链上的公钥路径，让新输出只承诺一棵脚本树的根哈希。",
-      "technical": "由 BIP-360 草案提出，2026-12-09 合并 PR #2388 升至 0.13.0（仍为 Draft）。12-07 主设计及后续 Hashcover、reardencode 等方案均围绕类 P2MR 底座展开。",
+      "technical": "由 BIP-360 草案提出（12-15 合 #2406、12-17 合 #2387，仍为 Draft）。12-17 发布的修订主设计 Waystone（Delving #3789）同样以 P2MR（bc1z）为底座。",
       "whyPq": "解决 Taproot 未花费即暴露公钥的静态问题，并为接入后量子签名叶搭好容器。",
       "relatedUrl": "./matrix.html#bip360",
       "relatedLabel": "查看 BIP-360 详情",
@@ -479,17 +479,17 @@
     },
     {
       "id": "shrincs",
-      "term": "SHRINCS",
-      "en": "Stateful + Stateless Hash-Based Signatures",
-      "aliases": ["纯哈希混合签名"],
+      "term": "SHRINCS (BIP-363)",
+      "en": "Stateful + Stateless Hash-Based Signatures (BIP-363)",
+      "aliases": ["SHRINCS", "BIP-363", "纯哈希混合签名"],
       "category": "候选方案",
       "plain": "仅依赖 SHA-256 哈希假设的后量子签名设计：平时走体积小的有状态路径，意外恢复时走安全的无状态后备路径。",
-      "technical": "常规有状态签名最小约 548 字节，无状态后备最大约 5,777 字节。2026-12-10 已正式向 bitcoin/bips 提交 PR #2407（评审中、尚未分 BIP 编号），获主设计、Hashcover 与 reardencode 共同选作后量子签名基石。",
-      "whyPq": "避开了格密码等较新的数学假设，同时显著压低日常区块占用，是目前开发者讨论度极高的核心候选。",
+      "technical": "常规有状态签名最小约 548 字节，无状态后备最大约 5,777 字节。2026-12-15 正式获 BIP 编辑分配编号 BIP-363（PR #2407 仍在评审未合并），同日将 FXMSS 叶索引上限缩至 32 位并加入“签名前先递增状态”硬性要求。",
+      "whyPq": "避开了格密码等较新的数学假设，同时显著压低日常区块占用，是 Waystone 等主流提案共同选用的后量子签名。",
       "relatedUrl": "./matrix.html#shrincs",
-      "relatedLabel": "查看 SHRINCS 证据与时间线",
-      "sourceUrl": "https://github.com/bitcoin/bips/pull/2407",
-      "sourceLabel": "BIP PR #2407"
+      "relatedLabel": "查看 BIP-363 证据与时间线",
+      "sourceUrl": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012",
+      "sourceLabel": "BIP-363 (PR #2407)"
     },
     {
       "id": "ml-dsa",
@@ -568,12 +568,26 @@
       "aliases": ["关闭开关", "off switch", "ECC关闭机制"],
       "category": "协议与治理",
       "plain": "部分开发者提议在新输出类型里预设一条规则：如果未来椭圆曲线被攻破，就关闭该新输出里的 ECC 签名叶，只留抗量子路径。",
-      "technical": "由 2026-12-07 Delving #3338 主设计引入，Pieter Wuille 在 Delving #3485 解释其用于对齐预期、避免日后关闭被视作没收；Hashcover（#3559）与 Golditree（#3663）则反对内置 Tripwire，reardencode（#3567）提出按脚本自选。",
-      "whyPq": "Tripwire 只针对未来新输出类型的 ECC 叶，完全不涉及现有比特币地址；但因触及治理边界，成为 2026-12 社区争论最激烈的议题之一。",
-      "relatedUrl": "./pulse.html#tripwire-off-switch-fight",
-      "relatedLabel": "查看 Tripwire 热点降噪拆解",
-      "sourceUrl": "https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485",
-      "sourceLabel": "Delving #3485"
+      "technical": "由 2026-12-07 Delving #3338 初版设计引入，因遭到社区广泛反对，原班作者于 12-17 发布的修订案 Waystone（#3789）已删除 Tripwire 与“预期关闭”，将其留待日后单独讨论。",
+      "whyPq": "Tripwire 从未涉及现有比特币地址，它的退出也说明比特币协议升级高度依赖社区共识与自愿采用。",
+      "relatedUrl": "./pulse.html#waystone-drops-tripwire",
+      "relatedLabel": "查看 Waystone 删去 Tripwire 拆解",
+      "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789",
+      "sourceLabel": "Delving #3789"
+    },
+    {
+      "id": "waystone",
+      "term": "Waystone",
+      "en": "Waystone: Bitcoin Cryptography Upgrade Proposal",
+      "aliases": ["bc1z", "主设计修订案", "Delving #3789"],
+      "category": "候选方案",
+      "plain": "sipa 等开发者于 2026-12-17 发布的密码学升级修订方案，删去了争议最大的 Tripwire 关闭机制，仍处于论坛讨论阶段。",
+      "technical": "基于 P2MR（BIP-360）新增带前缀字节的输出类型（bc1z），支持 P-521、SHRINCS（BIP-363）、两者混合及叠加 secp256k1 混合，不提供单独的 secp256k1；SHRINCS 备用分支由强制改为可选。",
+      "whyPq": "代表当前核心开发者在安全目标与共识可行性之间的最新折中方案，但尚未提交为 BIP，更不涉及现有旧地址规则。",
+      "relatedUrl": "./pulse.html#waystone-drops-tripwire",
+      "relatedLabel": "查看 Waystone 热点降噪拆解",
+      "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789",
+      "sourceLabel": "Delving #3789"
     }
   ]
 }
