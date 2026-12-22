@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "terms": [
     {
       "id": "utxo",
@@ -484,7 +484,7 @@
       "aliases": ["SHRINCS", "BIP-363", "纯哈希混合签名"],
       "category": "候选方案",
       "plain": "仅依赖 SHA-256 哈希假设的后量子签名设计：平时走体积小的有状态路径，意外恢复时走安全的无状态后备路径。",
-      "technical": "常规有状态签名最小约 548 字节，无状态后备最大约 5,777 字节。2026-12-15 正式获 BIP 编辑分配编号 BIP-363（PR #2407 仍在评审未合并），同日将 FXMSS 叶索引上限缩至 32 位并加入“签名前先递增状态”硬性要求。",
+      "technical": "常规有状态签名最小约 548 字节（Passport Prime 真机初步实测 660–693 字节、耗时约 2.6 ms），无状态后备 5,777 字节（实测约 4.65 s）。2026-12-15 获分配编号 BIP-363（PR #2407 仍在评审未合并），12-18 推送 10 笔修订并统一 32 位 FXMSS 索引。",
       "whyPq": "避开了格密码等较新的数学假设，同时显著压低日常区块占用，是 Waystone 等主流提案共同选用的后量子签名。",
       "relatedUrl": "./matrix.html#shrincs",
       "relatedLabel": "查看 BIP-363 证据与时间线",
@@ -588,6 +588,20 @@
       "relatedLabel": "查看 Waystone 热点降噪拆解",
       "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789",
       "sourceLabel": "Delving #3789"
+    },
+    {
+      "id": "hashstone",
+      "term": "Hashstone",
+      "en": "Hashstone (Hashcover + P-521)",
+      "aliases": ["Hashcover", "Delving #3835", "hashstone.org"],
+      "category": "候选方案",
+      "plain": "jamesob 于 2026-12-19 发布的后量子升级竞争方案（Hashcover + P-521），与 Waystone 底层组件基本一致，核心区别是允许在 P2MR 中单独使用 secp256k1。",
+      "technical": "包含 P2MR（BIP-360）、SHRINCS（BIP-363）签名验证，以及在 segwit v2 脚本中通过 CHECKSIG 系列操作码验证 Schnorr 式 secp521r1 签名（66B 公钥 / 131B 签名）。目前仍为 Delving 讨论稿，尚未向 bitcoin/bips 提交 PR。",
+      "whyPq": "代表社区在“P2MR 新输出是否允许单独 secp256k1”上的另一派思路，同样完全不改变现有老地址的花费规则。",
+      "relatedUrl": "./pulse.html#hashstone-vs-waystone-secp256k1",
+      "relatedLabel": "查看 Hashstone vs Waystone 对比",
+      "sourceUrl": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835",
+      "sourceLabel": "Delving #3835"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "statusLabels": {
     "verified": "已核查",
     "partial": "部分核查",
@@ -8,6 +8,81 @@
     "superseded": "已被后续研究更新"
   },
   "items": [
+    {
+      "id": "saylor-satoshis-armor-no-rush",
+      "title": "Michael Saylor 发长文称“不必仓促引入后量子”，被误读为“比特币不需要准备”",
+      "xTopic": "Saylor 发 180 万浏览长文喊“别急着抗量子”，比特币不用升级了？",
+      "xClaim": "Michael Saylor 长文《Satoshi's Armor and the Elliptic Horizon》刷屏后，不少人把“不必仓促”直接解读成“比特币不需要后量子准备”或“开发者已放缓进度”。",
+      "oneLineVerdict": "这是企业高管的个人观点，不改变开发者 2027 年 1 月底前起草提案的节奏；他本人也承认大型量子机理论上能破椭圆曲线，主张的是可选、不硬分叉的保险式升级。",
+      "eventAt": "2026-12-20",
+      "publishedAt": "2026-12-20",
+      "firstSeenAt": "2026-12-21",
+      "verifiedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "verificationLabel": "已核查 · X 长文原文与转述帖均已核对",
+      "layerTag": "关联 03 · 共识与旧币",
+      "noiseTag": "把 Saylor 的个人观点“没有理由仓促引入后量子密码”误读为“比特币不需要后量子准备”或“开发者已放缓后量子工作”",
+      "quote": "“There is no reason to rush post-quantum cryptography into Bitcoin.”",
+      "context": "2026-12-20 15:07 UTC（北京时间 12-20 23:07），Michael Saylor 在 X 发布长文 <a class=\"inline-prose-link\" href=\"https://x.com/saylor/status/2134667121783132490\" target=\"_blank\" rel=\"noopener noreferrer\">《Satoshi's Armor and the Elliptic Horizon》</a>（截至核查约 181 万次浏览；<a class=\"inline-prose-link\" href=\"https://x.com/BitcoinMagazine/status/2134742161702949027\" target=\"_blank\" rel=\"noopener noreferrer\">Bitcoin Magazine</a> 与 <a class=\"inline-prose-link\" href=\"https://x.com/WuBlockchain/status/2134680474912236026\" target=\"_blank\" rel=\"noopener noreferrer\">Wu Blockchain</a> 同步转述）。文章把 Patoshi 估计约 110 万 BTC 对应的 21,954 个早期公开公钥视作近 18 年未被攻破的“晴雨表”，用 Pollard's rho 与 Landauer 极限论证经典计算不可能破解 secp256k1；同时承认足够大的量子计算机理论上能解签名数学难题，但“今天不存在”，并主张采用可选、不硬分叉、不弃用现行方案的“保险式升级”。",
+      "validHeading": "✓ 一手资料支持的部分",
+      "validPart": "文章确实主张不仓促、不强制迁移，后量子签名应以可选方式加入，并指出目前没有任何公开证据表明有人用量子计算机从真实比特币公钥反推出私钥。他列出的“可选、软分叉、不弃用旧方案”原则，其实与当前 Waystone、Hashstone 这类新增自愿迁移输出类型的讨论方向并不矛盾。",
+      "overHeading": "× 被放大 / 容易误读的部分",
+      "overstatedPart": "（1）这是一位企业高管的个人长文，不是比特币开发者的决定，也不改变任何提案进度——开发者联合声明目标仍是 2027 年 1 月底前提交提案草案。（2）“经典计算机破解不了”不等于“量子计算机不构成长期风险”，文章自己也承认大型量子机理论上能破椭圆曲线，分歧只在升级节奏。（3）“21,954 个公钥至今未被破解”只能说明经典攻击尚未成功，无法证明未来不会出现量子攻击。（4）文章称早期币若开始被破“会有数年、数十年甚至数百年的预警”，属于作者个人判断，未给出可核实的依据。",
+      "changedJudgment": "补充了社区关于“升级节奏”的代表性保守观点，帮助读者区分“节奏之争（早准备 vs 忌仓促）”与“是否存在理论量子风险”。",
+      "takeaway": "这篇长文不改变比特币共识规则，普通持币者不需要因此做任何操作；它体现的是社区对推进节奏的公开讨论。自托管用户继续避免地址复用即可。",
+      "pendingChecks": [
+        "文章中 21,954 个公钥、约 110 万 BTC 的归属依据是 Patoshi 模式估计（文章注释亦写明“归属是估计”），本期未独立核实。",
+        "文章关于经典攻击能耗与 Landauer 极限的具体计算数字，本期未逐项复核。"
+      ],
+      "relatedQuestionIds": ["quantum-break-bitcoin", "satoshi-early-coins", "why-not-instant-swap"],
+      "relatedProposalIds": ["bip360", "shrincs", "bip361"],
+      "jumpUrl": "./pulse.html?q=satoshi-early-coins",
+      "jumpLabel": "查看常青问：为什么总拿中本聪早期币当例子？ →",
+      "sources": [
+        { "label": "X 长文：Michael Saylor《Satoshi's Armor and the Elliptic Horizon》（2026-12-20）", "url": "https://x.com/saylor/status/2134667121783132490", "verified": true },
+        { "label": "X：Bitcoin Magazine 转述（2026-12-20）", "url": "https://x.com/BitcoinMagazine/status/2134742161702949027", "verified": true },
+        { "label": "X：Wu Blockchain 转述（2026-12-20）", "url": "https://x.com/WuBlockchain/status/2134680474912236026", "verified": true }
+      ]
+    },
+    {
+      "id": "hashstone-vs-waystone-secp256k1",
+      "title": "Hashstone 对垒 Waystone，被放大成“开发者分裂、升级停滞”",
+      "xTopic": "又冒出个 Hashstone 跟 Waystone 打架，开发者分裂、升级黄了？",
+      "xClaim": "jamesob 发布 Hashstone（Hashcover + P-521）后，X 上出现“比特币开发者分裂、联合作者警告系统性风险”的惊悚标题。",
+      "oneLineVerdict": "两份方案用的底层组件几乎一样（都是 P2MR + SHRINCS + P-521），核心分歧只在“P2MR 里能不能单用 secp256k1”；两者都还在 Delving 讨论稿阶段，属于正常公开评审。",
+      "eventAt": "2026-12-19",
+      "publishedAt": "2026-12-19",
+      "firstSeenAt": "2026-12-21",
+      "verifiedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "verificationLabel": "已核查 · Hashstone 与 Waystone 一手原帖均已核对",
+      "layerTag": "关联 01 · 地址与遮蔽",
+      "noiseTag": "把“出现 Hashstone 竞争方案”误读为“比特币已经选定后量子升级方案”或“开发者分裂导致升级停滞”",
+      "quote": "“JUST IN: Bitcoin developers split over Hashstone and Waystone quantum upgrade proposals as co-author warns of systemic risk.”",
+      "context": "2026-12-19 20:11 UTC（北京时间 12-20 04:11），jamesob 在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3835</a> 发布 <a class=\"inline-prose-link\" href=\"https://hashstone.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Hashstone</a>（即 Hashcover + P-521）。它和 12-17 的 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone（#3789）</a> 一样都采用 P2MR（BIP-360）、SHRINCS（BIP-363）和 secp521r1（P-521），核心分歧是 P2MR 里是否允许单独使用 secp256k1：Hashstone 允许，Waystone 不允许。Matt Corallo 等 Waystone 作者反对允许单独 secp256k1，理由是公钥常会被共享、仅靠隐藏公钥不现实。12-20 另有折中个人草案 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/stonehedge-secp256k1-on-waystone-with-spend-time-optional-tripwire/3838\" target=\"_blank\" rel=\"noopener noreferrer\">Stonehedge（#3838）</a>。",
+      "validHeading": "✓ 一手资料支持的部分",
+      "validPart": "Hashstone 确为新发布的竞争提案，它与 Waystone 在“P2MR 新输出中是否允许单独使用 secp256k1”上存在实质分歧，双方作者在 Delving 上已有数十条直接交锋。",
+      "overHeading": "× 被放大 / 容易误读的部分",
+      "overstatedPart": "（1）Waystone 和 Hashstone 目前都只是 Delving 论坛讨论稿，bitcoin/bips 上尚无以两者命名的 PR，更未进入激活流程或排期。（2）两份方案的基础组件高度一致（P2MR + SHRINCS + P-521），分歧高度聚焦于单一设计选择，渲染成“开发者分裂”明显夸大。（3）无论未来社区倾向哪一版，都不改变现有地址的花费规则。",
+      "changedJudgment": "确认方案之争已从上周的 Tripwire 彻底收敛到“P2MR 是否允许单独 secp256k1”；同时 Hashstone 与 Waystone 在 P2MR + SHRINCS + P-521 三大底层积木上已高度趋同。",
+      "takeaway": "现有比特币和地址不受影响，普通持币者不需要做任何操作；多方案公开切磋正是比特币软分叉评审的常态，开发者的目标仍是 2027 年 1 月底前拿出正式草案。",
+      "pendingChecks": [
+        "Hashstone 的正式 BIP 草案何时提交到 bitcoin/bips。",
+        "Hashstone 作者提及的 Bitcoin Core、rbitcoin、libbitcoin 三套实现二进制文件尚未发布，本期未核验。"
+      ],
+      "relatedQuestionIds": ["hard-fork-required", "why-not-instant-swap", "late-wallet-upgrade"],
+      "relatedProposalIds": ["bip360", "shrincs"],
+      "jumpUrl": "./matrix.html#bip360",
+      "jumpLabel": "查看 BIP-360 / Waystone / Hashstone 对比 →",
+      "sources": [
+        { "label": "Delving #3835：Hashstone: Hashcover + P-521（jamesob）", "url": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835", "verified": true },
+        { "label": "Hashstone 官方说明页", "url": "https://hashstone.org/", "verified": true },
+        { "label": "Delving #3789：Waystone 修订提案（sipa）", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "verified": true },
+        { "label": "X：@sergei000 标题帖（二手传播样本，2026-12-21）", "url": "https://x.com/sergei000/status/2134942172369539377", "verified": true }
+      ]
+    },
     {
       "id": "waystone-drops-tripwire",
       "title": "主设计修订为 Waystone 并删去 Tripwire，被误读为“升级已通过”或“放弃抗量子”",

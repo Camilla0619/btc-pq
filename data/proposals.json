@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "statusRules": [
     { "status": "verified", "label": "● 已证实", "rule": "存在可直接打开核对的一手公开材料" },
     { "status": "no", "label": "○ 明确未完成", "rule": "有可靠一手依据说明尚未发生或官方明示未做" },
@@ -21,11 +21,11 @@
       "num": "01",
       "layerTone": "btc",
       "question": "如何避免公钥过早公开在链上？",
-      "why": "Taproot（bc1p）在输出中直接暴露 32 字节微调公钥，而地址复用也会提前暴露公钥。最新论文（arXiv 2612.26891）估算截至 12-13 全网已暴露公钥存量约 636 万 BTC（31.59%）。",
-      "exploring": "以 BIP-360（P2MR）为核心底座，叠加 12-17 修订发布的 Waystone（Delving #3789，bc1z 前缀）、Hashcover（#3559）与 Golditree（#3663）等路线。",
-      "evidence": "BIP-360 于 12-15 合并 #2406、12-17 合并 #2387（仍为 Draft）；12-17 Waystone 删除 Tripwire 并允许用前缀字节选择 P-521 / BIP-363 及混合路径。",
-      "obstacle": "需要全网软分叉激活；社区新争议焦点转向“新输出里要不要允许单独使用 secp256k1”以及 SHRINCS 改为可选后的链上可分辨性。",
-      "nextToWatch": "Waystone 何时转化为正式 BIP 草案，以及 BIP-360 待审 PR（#2428 / #2413 / #2408 等）的评审结果。",
+      "why": "Taproot（bc1p）在输出中直接暴露 32 字节微调公钥，而地址复用也会提前暴露公钥。最新实证论文（arXiv 2612.26891）估算截至 12-13 全网已暴露公钥存量约 636 万 BTC（31.59%）。",
+      "exploring": "以 BIP-360（P2MR）为核心底座，上方形成 Waystone（Delving #3789）与 Hashstone（Delving #3835，Hashcover + P-521）双路线公开竞争，另有折中讨论稿 Stonehedge（#3838）。",
+      "evidence": "BIP-360 于 12-18 合并 #2413（修补 TapBranch 伪代码排序错误）、#2393 与 #2390（仍为 Draft）；Waystone 与 Hashstone 均已采纳 P2MR + SHRINCS + P-521 组合。",
+      "obstacle": "需要全网软分叉激活；两份主路线核心分歧落在“P2MR 里能否单独使用 secp256k1”，且两者均尚未在 bitcoin/bips 提交正式 PR。",
+      "nextToWatch": "Waystone 与 Hashstone 何时向 bitcoin/bips 提交正式草案，以及 BIP-360 新开 PR（#2430 / #2431）评审进展。",
       "relatedProposalIds": ["bip360"]
     },
     {
@@ -34,10 +34,10 @@
       "layerTone": "blue",
       "question": "如何替换现行的椭圆曲线数字签名？",
       "why": "一旦公钥公开，ECDSA 与 Schnorr 在未来容错量子计算机面前都可能受到 Shor 算法威胁，必须引入抗量子签名算法。",
-      "exploring": "纯哈希路线（SHRINCS / BIP-363、SLH-DSA）、格密码路线（ML-DSA、Falcon），以及 P-521（含 roasbeef 实验库 libp521）与 secp256k1 的混合过渡。",
-      "evidence": "SHRINCS 于 2026-12-15 正式获编号 BIP-363（PR #2407 评审中、未合并），同日完成 breaking 编码与状态安全修订（c2072dd）；12-17 Waystone 仍将其作为核心后量子签名。",
-      "obstacle": "纯哈希假设最保守但需权衡有状态管理或大体积；格密码存在新研究不确定性或硬件侧信道实现难度；上期 3 份个人草案 PR（#2416/#2409/#2410）已关闭未合并。",
-      "nextToWatch": "BIP-363（PR #2407）关于状态计数位数与多签见证不对称的评审进展，以及 NIST 仍未发布的加速淘汰时间表。",
+      "exploring": "纯哈希路线（SHRINCS / BIP-363、SLH-DSA）、格密码路线（ML-DSA、Falcon），以及 P-521（含 Hashstone 的 66B 公钥/131B Schnorr 式设计与实验库 libp521）过渡。",
+      "evidence": "BIP-363（PR #2407）于 12-18 推送 10 笔修订并获 Passport Prime 硬件钱包真机基准（有状态 2.6 ms / 无状态 4.65 s）；Waystone 与 Hashstone 均将其作为后量子签名核心。",
+      "obstacle": "纯哈希假设最保守但仍存有状态管理取舍争议（12-19 邮件列表及 Delving #3808 持续讨论）；BIP-363 正文与指南的 UXMSS 深度不一致仍待修正。",
+      "nextToWatch": "BIP-363（PR #2407）文档一致性修正与同行评审收尾，以及 NIST 仍未发布的加速淘汰时间表。",
       "relatedProposalIds": ["shrincs", "mldsa", "slhdsa", "falcon"]
     },
     {
@@ -45,9 +45,9 @@
       "num": "03",
       "layerTone": "blue",
       "question": "如何降低抗量子签名占用的区块空间？",
-      "why": "BIP-340 Schnorr 签名本体仅 64 字节，而主流后量子签名从 548 字节到 7,856 字节不等；12-17 千节点私有网实测（arXiv 2612.28210）显示大签名样本仅能容纳约 0.275 倍交易数。",
-      "exploring": "SHRINCS（BIP-363）的“小体积有状态常规路径 + 大体积无状态恢复后备”混合结构、Sjors 的种子恢复子账户方案（Delving #3666）以及见证权重计费讨论。",
-      "evidence": "BIP-363 公开有状态 548B / 无状态 5,777B 规范；arXiv 2612.28210 用 HAWK-512 作为体积样本在 26 个 AWS 区域 1,000 节点实测出 11.9 → 3.3 tx/s 的容量变化。",
+      "why": "BIP-340 Schnorr 签名本体仅 64 字节，而主流后量子签名从数百字节到 7,856 字节不等；12-17 千节点私有网实测（arXiv 2612.28210）显示大签名样本仅能容纳约 0.275 倍交易数。",
+      "exploring": "SHRINCS（BIP-363）的“小体积有状态常规路径（Passport 实测 660–693 B）+ 大体积无状态恢复后备（5,777 B）”混合结构、Sjors 子账户方案（#3666）与见证权重计费讨论。",
+      "evidence": "Foundation 在 Delving #3809 实测出有状态 660–693 B / 无状态 5,777 B；arXiv 2612.28210 用 HAWK-512 样本在 1,000 节点网络实测出 11.9 → 3.3 tx/s 容量变化。",
       "obstacle": "既不能随意破坏去中心化全节点验证带宽上限，也要避免引入未经充分检验的复杂密码学聚合假设。",
       "nextToWatch": "正式 BIP 中对后量子见证数据的权重计费建议，以及针对 BIP-363 真实参数的独立节点验证基准测试。",
       "relatedProposalIds": ["shrincs", "slhdsa", "mldsa"]
@@ -59,7 +59,7 @@
       "question": "能否在不改变现行共识规则的情况下提供新保护？",
       "why": "如果软分叉协调耗时超出预期，研究者希望验证仅靠现行 Bitcoin Script 能否构造应急性的哈希承诺金库。",
       "exploring": "Espresso Systems 的 PQSB（Practical Quantum Safe Bitcoin）、Fireblocks PQB 与 StarkWare QSB 等无分叉一次性哈希金库实验。",
-      "evidence": "PQSB-segwit 已在 12-05 Delving #3228 公开主网演示交易（Bitcoin Core PoC 草稿 #37113 仍为 draft 无新评审）；StarkWare QSB 挑战赛页面显示已结束。",
+      "evidence": "PQSB-segwit 已公开主网演示（Core PoC 草稿 #37113 于 12-20 更新 CPU 基准评论，代码仍为 12-14）；StarkWare QSB 挑战赛页面显示已结束。",
       "obstacle": "官方均明示未经独立安全审计、仅能安全花费一次、丢失备份即锁死，且标准中继档安全余量有限或需非标准交易直送矿池。",
       "nextToWatch": "算力研磨成本能否进一步下降，以及能否形成更严格的第三方独立安全审查（仍仅作应急研究，不替代共识升级）。",
       "relatedProposalIds": ["pqsb", "qsb"]
@@ -70,10 +70,10 @@
       "layerTone": "ivory",
       "question": "已经存在的存量旧币与休眠输出如何处理？",
       "why": "早期 P2PK 及已复用旧地址的公钥早已暴露在链上，且链上无法区分“永久丢币”与“长期冷存不动的真实持有人”。",
-      "exploring": "BIP-361（分阶段日落）、Hourglass（沙漏限速）、PQ Recovery（零知识恢复）；12-17 Waystone 已删去新输出里的 Tripwire，留待以后单独讨论。",
-      "evidence": "BIP-361 仍为 Draft（4 月 17 日后无实质合并，PR #2402 仍待审）；arXiv 2612.26891 显示 12 月前半月减少的 87.8 万暴露 BTC 中 92.2% 来自 100 BTC 以上大额输出。",
+      "exploring": "BIP-361（分阶段日落）、Hourglass（沙漏限速）、PQ Recovery（零知识恢复），以及 12-19 Delving #3834 的未迁移币公开数据汇总。",
+      "evidence": "BIP-361 仍为 Draft（4 月 17 日后无实质合并，PR #2402 仍待审）；Waystone 与 Hashstone 均不含强制冻结旧币条款；Michael Saylor 12-20 长文亦主张不弃用现行有效方案。",
       "obstacle": "直接触及比特币“绝不没收历史资产”的社会契约红线，社区分歧极大。",
-      "nextToWatch": "将“新增抗量子输出”与“旧币处置政策”彻底解耦推进，持续观察大额持币者自愿轮换与治理讨论。",
+      "nextToWatch": "将“新增抗量子输出”与“旧币处置政策”彻底解耦推进，持续观察社区对未迁移币数据与长期治理的讨论。",
       "relatedProposalIds": ["bip361", "dormant_alt"]
     },
     {
@@ -82,10 +82,10 @@
       "layerTone": "ivory",
       "question": "硬件钱包、交易所和多签系统如何完成迁移？",
       "why": "即便主网激活了新地址类型，普通用户与机构仍需要安全可靠的硬件冷钱包、协调多签和托管系统才能真正用起来。",
-      "exploring": "P-521 钱包派生/Schnorr/MuSig2 实验库（libp521，Delving #3723）、SHRINCS 无中心多方签名设想 CRABS（#3754）、种子恢复子账户（#3666）与交易所一次性地址轮换。",
-      "evidence": "12-16 roasbeef 发布实验性 Go 库 libp521；Coinbase 公布 1–2 月自家冷钱包一次性地址轮换计划（属现行地址机制）；公开检索尚未发现支持主网后量子输出的生产级硬件钱包。",
+      "exploring": "Foundation Passport Prime 真机 SHRINCS 基准（#3809）、P-521 实验库 libp521（#3723）、SHRINCS 无中心多方签名设想 CRABS（#3754）与 AES 派生编码设想（#3810）。",
+      "evidence": "12-18 Passport Prime 真机初步实现跑出有状态 2.6 ms / 无状态 4.65 s（已较初版 14.7 s 显著优化）；但仍属初步实验代码，主网尚无生产级后量子硬件钱包。",
       "obstacle": "后量子门限签名成熟度远低于 Schnorr / MuSig2；有状态签名要求签名前先递增状态且更新失败必须中止，对嵌入式设备可靠性要求极高。",
-      "nextToWatch": "Waystone 与 BIP-363 定型后主流开源钱包、硬件钱包厂商与托管机构的公开测试网适配路线图。",
+      "nextToWatch": "更多硬件钱包厂商复现 BIP-363 基准，以及 Hashstone / Waystone 正式草案落地后的测试网钱包适配。",
       "relatedProposalIds": ["shrincs", "falcon"]
     }
   ],
@@ -96,8 +96,8 @@
       "layerName": "地址与遮蔽（链上是否先露公钥）",
       "tone": "btc",
       "currentDefense": "以未花过的 P2WPKH（42 位 bc1q）、P2PKH（1 开头）及未花过的 P2SH / P2WSH 为例，链上只公开哈希摘要；但 Taproot（bc1p）、早期 P2PK 及复用地址会暴露公钥。",
-      "candidates": "BIP-360（P2MR 纯脚本树根，已合 #2406/#2387）、12-17 Waystone 修订案（bc1z，删去 Tripwire）、Hashcover / Golditree，以及 PQSB / PQB / QSB 无分叉金库研究。",
-      "unbridgedGap": "协议层新输出需软分叉激活，围绕“是否允许纯 secp256k1”存在新分歧；无分叉金库未经审计且仅能花费一次；单靠隐藏公钥无法消除内存池短期暴露。"
+      "candidates": "BIP-360（P2MR 纯脚本树根，12-18 合并 #2413/#2393/#2390）、Waystone（#3789）与 Hashstone（#3835，Hashcover + P-521）、以及 PQSB / PQB / QSB 无分叉金库研究。",
+      "unbridgedGap": "Waystone 与 Hashstone 均尚未在 bitcoin/bips 开 PR，双方围绕“P2MR 是否允许单用 secp256k1”存在核心分歧；无分叉金库未经审计且仅能花费一次。"
     },
     {
       "layerId": "core",
@@ -105,8 +105,8 @@
       "layerName": "签名与私钥（核心密码替换）",
       "tone": "blue",
       "currentDefense": "现行 secp256k1 签名体积极小（BIP-340 Schnorr 签名本体 64 字节、x-only 公钥 32 字节），支持成熟多签、MuSig2 与硬件钱包生态。",
-      "candidates": "SHRINCS（已获编号 BIP-363，PR #2407 评审中）、P-521 过渡曲线（含实验库 libp521）、ML-DSA-65 个人草案（PR #2398）、SLH-DSA-128s、Falcon-512。",
-      "unbridgedGap": "后量子签名体积增大带来区块空间压力（arXiv 2612.28210 千节点实测 0.275× 交易数）；BIP-363 尚在评审未合并；硬件钱包与多方门限签名适配仍需长期工程。"
+      "candidates": "SHRINCS（BIP-363，PR #2407 评审中，已有 Passport Prime 2.6ms 真机基准）、P-521（Waystone 与 Hashstone 共同采纳）、ML-DSA-65 个人草案（PR #2398）、SLH-DSA-128s、Falcon-512。",
+      "unbridgedGap": "后量子签名体积增大带来区块空间压力；BIP-363 尚在评审未合并（UXMSS 深度文档待统一）；生产级硬件钱包固件与多方门限签名仍需长期工程。"
     },
     {
       "layerId": "consensus",
@@ -114,8 +114,8 @@
       "layerName": "共识与旧币（全网怎么换、旧币怎么办）",
       "tone": "ivory",
       "currentDefense": "比特币没有单一官方决策机构，协议升级依靠全网节点与用户软分叉共识，并长期坚守不任意冻结历史资产的社会契约。",
-      "candidates": "Waystone 已删去 Tripwire 以聚焦可达成共识的自愿迁移；旧币层面仍有 BIP-361（旧签名日落草案）、Hourglass（沙漏限速）与 PQ Recovery 等讨论。",
-      "unbridgedGap": "链上无法区分私钥永久丢失的币和长期冷存的合法资产，旧币处置远未形成社区共识；可选 Tripwire 被搁置至未来另议。"
+      "candidates": "Waystone 与 Hashstone 均聚焦可选自愿迁移（不强动旧币）；社区同步讨论升级节奏（如 Saylor 长文）、Stonehedge 折中思路、BIP-361 与 Hourglass。",
+      "unbridgedGap": "链上无法区分私钥永久丢失的币和长期冷存的合法资产，旧币处置远未形成共识；社区在推进速度（早准备 vs 忌仓促）上亦存分歧。"
     }
   ],
   "proposals": [
@@ -127,15 +127,15 @@
       "changeType": "无需改共识 · 一次性哈希金库实验",
       "title": "PQSB（Practical Quantum Safe Bitcoin · Espresso）",
       "shortTitle": "PQSB (Espresso)",
-      "checkedDate": "2026-12-18",
-      "summary": "2026-12-05 UTC 发布于 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a>：不改比特币共识规则，使用哈希一次性签名构造权宜金库（stop gap）；同月 12-01 另有 <a class=\"inline-prose-link\" href=\"https://github.com/fireblocks-labs/pqb\" target=\"_blank\" rel=\"noopener noreferrer\">Fireblocks PQB</a>。12-15 至 12-18 无实质变动，Bitcoin Core PoC 草稿 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bitcoin/pull/37113\" target=\"_blank\" rel=\"noopener noreferrer\">#37113</a> 仍为 draft 无新评审。",
+      "checkedDate": "2026-12-21",
+      "summary": "2026-12-05 UTC 发布于 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3228</a>：不改比特币共识规则，使用哈希一次性签名构造权宜金库（stop gap）；同月 12-01 另有 <a class=\"inline-prose-link\" href=\"https://github.com/fireblocks-labs/pqb\" target=\"_blank\" rel=\"noopener noreferrer\">Fireblocks PQB</a>。12-18 至 12-21 无实质变化：仓库最后提交仍在 12-08，Core PoC 草稿 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bitcoin/pull/37113#issuecomment-7894389802\" target=\"_blank\" rel=\"noopener noreferrer\">#37113</a> 仅在 12-20 更新 CPU 基准评论（代码仍为 12-14）。",
       "evidence": {
-        "paper": { "status": "verified", "note": "Delving #3228 详述方案并附 Lean 形式化证明", "scope": "项目方发布规范与形式化证明文档", "sourceLabel": "Delving #3228", "sourceUrl": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "materialDate": "2026-12-05", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "EspressoSystems/PQSB（最后提交 12-08）与 Bitcoin Core PoC 草稿 #37113 公开", "scope": "项目方开源实验实现与 draft PR", "sourceLabel": "Core PoC #37113", "sourceUrl": "https://github.com/bitcoin/bitcoin/pull/37113", "materialDate": "2026-12-15", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "verified", "note": "项目方提供测试代码与参数说明（尚待第三方独立复现归档）", "scope": "项目提供测试代码与自报结果", "sourceLabel": "security.md", "sourceUrl": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "materialDate": "2026-12-05", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "verified", "note": "作者在区块 978,456–978,653 报告 PQSB-segwit 主网演示花费", "scope": "主网实验演示（不等于生产审计）", "sourceLabel": "Delving #3228", "sourceUrl": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "materialDate": "2026-12-05", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "官方 security.md 明确标注未经独立安全审计；Core PoC #37113 无新评审", "scope": "官方明示未审计", "sourceLabel": "PQSB security.md", "sourceUrl": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "作者称其为“权宜之计”，明确警告勿存入输不起的资金", "scope": "非生产钱包", "sourceLabel": "PQSB security.md", "sourceUrl": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "Delving #3228 详述方案并附 Lean 形式化证明（最后回复 12-11）", "scope": "项目方发布规范与形式化证明文档", "sourceLabel": "Delving #3228", "sourceUrl": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "materialDate": "2026-12-05", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "EspressoSystems/PQSB（最后提交 12-08）与 Bitcoin Core PoC 草稿 #37113 公开", "scope": "项目方开源实验实现与 draft PR", "sourceLabel": "Core PoC #37113", "sourceUrl": "https://github.com/bitcoin/bitcoin/pull/37113", "materialDate": "2026-12-14", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "verified", "note": "项目方提供测试代码；Core #37113 于 12-20 补充 CPU 基准更新评论", "scope": "项目提供测试代码与自报基准", "sourceLabel": "CPU 基准评论", "sourceUrl": "https://github.com/bitcoin/bitcoin/pull/37113#issuecomment-7894389802", "materialDate": "2026-12-20", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "verified", "note": "作者在区块 978,456–978,653 报告 PQSB-segwit 主网演示花费", "scope": "主网实验演示（不等于生产审计）", "sourceLabel": "Delving #3228", "sourceUrl": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228", "materialDate": "2026-12-05", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "官方 security.md 明确标注未经独立安全审计；Core PoC #37113 仍为 draft 未合并", "scope": "官方明示未审计", "sourceLabel": "PQSB security.md", "sourceUrl": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "作者称其为“权宜之计”，明确警告勿存入输不起的资金", "scope": "非生产钱包", "sourceLabel": "PQSB security.md", "sourceUrl": "https://github.com/EspressoSystems/PQSB/blob/main/pqai-btc-everything/implementation-app/docs/security.md", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" }
       },
       "warning": "PQSB-segwit 可走标准 P2WSH 中继，但在途伪造安全约 80–96 bit（经典伪造安全位数不等同于量子安全位数）；PQSB-legacy 达 124–140 bit 但需非标准裸脚本直送矿池。两者均未经审计，金库只能安全花费一次，丢失备份即永久锁死。",
       "solves": "验证在不等待全网软分叉的情况下，仅利用现行 Bitcoin Script 构造哈希承诺金库并将花费绑定到单笔交易的可行性。",
@@ -147,8 +147,8 @@
       "timeline": [
         { "date": "2026-12-01", "event": "Fireblocks 开源同类无分叉研究代码 PQB", "url": "https://github.com/fireblocks-labs/pqb" },
         { "date": "2026-12-05", "event": "Espresso Systems 在 Delving #3228 发布 PQSB 及主网演示记录", "url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228" },
-        { "date": "2026-12-08", "event": "PQSB 仓库最后一次提交（合并 PR #36）", "url": "https://github.com/EspressoSystems/PQSB" },
-        { "date": "2026-12-15", "event": "Bitcoin Core PoC 草稿 PR #37113 完成 rebase 与预过滤优化，截至 12-18 仍为 draft 无新评审", "url": "https://github.com/bitcoin/bitcoin/pull/37113" }
+        { "date": "2026-12-08", "event": "PQSB 仓库最后一次提交（合并 PR #36）", "url": "https://github.com/EspressoSystems/PQSB/commits" },
+        { "date": "2026-12-20", "event": "Bitcoin Core PoC 草稿 PR #37113 新增 CPU 基准更新评论（代码仍为 12-14，仍未合并）", "url": "https://github.com/bitcoin/bitcoin/pull/37113#issuecomment-7894389802" }
       ],
       "sources": [
         { "label": "Delving #3228：Practical Quantum-Safe Bitcoin", "url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228" },
@@ -162,40 +162,40 @@
       "layerId": "shield",
       "layerTag": "01 · 地址与遮蔽",
       "layerTone": "btc",
-      "changeType": "需软分叉 · 新隔离见证输出类型（Draft）+ Waystone 修订案",
-      "title": "BIP-360（P2MR）与 Waystone 修订升级设计",
-      "shortTitle": "BIP-360 / Waystone",
-      "checkedDate": "2026-12-18",
-      "summary": "移除 Taproot 直接写在输出里的公钥路径，仅承诺脚本树默克尔根。12-15 合并 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2406\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2406</a>、12-17 合并 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2387\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2387</a>（规范仍为 Draft）。12-17 sipa 代表原主设计作者发布 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone（Delving #3789）</a>：删去 Tripwire、SHRINCS（BIP-363）改为可选，以带前缀字节的 P2MR 输出（bc1z）支持 P-521、BIP-363 及混合（不含单独 secp256k1）。",
+      "changeType": "需软分叉 · 新隔离见证输出类型（Draft）+ Waystone / Hashstone",
+      "title": "BIP-360（P2MR）与 Waystone / Hashstone 升级设计",
+      "shortTitle": "BIP-360 / Waystone & Hashstone",
+      "checkedDate": "2026-12-21",
+      "summary": "移除 Taproot 直接写在输出里的公钥路径，仅承诺脚本树默克尔根。12-18 合并 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2413\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2413</a>（修补 TapBranch 伪代码排序错误）、<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2393\" target=\"_blank\" rel=\"noopener noreferrer\">#2393</a> 与 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2390\" target=\"_blank\" rel=\"noopener noreferrer\">#2390</a>（规范仍 Draft；12-20 新开 #2430/#2431 待审）。基于 P2MR，12-17 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone</a> 与 12-19 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835\" target=\"_blank\" rel=\"noopener noreferrer\">Hashstone</a> 均采纳 P2MR + SHRINCS + P-521，核心分歧聚焦于 P2MR 能否单用 secp256k1。",
       "evidence": {
-        "paper": { "status": "verified", "note": "BIP-360 为 Draft（已合 #2406）；12-17 Waystone 修订案公开于 Delving #3789 并获 Optech #436 收录", "scope": "公开 BIP 草案与修订设计帖", "sourceLabel": "Delving #3789 (Waystone)", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "已合并 PR #2232 / #2376 / #2380 / #2388 / #2406 / #2387（p2mr.py 参考实现）；#2428 等多笔待审", "scope": "规范与 Python 参考实现（尚非 Bitcoin Core 共识合并）", "sourceLabel": "BIP PR #2387", "sourceUrl": "https://github.com/bitcoin/bips/pull/2387", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "verified", "note": "Spend-path 与 PQC 闪电网络测试向量已合并，参考实现与测试 PR 持续评审中", "scope": "规范级测试向量（待独立客户端全链路复现）", "sourceLabel": "BIP PR #2387", "sourceUrl": "https://github.com/bitcoin/bips/pull/2387", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "Waystone 尚未提交 BIP，BIP-360 未经软分叉激活，主网不可用", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "处于 Draft 与社区公开辩论期（焦点转向纯 secp256k1 选项），未完成最终共识代码审查", "scope": "公开草案评审中", "sourceLabel": "Optech #436", "sourceUrl": "https://bitcoinops.org/en/newsletters/2026/12/18/", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "比特币主网尚未激活与采用", "scope": "主网未使用", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "BIP-360 合并 #2413 规范修正（仍 Draft）；Waystone（#3789）与 Hashstone（#3835）公开于 Delving", "scope": "公开 BIP 草案与双主路线讨论帖", "sourceLabel": "Delving #3835 (Hashstone)", "sourceUrl": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835", "materialDate": "2026-12-19", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "已合并 #2413 / #2393 / #2390 等多笔规范与 p2mr.py 修正；12-20 新开 #2430 / #2431 待审", "scope": "规范与 Python 参考实现（尚非 Bitcoin Core 共识合并）", "sourceLabel": "BIP PR #2413", "sourceUrl": "https://github.com/bitcoin/bips/pull/2413", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "verified", "note": "测试向量与 #2390 显式检查已合并（解决 python -O 下漏报问题）", "scope": "规范级测试向量（待独立客户端全链路复现）", "sourceLabel": "BIP PR #2390", "sourceUrl": "https://github.com/bitcoin/bips/pull/2390", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "Waystone 与 Hashstone 均未提交 bitcoin/bips PR，BIP-360 未经软分叉激活", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "处于 Draft 与双路线公开辩论期，尚未完成最终共识代码独立审查", "scope": "公开草案评审中", "sourceLabel": "Delving #3835", "sourceUrl": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835", "materialDate": "2026-12-19", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "比特币主网尚未激活与采用", "scope": "主网未使用", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" }
       },
-      "warning": "Waystone 删去 Tripwire 反映了社区对共识可行性的妥协，但它仍是 Delving 讨论稿、未提交为 BIP；目前争论已转向新输出是否应允许单独使用 secp256k1，以及 SHRINCS 变为可选后 bc1z 地址在链上无法分辨是否含抗量子路径。",
-      "solves": "消除 Taproot 未花费即暴露公钥的静态问题，并通过 Waystone 统一提供 P-521 与 SHRINCS（BIP-363）的自愿迁移输出容器。",
-      "doesNotSolve": "纯脚本花费手续费高于 Taproot 密钥路径；单独隐藏公钥不能解决内存池短期暴露，且 Waystone 尚未提交正式 BIP 文本。",
+      "warning": "截至 2026-12-21，bitcoin/bips 上尚无以 Waystone 或 Hashstone 命名的 PR；两份方案均采用 P2MR + SHRINCS + P-521，唯一核心分歧在于 P2MR 内是否允许单独使用 secp256k1，完全不影响现存老地址。",
+      "solves": "消除 Taproot 未花费即暴露公钥的静态问题，并为 Waystone 与 Hashstone 共同提供接入 P-521 与 SHRINCS（BIP-363）的输出底座。",
+      "doesNotSolve": "纯脚本花费手续费高于 Taproot 密钥路径；单独隐藏公钥不能解决内存池短期暴露，且两份上层提案尚未进入正式 BIP 流程。",
       "pendingChecks": [
-        "Waystone 是否会、以及何时会正式提交为 bitcoin/bips 的 BIP 草案。",
-        "Waystone 讨论帖中个别用户自称的 regtest 恢复测试（#44），以及 Hashcover / reardencode 实现，均未经独立验证。"
+        "Waystone 与 Hashstone 何时向 bitcoin/bips 提交正式 BIP 草案。",
+        "Hashstone 作者提及的 Bitcoin Core、rbitcoin、libbitcoin 三套实现二进制文件尚未发布，本期未核验。"
       ],
       "timeline": [
-        { "date": "2026-12-03", "event": "BIP-360 合并 spend-path 测试向量（PR #2232）与 PQC 闪电网络向量修复（#2376）", "url": "https://github.com/bitcoin/bips/pull/2232" },
-        { "date": "2026-12-09", "event": "合并 PR #2388（Jeremy Rubin）恢复深度 0 叶脚本执行，版本升至 0.13.0（Optech #435 收录）", "url": "https://github.com/bitcoin/bips/pull/2388" },
-        { "date": "2026-12-15", "event": "合并 PR #2406（Ethan Heilman），文字补回 P2MR 控制块不需要包含内部公钥的说明", "url": "https://github.com/bitcoin/bips/pull/2406" },
-        { "date": "2026-12-17", "event": "合并 PR #2387（修改 p2mr.py 允许空叶脚本并限制兄弟深度）；同日 sipa 发布修订案 Waystone（Delving #3789），删去 Tripwire 并将 SHRINCS 改为可选", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
-        { "date": "2026-12-18", "event": "Bitcoin Optech #436 年度回顾正式收录 Waystone 修订进展", "url": "https://bitcoinops.org/en/newsletters/2026/12/18/" }
+        { "date": "2026-12-09", "event": "合并 PR #2388（Jeremy Rubin）恢复深度 0 叶脚本执行，版本升至 0.13.0", "url": "https://github.com/bitcoin/bips/pull/2388" },
+        { "date": "2026-12-17", "event": "合并 PR #2387；同日 sipa 发布修订案 Waystone（Delving #3789），删去 Tripwire 并将 SHRINCS 改为可选", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+        { "date": "2026-12-18", "event": "BIP-360 合并 #2413（修补 TapBranch 伪代码排序错误与 34B v2 说明）、#2393 与 #2390", "url": "https://github.com/bitcoin/bips/pull/2413" },
+        { "date": "2026-12-19", "event": "jamesob 发布 Hashstone（Delving #3835，Hashcover + P-521），允许在 P2MR 中单用 secp256k1，与 Waystone 正面交锋", "url": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835" },
+        { "date": "2026-12-20", "event": "BIP-360 新开 #2430 / #2431 待审；shafemtol 发布带可选 OP_RETURN Tripwire 的折中讨论稿 Stonehedge（#3838）", "url": "https://delvingbitcoin.org/t/stonehedge-secp256k1-on-waystone-with-spend-time-optional-tripwire/3838" }
       ],
       "sources": [
-        { "label": "Delving #3789：Waystone 修订提案（sipa）", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
-        { "label": "Bitcoin Optech #436（2026 年度回顾）", "url": "https://bitcoinops.org/en/newsletters/2026/12/18/" },
-        { "label": "BIP-360 PR #2406（文字修正）", "url": "https://github.com/bitcoin/bips/pull/2406" },
-        { "label": "BIP-360 PR #2387（p2mr.py 参考实现）", "url": "https://github.com/bitcoin/bips/pull/2387" },
-        { "label": "Delving #3559：Hashcover 竞争设计", "url": "https://delvingbitcoin.org/t/hashcover-safeguard-ecc-break-with-mimimal-change/3559" },
-        { "label": "Delving #3663：Golditree 模块化方案", "url": "https://delvingbitcoin.org/t/golditree-a-modular-non-coercive-soft-fork-proposal-for-hardening-bitcoin-cryptography-6-draft-bips-bip-54/3663" }
+        { "label": "Delving #3835：Hashstone（jamesob）", "url": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835" },
+        { "label": "Hashstone 官网", "url": "https://hashstone.org/" },
+        { "label": "Delving #3789：Waystone（sipa）", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+        { "label": "BIP-360 PR #2413（TapBranch 规范修正）", "url": "https://github.com/bitcoin/bips/pull/2413" },
+        { "label": "BIP-360 PR #2390（python -O 显式检查）", "url": "https://github.com/bitcoin/bips/pull/2390" },
+        { "label": "Delving #3838：Stonehedge 折中讨论稿", "url": "https://delvingbitcoin.org/t/stonehedge-secp256k1-on-waystone-with-spend-time-optional-tripwire/3838" }
       ]
     },
     {
@@ -206,17 +206,17 @@
       "changeType": "无需改共识 · 哈希搜索应急研究",
       "title": "QSB（Quantum-Safe Bitcoin · StarkWare）",
       "shortTitle": "QSB (StarkWare)",
-      "checkedDate": "2026-12-18",
-      "summary": "在不改动共识规则的前提下，利用哈希搜索构造应急抗量子支出交易；<a class=\"inline-prose-link\" href=\"https://quantum.starkware.co/research/quantum-safe-bitcoin\" target=\"_blank\" rel=\"noopener noreferrer\">StarkWare QSB 页面</a> 显示优化挑战赛已结束，最近一次记录的改进仍是 9-23（12-18 页面显示的 59 美元仅为仪表盘例行刷新）。",
+      "checkedDate": "2026-12-21",
+      "summary": "在不改动共识规则的前提下，利用哈希搜索构造应急抗量子支出交易；<a class=\"inline-prose-link\" href=\"https://quantum.starkware.co/research/quantum-safe-bitcoin\" target=\"_blank\" rel=\"noopener noreferrer\">StarkWare QSB 页面</a> 显示优化挑战赛已结束，最近一次记录的改进仍是 9-23（12-21 页面显示的 59 美元仅为仪表盘例行刷新）。",
       "evidence": {
-        "paper": { "status": "verified", "note": "StarkWare 官方页面与博客公开方案设计与优化挑战赛", "scope": "公开技术说明", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-18" },
-        "code": { "status": "pending", "note": "参考仓库最后一次提交在 2026-10-07，挑战赛已结束", "scope": "待核对开源仓库链接", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-10-07", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "pending", "note": "算力压降结果与第三方复现尚待核实", "scope": "待核", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "pending", "note": "二手报道提及 2026-08 主网演示，具体 txid 尚未独立核实", "scope": "待补一手 txid", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-09-16", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "unfound", "note": "公开检索未找到独立安全审计报告", "scope": "未找到公开证据", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "属应急研究方案，非普通用户钱包", "scope": "主网未生产采用", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "StarkWare 官方页面与博客公开方案设计与优化挑战赛", "scope": "公开技术说明", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-21" },
+        "code": { "status": "pending", "note": "参考仓库最后一次提交在 2026-10-07，挑战赛已结束", "scope": "待核对开源仓库链接", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-10-07", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "pending", "note": "算力压降结果与第三方复现尚待核实", "scope": "待核", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "pending", "note": "二手报道提及 2026-08 主网演示，具体 txid 尚未独立核实", "scope": "待补一手 txid", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-09-16", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "unfound", "note": "公开检索未找到独立安全审计报告", "scope": "未找到公开证据", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-09-23", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "属应急研究方案，非普通用户钱包", "scope": "主网未生产采用", "sourceLabel": "StarkWare QSB 页面", "sourceUrl": "https://quantum.starkware.co/research/quantum-safe-bitcoin", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" }
       },
-      "warning": "截至 2026-12-18 无新增规格变动，挑战赛已结束；高算力门槛决定了它仅属极端情况下的应急研究备案。",
+      "warning": "截至 2026-12-21 无新增规格变动，挑战赛已结束；高算力门槛决定了它仅属极端情况下的应急研究备案。",
       "solves": "探索共识升级极端延误情况下的无分叉应急支出思路。",
       "doesNotSolve": "无法解决全网吞吐迁移与普通用户低门槛日常使用问题。",
       "pendingChecks": [
@@ -224,7 +224,7 @@
       ],
       "timeline": [
         { "date": "2026-09-16", "event": "StarkWare 启动 QSB 成本优化挑战赛（9-23 记录最近一次改进）", "url": "https://starkware.co/blog/quantum-safe-bitcoin-optimization-challenge/" },
-        { "date": "2026-10-07", "event": "QSB 参考仓库最近一次代码提交；截至 12-18 挑战赛页面显示已结束", "url": "https://quantum.starkware.co/research/quantum-safe-bitcoin" }
+        { "date": "2026-10-07", "event": "QSB 参考仓库最近一次代码提交；截至 12-21 挑战赛页面显示已结束", "url": "https://quantum.starkware.co/research/quantum-safe-bitcoin" }
       ],
       "sources": [
         { "label": "StarkWare QSB 官方研究页", "url": "https://quantum.starkware.co/research/quantum-safe-bitcoin" },
@@ -240,34 +240,35 @@
       "changeType": "需软分叉 · 纯哈希主力候选签名（BIP-363 · PR #2407 评审中）",
       "title": "SHRINCS（BIP-363 · 有状态 + 无状态后备哈希签名）",
       "shortTitle": "SHRINCS (BIP-363)",
-      "checkedDate": "2026-12-18",
-      "summary": "仅依赖 SHA-256 哈希假设：常规有状态路径最小约 548 字节，无状态后备最大约 5,777 字节。2026-12-15 获 BIP 编辑 jonatack 正式分配编号 <strong>BIP-363</strong>（<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407 评论</a>，仍未合并），同日完成 breaking 编码修订 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/commit/c2072ddc295d5d7cc366c207304dd8db242b40d1\" target=\"_blank\" rel=\"noopener noreferrer\">c2072dd</a>；12-17 Waystone 仍将其作为后量子签名核心，衍生讨论含 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/crabs-an-idea-for-dealerless-coalition-signatures-for-shrincs/3754\" target=\"_blank\" rel=\"noopener noreferrer\">CRABS 多方签名设想</a> 与 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723\" target=\"_blank\" rel=\"noopener noreferrer\">libp521 实验库</a>。",
+      "checkedDate": "2026-12-21",
+      "summary": "仅依赖 SHA-256 哈希假设，12-15 获编号 <strong>BIP-363</strong>（PR #2407 仍在评审，12-18 推送 10 笔修订并统一 32 位 FXMSS 索引）。12-18 Foundation 公布 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809\" target=\"_blank\" rel=\"noopener noreferrer\">Passport Prime 真机基准（#3809）</a>：有状态约 2.6 ms（660–693 B）、无状态约 4.65 s（5,777 B）。Waystone 与 Hashstone 均将其定为后量子签名核心；同期 Jeremy Rubin 在 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-sf-sl-key-review/3808\" target=\"_blank\" rel=\"noopener noreferrer\">#3808</a> / <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-slh-dsa-how-to-splain-your-randgen/3810\" target=\"_blank\" rel=\"noopener noreferrer\">#3810</a> 持续讨论密钥派生设计。",
       "evidence": {
-        "paper": { "status": "verified", "note": "12-15 正式获分配编号 BIP-363（PR #2407 仍未合并，状态 Draft），附首份安全分析", "scope": "已编号 BIP 草案 PR 与安全分析文档", "sourceLabel": "BIP-363 (PR #2407)", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012", "materialDate": "2026-12-15", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "PR #2407 含参考代码，12-15 提交 c2072dd 缩小叶索引宽度至 32 位并补齐状态安全约束", "scope": "BIP 参考实现公开（尚非 Bitcoin Core 共识合并）", "sourceLabel": "提交 c2072dd", "sourceUrl": "https://github.com/bitcoin/bips/commit/c2072ddc295d5d7cc366c207304dd8db242b40d1", "materialDate": "2026-12-15", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "pending", "note": "硬件冷钱包独立实测与 PR #2407 跨实现复核正在推进中", "scope": "待核对独立复现测试", "sourceLabel": "Optech #434", "sourceUrl": "https://bitcoinops.org/en/newsletters/2026/12/04/", "materialDate": "2026-12-15", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "PR #2407 尚未合并，主网未激活", "scope": "未上主网", "sourceLabel": "BIP PR #2407", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "PR #2407 正就状态计数位数、纯无状态密钥模式、多签见证不对称等展开公开评审，共识集成尚未审计", "scope": "同行评审进行中 / 共识集成未最终审计", "sourceLabel": "BIP PR #2407", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "BIP PR #2407", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "已获编号 BIP-363（PR #2407 12-18 推送 10 笔文档与索引修订，仍未合并）", "scope": "已编号 BIP 草案 PR 与安全分析文档", "sourceLabel": "PR #2407 更新", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7853315573", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "PR #2407 含参考实现优化并统一 32 位 FXMSS 节点索引；Foundation 已有初步硬件端实现", "scope": "BIP 参考实现与初步硬件实验代码（尚非 Core 共识合并）", "sourceLabel": "PR #2407 更新", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7853315573", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "verified", "note": "Foundation 在 Passport Prime 实测：有状态 ~2.6 ms（660–693 B），无状态 ~4.65 s（5,777 B，初版 14.7 s）", "scope": "硬件钱包真机初步基准（作者注明仍为初步版本）", "sourceLabel": "Delving #3809", "sourceUrl": "https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "PR #2407 尚未合并，主网未激活", "scope": "未上主网", "sourceLabel": "BIP PR #2407", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "PR #2407 评审中（12-20 指出正文与指南 UXMSS 深度不一致），共识集成尚未审计", "scope": "同行评审进行中 / 共识集成未最终审计", "sourceLabel": "评审意见", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7877738757", "materialDate": "2026-12-20", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "BIP PR #2407", "sourceUrl": "https://github.com/bitcoin/bips/pull/2407", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" }
       },
-      "warning": "拿到编号 BIP-363 只表示通过编辑编号分配，PR #2407 仍未合并、处于 Draft；12-15 新增硬性要求“签名前必须先递增状态，状态更新失败必须中止签名”，反映出有状态签名在钱包工程上的严谨门槛。",
-      "solves": "不引入格密码新假设，兼顾小体积日常路径与无状态灾难恢复后备，获 Waystone、Hashcover 等主流提案共同采纳。",
-      "doesNotSolve": "多方门限签名（如 CRABS 仍属早期设想）远不如 Schnorr / MuSig2 成熟；多签见证大小不对称与状态管理细节仍在评审。",
+      "warning": "Passport Prime 实测大幅验证了硬件端性能可行性，但作者明示仍是初步代码；PR #2407 仍在评审（12-20 刚发现 UXMSS 深度文档不一致），且社区仍在讨论有状态签名的工程取舍。",
+      "solves": "不引入格密码新假设，兼顾小体积日常路径与无状态灾难恢复后备，获 Waystone 与 Hashstone 共同选作后量子签名核心。",
+      "doesNotSolve": "多方门限签名（如 CRABS 仍属早期设想）远不如 Schnorr / MuSig2 成熟；有状态签名的状态备份与 UXMSS 规范细节仍在打磨。",
       "pendingChecks": [
-        "待跟踪：BIP-363（PR #2407）同行评审收尾与合并进展，以及硬件钱包公开实测数据。"
+        "待跟踪：PR #2407 对 UXMSS 深度文档不一致的修正、同行评审合并进度，以及更多硬件钱包的独立实测复核。"
       ],
       "timeline": [
-        { "date": "2026-12-04", "event": "Bitcoin Optech #434 收录 SHRINCS 首份安全分析", "url": "https://bitcoinops.org/en/newsletters/2026/12/04/" },
         { "date": "2026-12-10", "event": "conduition 向 bitcoin/bips 正式提交 SHRINCS 完整规范与参考代码（PR #2407）", "url": "https://github.com/bitcoin/bips/pull/2407" },
-        { "date": "2026-12-14", "event": "Sjors 发布草案 BIP：种子恢复后通过子账户继续使用小体积有状态签名（Delving #3666）", "url": "https://delvingbitcoin.org/t/shrincs-subaccounts-for-stateful-signatures-after-a-seed-restore/3666" },
-        { "date": "2026-12-15", "event": "BIP 编辑 jonatack 正式分配编号 BIP-363；同日提交 breaking 修订 c2072dd（FXMSS 叶索引缩至 32 位，补齐状态先递增/失败中止安全规则）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012" },
-        { "date": "2026-12-17", "event": "Waystone 修订案（Delving #3789）继续选用 SHRINCS（BIP-363）作为后量子签名路径，并改为可选", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" }
+        { "date": "2026-12-15", "event": "BIP 编辑 jonatack 正式分配编号 BIP-363；同日提交 breaking 修订 c2072dd（32 位叶索引与状态先递增规则）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012" },
+        { "date": "2026-12-17", "event": "Waystone 修订案（#3789）继续选用 BIP-363 作为后量子签名路径（12-19 Hashstone #3835 亦同步采纳）", "url": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+        { "date": "2026-12-18", "event": "Foundation 发布 Passport Prime 真机实测（#3809：有状态 2.6ms / 无状态 4.65s）；PR #2407 推送 10 笔修订", "url": "https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809" },
+        { "date": "2026-12-20", "event": "评审指出正文与状态指南对 UXMSS 深度推荐不一致；Jeremy Rubin 持续讨论密钥派生（#3808 / #3810）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7877738757" }
       ],
       "sources": [
-        { "label": "BIP-363 分配编号记录（PR #2407）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012" },
-        { "label": "BIP-363 编码与状态安全修订（c2072dd）", "url": "https://github.com/bitcoin/bips/commit/c2072ddc295d5d7cc366c207304dd8db242b40d1" },
-        { "label": "Delving #3754：CRABS 无中心多方签名设想", "url": "https://delvingbitcoin.org/t/crabs-an-idea-for-dealerless-coalition-signatures-for-shrincs/3754" },
-        { "label": "Delving #3723：roasbeef 实验性 P-521 库（libp521）", "url": "https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723" }
+        { "label": "Delving #3809：Passport Prime 硬件钱包真机基准", "url": "https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809" },
+        { "label": "BIP-363 PR #2407（12-18 推送说明）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7853315573" },
+        { "label": "PR #2407 评审意见（12-20 UXMSS 深度问题）", "url": "https://github.com/bitcoin/bips/pull/2407#issuecomment-7877738757" },
+        { "label": "Delving #3808：SHRINCS 密钥审查（Jeremy Rubin）", "url": "https://delvingbitcoin.org/t/shrincs-sf-sl-key-review/3808" },
+        { "label": "Delving #3810：AES 编码派生路径设想", "url": "https://delvingbitcoin.org/t/shrincs-slh-dsa-how-to-splain-your-randgen/3810" }
       ]
     },
     {
@@ -278,27 +279,26 @@
       "changeType": "需软分叉 · NIST 模块格签名标准",
       "title": "ML-DSA（FIPS 204 · 含 PR #2398 个人草案）",
       "shortTitle": "ML-DSA (FIPS 204)",
-      "checkedDate": "2026-12-18",
-      "summary": "NIST 已定案的模块格签名标准（<a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography/news\" target=\"_blank\" rel=\"noopener noreferrer\">CSRC 新闻页</a> 最新正式指南仍为 10-27 NIST IR 8547，12-03 承诺的新时间表尚未公布）。Bitcoin 侧尚有依赖 BIP-360 的 ML-DSA-65 个人草案 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2398\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2398</a>；12-12 混合 ML-DSA-44 个人草案 #2410 已于 12-16 关闭且未合并；Waystone 暂未选用 ML-DSA。",
+      "checkedDate": "2026-12-21",
+      "summary": "NIST 已定案的模块格签名标准（<a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography/news\" target=\"_blank\" rel=\"noopener noreferrer\">CSRC 新闻页</a> 最新正式指南仍为 10-27 NIST IR 8547，12-03 承诺的新时间表仍未公布）。Bitcoin 侧尚有依赖 BIP-360 的 ML-DSA-65 个人草案 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2398\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2398</a>（#2410 已于 12-16 关闭未合并）；Waystone 与 Hashstone 均未选用 ML-DSA。",
       "evidence": {
-        "paper": { "status": "verified", "note": "NIST FIPS 204 已定案；Bitcoin 侧仅有个人草案 PR #2398（#2410 已于 12-16 关闭）", "scope": "通用标准已定案 / Bitcoin 草案为个人提交", "sourceLabel": "PR #2398", "sourceUrl": "https://github.com/bitcoin/bips/pull/2398", "materialDate": "2026-12-16", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "密码学界有大量通用参考实现（无 Bitcoin Core 合并实现）", "scope": "通用算法开源实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "pending", "note": "Bitcoin Core 完整脚本权重实测待补原始复现仓库", "scope": "通用测试充分 / Bitcoin 集成实测待核", "sourceLabel": "bitcoindev 讨论", "sourceUrl": "https://groups.google.com/g/bitcoindev/c/grlb67pHBzc", "materialDate": "2026-12-06", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "底层算法经 NIST 公开评审，但 Bitcoin 脚本集成尚未经独立审查", "scope": "区分“通用算法评审”与“Bitcoin 集成审查”", "sourceLabel": "NIST 声明", "sourceUrl": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "比特币主网未采用，Waystone 修订设计暂未选用", "scope": "主网未使用", "sourceLabel": "Delving #3789", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "NIST FIPS 204 已定案；Bitcoin 侧仅有个人草案 PR #2398", "scope": "通用标准已定案 / Bitcoin 草案为个人提交", "sourceLabel": "PR #2398", "sourceUrl": "https://github.com/bitcoin/bips/pull/2398", "materialDate": "2026-12-16", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "密码学界有大量通用参考实现（无 Bitcoin Core 合并实现）", "scope": "通用算法开源实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "pending", "note": "Bitcoin Core 完整脚本权重实测待补原始复现仓库", "scope": "通用测试充分 / Bitcoin 集成实测待核", "sourceLabel": "bitcoindev 讨论", "sourceUrl": "https://groups.google.com/g/bitcoindev/c/grlb67pHBzc", "materialDate": "2026-12-06", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "底层算法经 NIST 公开评审，但 Bitcoin 脚本集成尚未经独立审查", "scope": "区分“通用算法评审”与“Bitcoin 集成审查”", "sourceLabel": "NIST 声明", "sourceUrl": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "比特币主网未采用，Waystone 与 Hashstone 均未选用", "scope": "主网未使用", "sourceLabel": "Delving #3835", "sourceUrl": "https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835", "materialDate": "2026-12-19", "verifiedAt": "2026-12-21" }
       },
-      "warning": "底层算法通过 NIST 评审 ≠ Bitcoin 集成已获安全审查。12-16 混合 ML-DSA-44 草案 #2410 已关闭未合并；主流设计 Waystone 继续避开格密码假设。",
+      "warning": "底层算法通过 NIST 评审 ≠ Bitcoin 集成已获安全审查。Waystone 与 Hashstone 双主路线均继续避开格密码假设。",
       "solves": "纯整数运算易于恒定时间实现，且已是政府与互联网广泛采纳的通用后量子签名标准。",
       "doesNotSolve": "ML-DSA-44 公钥 1,312B + 签名 2,420B 仍显著增加区块权重，且引入格密码假设。",
       "pendingChecks": [
-        "待跟踪：PR #2398 的后续评审，以及 NIST 承诺但截至 12-18 仍未发布的更激进旧算法淘汰时间表。"
+        "待跟踪：PR #2398 的后续评审，以及 NIST 承诺但截至 12-21 仍未发布的更激进旧算法淘汰时间表。"
       ],
       "timeline": [
         { "date": "2026-10-27", "event": "NIST 定稿 IR 8547 迁移指南（现有量子脆弱算法 2030 年后弃用、2035 年后禁用）", "url": "https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography" },
-        { "date": "2026-12-03", "event": "NIST 声明重申对自家 PQC 标准（含 FIPS 204）仍有信心，预告更激进淘汰时间表", "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" },
-        { "date": "2026-12-06", "event": "bitcoindev 邮件列表与 bips 仓库出现 ML-DSA-65 个人草案 PR #2398", "url": "https://github.com/bitcoin/bips/pull/2398" },
-        { "date": "2026-12-16", "event": "12-12 提交的混合 ML-DSA-44 个人草案 PR #2410 已关闭且未合并", "url": "https://github.com/bitcoin/bips/pull/2410" }
+        { "date": "2026-12-03", "event": "NIST 声明重申对自家 PQC 标准（含 FIPS 204）仍有信心，预告更激进淘汰时间表（截至 12-21 仍未发布）", "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" },
+        { "date": "2026-12-16", "event": "混合 ML-DSA-44 个人草案 PR #2410 关闭未合并", "url": "https://github.com/bitcoin/bips/pull/2410" }
       ],
       "sources": [
         { "label": "NIST CSRC PQC 新闻页（最新仍为 IR 8547）", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" },
@@ -314,25 +314,25 @@
       "changeType": "需软分叉 · NIST 纯哈希无状态标准",
       "title": "SLH-DSA-128s（FIPS 205 · 原 SPHINCS+）",
       "shortTitle": "SLH-DSA (FIPS 205)",
-      "checkedDate": "2026-12-18",
-      "summary": "NIST 已定案的纯哈希无状态后量子签名标准，安全假设最为保守、无需管理签名状态，但单签高达 7,856 字节，直接全量上链会对 4M WU 区块吞吐造成巨大压缩。截至 12-18 NIST 尚未发布新 FIPS 或更激进淘汰时间表。",
+      "checkedDate": "2026-12-21",
+      "summary": "NIST 已定案的纯哈希无状态后量子签名标准，安全假设最为保守、无需管理签名状态，但单签高达 7,856 字节，直接全量上链会对 4M WU 区块吞吐造成巨大压缩。截至 12-21 NIST 尚未发布新 FIPS 或更激进淘汰时间表。",
       "evidence": {
-        "paper": { "status": "verified", "note": "NIST FIPS 205 正式标准已定案", "scope": "通用密码学标准", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "通用开源参考实现成熟（无 Bitcoin 主网共识合并）", "scope": "通用参考实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "pending", "note": "Bitcoin 脚本层完整权重与验证速度独立基准待补链", "scope": "待核对 Bitcoin 集成复现", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "底层算法经 NIST 公开评审，但 Bitcoin 集成未经独立审查", "scope": "算法评审 ≠ Bitcoin 集成审查", "sourceLabel": "NIST 声明", "sourceUrl": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "NIST FIPS 205 正式标准已定案", "scope": "通用密码学标准", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "通用开源参考实现成熟（无 Bitcoin 主网共识合并）", "scope": "通用参考实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "pending", "note": "SHRINCS 无状态分支（基于 SLH-DSA 思路）已在 Passport Prime 实测 4.65 s；标准 FIPS 205 Bitcoin 集成基准待补链", "scope": "待核对标准 FIPS 205 集成复现", "sourceLabel": "Delving #3809", "sourceUrl": "https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809", "materialDate": "2026-12-18", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "底层算法经 NIST 公开评审，但 Bitcoin 集成未经独立审查", "scope": "算法评审 ≠ Bitcoin 集成审查", "sourceLabel": "NIST 声明", "sourceUrl": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-21" }
       },
       "warning": "虽然无需状态管理且仅依赖哈希假设，但 7,856 字节的签名体积决定了它更常作为无状态保守基线或备份参考，而开发者在日常路径上正重点评审更紧凑的 SHRINCS（BIP-363 / PR #2407）。",
       "solves": "不依赖任何格假设、不要求钱包维护易出错的签名状态，具备极保守的安全模型。",
       "doesNotSolve": "在 4M WU 区块上限下体积开销过大，难以作为高频链上日常交易的唯一签名。",
       "pendingChecks": [
-        "待核：Bitcoin 脚本验证 SLH-DSA 变体的最新公开基准测试仓库。"
+        "待核：Bitcoin 脚本验证标准 FIPS 205 变体的最新公开基准测试仓库。"
       ],
       "timeline": [
         { "date": "2026-10-27", "event": "NIST 定稿 IR 8547 迁移指南（2030 弃用 / 2035 禁用易受量子攻击算法）", "url": "https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography" },
-        { "date": "2026-12-03", "event": "NIST 重申对现行 PQC 标准（含 FIPS 205）的信心；截至 12-18 新时间表仍未发布", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" }
+        { "date": "2026-12-03", "event": "NIST 重申对现行 PQC 标准（含 FIPS 205）的信心；截至 12-21 新时间表仍未发布", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" }
       ],
       "sources": [
         { "label": "NIST CSRC PQC 新闻页", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" },
@@ -348,15 +348,15 @@
       "changeType": "需软分叉 · NTRU 格紧凑签名候选",
       "title": "Falcon-512（FN-DSA）",
       "shortTitle": "Falcon-512",
-      "checkedDate": "2026-12-18",
-      "summary": "格密码候选中体积较紧凑的方案（公钥 897B + 签名约 666B），但签名依赖高精度浮点高斯采样，在硬件冷钱包上实现恒定时间与防侧信道保护门槛极高。截至 12-18 未有新 FIPS 发布。",
+      "checkedDate": "2026-12-21",
+      "summary": "格密码候选中体积较紧凑的方案（公钥 897B + 签名约 666B），但签名依赖高精度浮点高斯采样，在硬件冷钱包上实现恒定时间与防侧信道保护门槛极高。截至 12-21 未有新 FIPS 发布。",
       "evidence": {
-        "paper": { "status": "verified", "note": "NIST FN-DSA 标准化推进中（待最终定案稿核对）", "scope": "公开密码学论文与标准草案", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "code": { "status": "verified", "note": "通用密码学参考实现公开（无 Bitcoin 主网合并）", "scope": "通用参考实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "unfound", "note": "公开检索未找到成熟的比特币硬件钱包抗侧信道量产测试", "scope": "未找到公开证据", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "Bitcoin 脚本集成未经独立审查，且存在硬件实现复杂度担忧", "scope": "Bitcoin 集成未审查", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "NIST FN-DSA 标准化推进中（待最终定案稿核对）", "scope": "公开密码学论文与标准草案", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "code": { "status": "verified", "note": "通用密码学参考实现公开（无 Bitcoin 主网合并）", "scope": "通用参考实现", "sourceLabel": "NIST PQC", "sourceUrl": "https://csrc.nist.gov/projects/post-quantum-cryptography", "materialDate": "2026-12-03", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "unfound", "note": "公开检索未找到成熟的比特币硬件钱包抗侧信道量产测试", "scope": "未找到公开证据", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "比特币主网未引入", "scope": "未上主网", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "Bitcoin 脚本集成未经独立审查，且存在硬件实现复杂度担忧", "scope": "Bitcoin 集成未审查", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "比特币主网尚未采用", "scope": "主网未使用", "sourceLabel": "Bitcoin Optech", "sourceUrl": "https://bitcoinops.org/en/topics/quantum-resistance/", "materialDate": "2026-12-04", "verifiedAt": "2026-12-21" }
       },
       "warning": "与 ML-DSA、SLH-DSA 拆分列出，正是因为 Falcon 尚未达到与 FIPS 204/205 同等的硬件落地简洁性，不能共用模糊状态。",
       "solves": "在无状态格签名中实现相对较小的签名与公钥字节合计。",
@@ -365,7 +365,7 @@
         "待核：NIST FN-DSA 最终正式标准文本发布日期。"
       ],
       "timeline": [
-        { "date": "2026-12-03", "event": "NIST 持续推进 PQC 标准体系（含 FN-DSA 路线）；截至 12-18 无新 FIPS", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" }
+        { "date": "2026-12-03", "event": "NIST 持续推进 PQC 标准体系（含 FN-DSA 路线）；截至 12-21 无新 FIPS", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/news" }
       ],
       "sources": [
         { "label": "NIST PQC 项目主页", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography" },
@@ -380,17 +380,17 @@
       "changeType": "需软分叉 · 旧签名日落草案（高度争议）",
       "title": "BIP-361 · 脆弱旧输出分阶段停用草案",
       "shortTitle": "BIP-361",
-      "checkedDate": "2026-12-18",
-      "summary": "提议为量子脆弱的旧 ECDSA / Schnorr 地址设定分阶段停用时间表。自 2026-04-17 以来无实质规范改动，编辑性 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2402</a> 仍未合并；12-17 Waystone 更进一步删去了新输出里的 Tripwire，继续与冻结旧币完全切割。",
+      "checkedDate": "2026-12-21",
+      "summary": "提议为量子脆弱的旧 ECDSA / Schnorr 地址设定分阶段停用时间表。自 2026-04-17 以来无实质规范改动，编辑性 <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2402</a> 仍未合并；Waystone 与 Hashstone 均继续与冻结旧币完全切割。",
       "evidence": {
-        "paper": { "status": "verified", "note": "已在 bitcoin/bips 登记为 Draft 草案", "scope": "Draft 政策/规则提案", "sourceLabel": "BIP PR #2402", "sourceUrl": "https://github.com/bitcoin/bips/pull/2402", "materialDate": "2026-12-07", "verifiedAt": "2026-12-18" },
-        "code": { "status": "no", "note": "以规则与政策草案为主，无主网级实现", "scope": "无共识代码实现", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "na", "note": "核心分歧在于财产权与社会共识，而非代码测试", "scope": "不适用", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "远未进入主网激活讨论", "scope": "未部署", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "na", "note": "属社区治理争议，未进入共识代码审查", "scope": "不适用", "sourceLabel": "Delving #3789", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "社区无共识、主网未采用", "scope": "未采用", "sourceLabel": "Delving #3789", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "已在 bitcoin/bips 登记为 Draft 草案", "scope": "Draft 政策/规则提案", "sourceLabel": "BIP PR #2402", "sourceUrl": "https://github.com/bitcoin/bips/pull/2402", "materialDate": "2026-12-07", "verifiedAt": "2026-12-21" },
+        "code": { "status": "no", "note": "以规则与政策草案为主，无主网级实现", "scope": "无共识代码实现", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "na", "note": "核心分歧在于财产权与社会共识，而非代码测试", "scope": "不适用", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "远未进入主网激活讨论", "scope": "未部署", "sourceLabel": "bitcoin/bips", "sourceUrl": "https://github.com/bitcoin/bips", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "na", "note": "属社区治理争议，未进入共识代码审查", "scope": "不适用", "sourceLabel": "Delving #3789", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "社区无共识、主网未采用", "scope": "未采用", "sourceLabel": "Delving #3789", "sourceUrl": "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789", "materialDate": "2026-12-17", "verifiedAt": "2026-12-21" }
       },
-      "warning": "触及比特币“绝不没收历史资产”的社会契约红线，社区存在强烈对立，与新增自愿迁移的新输出类型（如 BIP-360 / Waystone）属于完全独立的议题。",
+      "warning": "触及比特币“绝不没收历史资产”的社会契约红线，社区存在强烈对立，与新增自愿迁移的新输出类型（如 Waystone / Hashstone）属于完全独立的议题。",
       "solves": "若未来发生量子盗币，避免大量早期暴露公钥的休眠币被窃取并集中砸盘。",
       "doesNotSolve": "链上无法区分“永久丢币”与“长期冷存不关注新闻的合法持有人”，存在冻结他人财产的伦理与治理风险。",
       "pendingChecks": [
@@ -398,7 +398,7 @@
       ],
       "timeline": [
         { "date": "2026-04-17", "event": "BIP-361 规范最近一次合并更新（维持 Draft）", "url": "https://github.com/bitcoin/bips" },
-        { "date": "2026-12-07", "event": "提交编辑性 PR #2402（截至 12-18 仍未合并）", "url": "https://github.com/bitcoin/bips/pull/2402" }
+        { "date": "2026-12-07", "event": "提交编辑性 PR #2402（截至 12-21 仍未合并）", "url": "https://github.com/bitcoin/bips/pull/2402" }
       ],
       "sources": [
         { "label": "BIP-361 PR #2402（2026-12-07）", "url": "https://github.com/bitcoin/bips/pull/2402" },
@@ -413,31 +413,31 @@
       "changeType": "构想讨论 · 不没收休眠币的折中思路",
       "title": "沙漏限速（Hourglass）/ 无准备恢复（PQ Recovery）",
       "shortTitle": "Hourglass / 恢复构想",
-      "checkedDate": "2026-12-18",
-      "summary": "社区提出的多种不直接销毁资产的折中构想：按区块限制旧 P2PK 花费速率、用零知识证明找回未提前迁移的钱包、5 年退出期或继承路径，均停留在 Delving 论坛个人讨论阶段。12-16 论文 <a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.26891\" target=\"_blank\" rel=\"noopener noreferrer\">arXiv 2612.26891</a> 首次按密钥粒度统计出 12-13 全网暴露存量为 636 万 BTC。",
+      "checkedDate": "2026-12-21",
+      "summary": "社区提出的多种不直接销毁资产的折中构想：按区块限制旧 P2PK 花费速率、用零知识证明找回未提前迁移的钱包、5 年退出期或继承路径，均停留在 Delving 论坛个人讨论阶段。12-19 另有社区发起的 <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834\" target=\"_blank\" rel=\"noopener noreferrer\">未迁移币公开数据汇总帖（#3834）</a>。",
       "evidence": {
-        "paper": { "status": "verified", "note": "Delving 讨论帖外，新增 arXiv 2612.26891 暴露存量实证与 arXiv 2612.17500 经济学建模", "scope": "个人讨论与学术实证研究", "sourceLabel": "arXiv 2612.26891", "sourceUrl": "https://arxiv.org/abs/2612.26891", "materialDate": "2026-12-16", "verifiedAt": "2026-12-18" },
-        "code": { "status": "no", "note": "无完整共识代码实现", "scope": "尚未编码落地", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "tests": { "status": "na", "note": "处于机制推演与博弈论讨论阶段", "scope": "不适用", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "mainnet": { "status": "no", "note": "未部署", "scope": "未上主网", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "audit": { "status": "no", "note": "尚未形成完整共识规格，未进入审查", "scope": "未审查", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" },
-        "adoption": { "status": "no", "note": "主网未采用", "scope": "未使用", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-18", "verifiedAt": "2026-12-18" }
+        "paper": { "status": "verified", "note": "Delving 讨论帖与 #3834 数据汇总外，另有 arXiv 2612.26891 暴露存量实证与 arXiv 2612.17500 经济学建模", "scope": "个人讨论与学术实证研究", "sourceLabel": "Delving #3834", "sourceUrl": "https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834", "materialDate": "2026-12-19", "verifiedAt": "2026-12-21" },
+        "code": { "status": "no", "note": "无完整共识代码实现", "scope": "尚未编码落地", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "tests": { "status": "na", "note": "处于机制推演与博弈论讨论阶段", "scope": "不适用", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "mainnet": { "status": "no", "note": "未部署", "scope": "未上主网", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "audit": { "status": "no", "note": "尚未形成完整共识规格，未进入审查", "scope": "未审查", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" },
+        "adoption": { "status": "no", "note": "主网未采用", "scope": "未使用", "sourceLabel": "Delving 搜索", "sourceUrl": "https://delvingbitcoin.org/search?q=quantum", "materialDate": "2026-12-21", "verifiedAt": "2026-12-21" }
       },
       "warning": "均处早期构想阶段，反映出开发者正在积极寻找“既防止市场休克、又不没收他人资产”的折中方案。",
       "solves": "在尽量尊重财产权的前提下，探索缓冲或威慑早期暴露公钥被集中窃取的机制。",
       "doesNotSolve": "沙漏限速无法在密码学上阻止盗币，且可能引发手续费竞价；零知识恢复电路复杂且难覆盖全部历史钱包格式。",
       "pendingChecks": [
-        "待持续归档：Delving 论坛中 5 年退出期与继承路径等新帖的后续共识反馈。"
+        "待持续归档：Delving 论坛中 5 年退出期、继承路径与未迁移币数据汇总帖的后续反馈。"
       ],
       "timeline": [
-        { "date": "2026-10-30", "event": "Delving 讨论针对长期暴露量子脆弱 UTXO 的网络策略", "url": "https://delvingbitcoin.org/t/thoughts-on-a-network-policy-for-quantum-vulnerable-utxos-long-exposure-quantum-attacks/2111" },
         { "date": "2026-12-10", "event": "经济学论文 arXiv 2612.17500 测算在途量子攻击盈利窗口约 3–5.5 小时（“能破签名”不等于“攻击划算”）", "url": "https://arxiv.org/abs/2612.17500" },
-        { "date": "2026-12-16", "event": "实证论文 arXiv 2612.26891 统计全网已暴露公钥存量由 11-30 的 724 万 BTC 降至 12-13 的 636 万 BTC（31.59%）", "url": "https://arxiv.org/abs/2612.26891" }
+        { "date": "2026-12-16", "event": "实证论文 arXiv 2612.26891 统计全网已暴露公钥存量由 11-30 的 724 万 BTC 降至 12-13 的 636 万 BTC（31.59%）", "url": "https://arxiv.org/abs/2612.26891" },
+        { "date": "2026-12-19", "event": "社区在 Delving #3834 发起“未迁移币”已公开数据汇总帖（无新规范变动）", "url": "https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834" }
       ],
       "sources": [
+        { "label": "Delving #3834：未迁移币数据汇总帖", "url": "https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834" },
         { "label": "arXiv 2612.26891：全网已暴露公钥存量统计", "url": "https://arxiv.org/abs/2612.26891" },
-        { "label": "arXiv 2612.17500：在途量子攻击盈利性分析", "url": "https://arxiv.org/abs/2612.17500" },
-        { "label": "Delving Bitcoin 量子讨论检索", "url": "https://delvingbitcoin.org/search?q=quantum" }
+        { "label": "arXiv 2612.17500：在途量子攻击盈利性分析", "url": "https://arxiv.org/abs/2612.17500" }
       ]
     }
   ]

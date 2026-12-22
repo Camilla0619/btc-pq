@@ -1,49 +1,49 @@
 {
-  "checkedDate": "2026-12-18",
-  "verifiedAt": "2026-12-18",
-  "updatedAt": "2026-12-18",
-  "edition": "Issue #4 · Weekly Verification (Dec 15–18, 2026)",
-  "summary": "Key shift this cycle: the Dec 7 main design was revised into Waystone (Delving #3789), dropping Tripwire and making the SHRINCS fallback optional; SHRINCS was officially assigned BIP-363 (PR #2407 still under review); and NIST's promised accelerated deprecation schedule remains unpublished.",
+  "checkedDate": "2026-12-21",
+  "verifiedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "edition": "Issue #5 · Verification Brief (Dec 18–21, 2026)",
+  "summary": "Two headline developments: Hashstone (Hashcover + P-521) launched on Dec 19, converging with Waystone on P2MR + SHRINCS + P-521 while differing on standalone secp256k1; and Michael Saylor published a viral essay arguing against rushing PQC. Foundation also shared Passport Prime hardware benchmarks for SHRINCS, BIP-360 merged 3 PRs, and NIST's accelerated timeline remains unpublished.",
   "columns": [
     {
       "kind": "added",
       "kicker": "+ NEW PRIMARY EVIDENCE",
-      "title": "Waystone revision, SHRINCS assigned BIP-363 & two empirical papers",
+      "title": "Hashstone launch, Passport Prime benchmarks & 3 BIP-360 merges",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-17 UTC (12-18 CST) · Verified 2026-12-18</span>sipa posted <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone (Delving #3789)</a> (<a class=\"inline-prose-link\" href=\"https://x.com/TheBlueMatt/status/2133687846263492832\" target=\"_blank\" rel=\"noopener noreferrer\">shared by Matt Corallo</a>; <a class=\"inline-prose-link\" href=\"https://bitcoinops.org/en/newsletters/2026/12/18/\" target=\"_blank\" rel=\"noopener noreferrer\">Optech #436</a>): drops Tripwire and expected ECC disabling, makes the SHRINCS (BIP-363) leaf optional, and defines a P2MR output (bc1z) supporting P-521, BIP-363, and secp256k1 hybrids—without standalone secp256k1."
+          "text": "<span class=\"mono item-date-tag\">2026-12-19 UTC (12-20 CST) · Verified 2026-12-21</span>jamesob published <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835\" target=\"_blank\" rel=\"noopener noreferrer\">Hashstone (Delving #3835)</a> (<a class=\"inline-prose-link\" href=\"https://hashstone.org/\" target=\"_blank\" rel=\"noopener noreferrer\">hashstone.org</a>): Hashcover + P-521 (66B pubkey / 131B Schnorr-style sig), allowing standalone secp256k1 inside P2MR unlike Waystone; on Dec 20 shafemtol posted a compromise draft <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/stonehedge-secp256k1-on-waystone-with-spend-time-optional-tripwire/3838\" target=\"_blank\" rel=\"noopener noreferrer\">Stonehedge (#3838)</a>."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-15 UTC · Verified 2026-12-18</span>BIP editor jonatack assigned <strong>BIP-363</strong> to SHRINCS (<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407#issuecomment-7722432012\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407 comment</a>, still Draft/unmerged); commit <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/commit/c2072ddc295d5d7cc366c207304dd8db242b40d1\" target=\"_blank\" rel=\"noopener noreferrer\">c2072dd</a> narrowed FXMSS leaf index width from 64 to 32 bits and required state increment before signing / abort on update failure."
+          "text": "<span class=\"mono item-date-tag\">2026-12-18 UTC (12-19 CST) · Verified 2026-12-21</span>Foundation developers posted preliminary Passport Prime hardware-wallet SHRINCS benchmarks (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3809</a>): ~<strong>2.6 ms</strong> stateful (660–693 B) and ~<strong>4.65 s</strong> stateless SLH-DSA (5,777 B, down from 14.7 s in v1); <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407#issuecomment-7853315573\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-363 PR #2407</a> pushed 10 commits."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-15 to 12-17 UTC · Verified 2026-12-18</span>BIP-360 merged <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2406\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2406</a> (control-block prose fix) and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2387\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2387</a> (p2mr.py reference update); roasbeef released experimental Go library <code>libp521</code> (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3723</a>); two arXiv papers measured exposed-key supply at 6.36M BTC by Dec 13 (<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.26891\" target=\"_blank\" rel=\"noopener noreferrer\">2612.26891</a>) and 1,000-node AWS throughput for a HAWK-512 sample at 0.275× ECDSA tx/block (<a class=\"inline-prose-link\" href=\"https://arxiv.org/abs/2612.28210\" target=\"_blank\" rel=\"noopener noreferrer\">2612.28210</a>)."
+          "text": "<span class=\"mono item-date-tag\">2026-12-18 to 12-20 UTC · Verified 2026-12-21</span>BIP-360 merged <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2413\" target=\"_blank\" rel=\"noopener noreferrer\">#2413</a> (fixing TapBranch sorting pseudocode that broke 9 of 13 valid trees), <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2393\" target=\"_blank\" rel=\"noopener noreferrer\">#2393</a>, and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2390\" target=\"_blank\" rel=\"noopener noreferrer\">#2390</a>; Michael Saylor published <a class=\"inline-prose-link\" href=\"https://x.com/saylor/status/2134667121783132490\" target=\"_blank\" rel=\"noopener noreferrer\">Satoshi's Armor and the Elliptic Horizon</a> (~1.81M views) arguing for optional, non-rushed soft-fork insurance."
         }
       ]
     },
     {
       "kind": "changed",
       "kicker": "Δ JUDGMENT CALIBRATION",
-      "title": "Debate shifts from Tripwire to standalone secp256k1; 3 draft PRs closed",
+      "title": "First hardware benchmarks for BIP-363 & narrowing design gap",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-17 Design Shift · Verified 2026-12-18</span><strong>Tripwire removed from main design:</strong> Delving #3338 now points to <a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789\" target=\"_blank\" rel=\"noopener noreferrer\">Waystone (#3789)</a>. Community debate has shifted to whether a new output type should permit standalone secp256k1."
+          "text": "<span class=\"mono item-date-tag\">2026-12-18 Evidence Update · Verified 2026-12-21</span><strong>BIP-363 (SHRINCS) reproducible testing upgraded to verified (preliminary hardware benchmark):</strong> Passport Prime real-device timings (<a class=\"inline-prose-link\" href=\"https://delvingbitcoin.org/t/shrincs-signing-performance-on-hardware-wallets/3809\" target=\"_blank\" rel=\"noopener noreferrer\">Delving #3809</a>) demonstrate fast stateful signing on embedded hardware, while remaining preliminary non-production code."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">2026-12-16 PR Status · Verified 2026-12-18</span>Three personal draft PRs noted last week closed without merge: #2416 (Big Beautiful Curve) and #2409 (PQDESC) on Dec 15, and #2410 (ML-DSA-44 hybrid) on Dec 16."
+          "text": "<span class=\"mono item-date-tag\">2026-12-19 Design Convergence · Verified 2026-12-21</span>With Hashstone adding P-521, both Waystone and Hashstone now share <strong>P2MR + SHRINCS + P-521</strong>—narrowing their core disagreement to whether standalone secp256k1 should be permitted inside P2MR."
         }
       ]
     },
     {
       "kind": "unchanged",
       "kicker": "— STILL UNRESOLVED",
-      "title": "Unpublished NIST timeline & unchanged proposals",
+      "title": "No Waystone/Hashstone BIP PRs & unpublished NIST schedule",
       "items": [
         {
-          "text": "<span class=\"mono item-date-tag\">Standards & Gaps · Verified 2026-12-18</span>NIST's accelerated deprecation schedule remains unpublished (<a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography/news\" target=\"_blank\" rel=\"noopener noreferrer\">CSRC news</a> still lists Oct 27 NIST IR 8547); The Block podcast page and coinbase.com/blog returned HTTP 403."
+          "text": "<span class=\"mono item-date-tag\">Drafts & Standards · Verified 2026-12-21</span>Neither Waystone nor Hashstone has an open PR in <code>bitcoin/bips</code> yet; BIP-363 (<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2407#issuecomment-7877738757\" target=\"_blank\" rel=\"noopener noreferrer\">PR #2407</a>) remains open after a UXMSS depth mismatch review; NIST's promised accelerated timeline remains unpublished (<a class=\"inline-prose-link\" href=\"https://csrc.nist.gov/projects/post-quantum-cryptography/news\" target=\"_blank\" rel=\"noopener noreferrer\">CSRC news</a> still lists IR 8547)."
         },
         {
-          "text": "<span class=\"mono item-date-tag\">Mainnet & Other Proposals · Verified 2026-12-18</span>PQSB (Core PoC draft <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bitcoin/pull/37113\" target=\"_blank\" rel=\"noopener noreferrer\">#37113</a> has no new reviews), QSB (<a class=\"inline-prose-link\" href=\"https://quantum.starkware.co/research/quantum-safe-bitcoin\" target=\"_blank\" rel=\"noopener noreferrer\">challenge ended</a>), and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> had no substantive spec changes; no post-quantum output is active on mainnet."
+          "text": "<span class=\"mono item-date-tag\">Mainnet & Other Proposals · Verified 2026-12-21</span>PQSB (<a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bitcoin/pull/37113#issuecomment-7894389802\" target=\"_blank\" rel=\"noopener noreferrer\">Core #37113</a> CPU benchmark comment only), QSB (challenge ended), and <a class=\"inline-prose-link\" href=\"https://github.com/bitcoin/bips/pull/2402\" target=\"_blank\" rel=\"noopener noreferrer\">BIP-361</a> had no substantive spec changes; no post-quantum output is active on mainnet."
         }
       ]
     }

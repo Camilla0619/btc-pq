@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "categories": [
     { "id": "all", "label": "全部问题" },
     { "id": "basics", "label": "基础问题" },
@@ -13,22 +13,22 @@
       "category": "basics",
       "categoryLabel": "基础问题",
       "title": "量子计算机真的能破解比特币吗？",
-      "shortAnswer": "截至 2026-12-18，公开研究与一手声明中没有任何证据表明存在能破解比特币现行签名（secp256k1）或哈希（SHA-256）的现实量子计算机。量子威胁目前属于“理论上成立、需要提前数年准备”的长期工程议题。",
+      "shortAnswer": "截至 2026-12-21，公开研究与一手声明中没有任何证据表明存在能破解比特币现行签名（secp256k1）或哈希（SHA-256）的现实量子计算机。量子威胁目前属于“理论上成立、需要提前数年准备”的长期工程议题。",
       "explanation": "理论上，具备大规模容错逻辑量子比特的未来机器（CRQC）可运行 Shor 算法，从已经公开在链上的椭圆曲线公钥反推私钥；但对 SHA-256 哈希只有远弱得多的 Grover 平方级加速。现实中的含噪量子设备距离运行此类攻击仍有明显差距。",
-      "conditions": "判断基于截至 2026-12-18 的公开密码学研究、ONCD/NSA/CISA 与 NIST 声明及比特币开发者联合声明；不代表对遥远未来的绝对保证。",
+      "conditions": "判断基于截至 2026-12-21 的公开密码学研究（含 arXiv 2612.30844）、ONCD/NSA/CISA 与 NIST 声明及比特币开发者联合声明；不代表对遥远未来的绝对保证。",
       "misconceptions": "把实验室“噪声物理量子比特数量创新高”直接等同于“可破解比特币的容错逻辑量子计算机已经造出来了”。",
       "takeaway": "当前无需因恐慌情绪匆忙转移资产或相信陌生“紧急迁移工具”，把注意力放在良好存币习惯与关注协议进展即可。",
       "relatedLabUrl": "./labs.html?lab=crypto",
       "relatedLabLabel": "在 Lab C 对比 Shor 与 Grover",
       "relatedProposalIds": ["bip360", "shrincs"],
-      "relatedEventIds": ["waystone-drops-tripwire", "ruffing-move-off-secp256k1", "ai-ecc-weakness-rumor", "cloudflare-2027"],
+      "relatedEventIds": ["saylor-satoshis-armor-no-rush", "waystone-drops-tripwire", "ruffing-move-off-secp256k1", "ai-ecc-weakness-rumor"],
       "sources": [
         { "label": "Bitcoin Optech #436（2026 年度回顾）", "url": "https://bitcoinops.org/en/newsletters/2026/12/18/" },
-        { "label": "Delving #3166：9 位开发者联合声明（2026-12-03）", "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" },
-        { "label": "ONCD/NSA/CISA 联合声明（2026-12-02）", "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" }
+        { "label": "arXiv 2612.30844：小型量子电路测量声明", "url": "https://arxiv.org/abs/2612.30844" },
+        { "label": "Delving #3166：9 位开发者联合声明（2026-12-03）", "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" }
       ],
-      "verifiedAt": "2026-12-18",
-      "revisionHistory": ["2026-12-12：建立常青词条并核对 12-03 开发者联合声明", "2026-12-15：补充 ONCD/NSA/CISA 联合声明与 Tim Ruffing Delving #3588 核查联动", "2026-12-18：同步 Optech #436 与 Waystone 修订进展"]
+      "verifiedAt": "2026-12-21",
+      "revisionHistory": ["2026-12-12：建立常青词条并核对 12-03 开发者联合声明", "2026-12-18：同步 Optech #436 与 Waystone 修订进展", "2026-12-21：补充 arXiv 2612.30844 与 Saylor 长文降噪联动"]
     },
     {
       "id": "seed-phrase-quantum",
@@ -325,7 +325,7 @@
       "relatedLabUrl": "./matrix.html#bip360",
       "relatedLabLabel": "查看 BIP-360 与软分叉路线",
       "relatedProposalIds": ["bip360", "shrincs"],
-      "relatedEventIds": ["devs-drop-secp256k1-design"],
+      "relatedEventIds": ["hashstone-vs-waystone-secp256k1", "waystone-drops-tripwire", "devs-drop-secp256k1-design"],
       "sources": [
         { "label": "Bitcoin Optech 软分叉激活专题", "url": "https://bitcoinops.org/en/topics/soft-fork-activation/" },
         { "label": "Delving #3338：双叶新输出设计", "url": "https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338" }
@@ -370,13 +370,13 @@
       "relatedLabUrl": "./labs.html?lab=xray&type=p2pk",
       "relatedLabLabel": "在 Lab A 查看早期 P2PK 输出",
       "relatedProposalIds": ["bip361", "dormant_alt"],
-      "relatedEventIds": ["devs-drop-secp256k1-design"],
+      "relatedEventIds": ["saylor-satoshis-armor-no-rush", "devs-drop-secp256k1-design"],
       "sources": [
-        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" },
-        { "label": "Delving Bitcoin 量子讨论检索", "url": "https://delvingbitcoin.org/search?q=quantum" }
+        { "label": "Delving #3834：未迁移币数据汇总帖（2026-12-19）", "url": "https://delvingbitcoin.org/t/unmigrated-coins-getting-the-data-on-the-table/3834" },
+        { "label": "Bitcoin Optech 量子专题", "url": "https://bitcoinops.org/en/topics/quantum-resistance/" }
       ],
-      "verifiedAt": "2026-12-12",
-      "revisionHistory": ["2026-12-12：建立初版"]
+      "verifiedAt": "2026-12-21",
+      "revisionHistory": ["2026-12-12：建立初版", "2026-12-21：联动 Saylor《Satoshi's Armor》长文降噪与 Delving #3834 数据汇总"]
     },
     {
       "id": "lost-coins-governance",

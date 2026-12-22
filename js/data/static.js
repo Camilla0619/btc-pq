@@ -51,7 +51,7 @@ export const ANATOMY_LAYERS = [
 export const TICKER_ITEMS = [
   {
     tag: '现实校准',
-    text: '截至 2026-12-18，公开研究与一手声明中尚无针对比特币现行签名的实用量子攻击证据',
+    text: '截至 2026-12-21，公开研究与一手声明中尚无针对比特币现行签名的实用量子攻击证据',
     url: './pulse.html?q=quantum-break-bitcoin',
   },
   {
@@ -71,8 +71,8 @@ export const TICKER_ITEMS = [
   },
   {
     tag: '协议状态',
-    text: 'SHRINCS 获编号 BIP-363，主设计修订为 Waystone 并删去 Tripwire；主网尚无已激活的抗量子输出',
-    url: './pulse.html#waystone-drops-tripwire',
+    text: 'Waystone 与 Hashstone 均采纳 P2MR + BIP-363 + P-521（仅就单用 secp256k1 分歧）；主网尚无激活的新输出',
+    url: './pulse.html#hashstone-vs-waystone-secp256k1',
   },
 ];
 
